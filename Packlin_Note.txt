@@ -398,11 +398,13 @@ cd /Users/sumpositive/GitLocal/Packlin
 fastlane screenshots
 fastlane upload_screenshots
 -----
-本日 Packlin 3.5.0 公開中、公開アプリパネル、取扱説明 を更新して
+11/2 Packlin 3.5.0 公開中、公開アプリパネル、取扱説明 を更新して
 ------------------------------------------------
 Codex: AppStore レビューを取得して集計分析する
 $app-store-review-summary
 -----
+
+
 
 
 *****************以下未実装
