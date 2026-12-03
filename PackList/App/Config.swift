@@ -356,7 +356,10 @@ let PACK_FILE_UTTYPE = UTType(filenameExtension: PACK_FILE_EXTENSION) ?? .data /
 //   % npx wrangler dev --local
 // 実機接続するため ngrok により localhost を公開する
 //   $ ngrok http 8787　　＜起動により表示された公開URLを下記へコピペする
-let AZUKI_API_BASE_URL = URL(string: "https://muriel-chestnutty-unprecedentedly.ngrok-free.dev")! // ← ngrok の URL に差し替える
+// fastlane snapshot の撮影中は、ngrok が止まっていても公開パックが写るよう本番に接続する
+let AZUKI_API_BASE_URL = SnapshotSupport.isRunningSnapshot
+    ? URL(string: "https://azuki-api.azukid.com")!
+    : URL(string: "https://muriel-chestnutty-unprecedentedly.ngrok-free.dev")! // ← ngrok の URL に差し替える
 #else
 //------------------------- 本番接続（RELEASEモード全般、および DEBUGモードの実機）
 // TestFlightでは、RELEASEモードで本番同様だが、購入はSandboxテストモードで動作するので課金されない！

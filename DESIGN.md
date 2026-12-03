@@ -122,7 +122,7 @@ XcodeGenは使用せず、`Packlin.xcodeproj`を正としてXcodeで管理する
 2. `M1Pack`、`M2Group`、`M3Item`を含むSwiftData `ModelContainer`を生成
 3. Firebaseを許可された実行環境で初期化
 4. 旧Core DataデータがあればV3 SwiftDataへ移行
-5. パックが空ならローカライズ済みサンプルパックを読み込み
+5. 移行が失敗していなければ、パックが空のときローカライズ済みサンプルパックを読み込み（失敗時は入れない。7.2）
 6. AdMobを初期化
 7. `NavigationStack`へ共通Environment Objectを注入
 
@@ -234,6 +234,13 @@ erDiagram
 ### 7.2 V2からV3への移行
 
 `MigratingFromV2toV3`が旧Core Dataデータを検出してSwiftDataへ移す。移行処理は再実行されても重複しないことを前提とし、移行済み判定を保持する。
+
+- `migrateIfNeeded`は結果（`completed`／`failed`）を返す。`failed`のときは呼び出し元がサンプル投入を行わない。サンプルが入ると、次回起動で「パックがある＝移行済み」と判定されて再試行が止まるため
+- 対象は Core Data のメタデータに`E1`エンティティを持つ旧ストアだけ。Firebase など無関係な SQLite を開けなかったことは失敗と数えない（数えると新規利用者にサンプルが入らなくなる）
+- 旧ストアの読み込み・保存に失敗したら、完了フラグ（`MigratingFromV2toV3.migrated`）は立てず、失敗の印（`MigratingFromV2toV3.failed`）を立てて次回起動で再試行する。印がある間は、既存パックがあっても移行済みとみなさない（失敗後に利用者が作ったパックと取り違えないため）
+- 再試行で移行できたら、既存パックの最大`order`の後ろへ並べる。保存に失敗したら`rollback`して、途中まで入れたデータが自動保存で残らないようにする
+- 旧ストアがない、または中が空なら完了フラグを立てる
+- `failed`のときは起動時にアラート（`legacy.migration.failed.title`／`.message`）で、移せなかったこと・旧データは残っていてアプリを完全に終了してから開き直すと再び読み込むこと・このまま使っても新しいパックは消えないことを知らせる。失敗が続く間は起動のたびに出る
 
 ### 7.3 DB初期化失敗
 

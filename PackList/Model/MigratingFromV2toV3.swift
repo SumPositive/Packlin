@@ -7,16 +7,36 @@ import SwiftData
 import CoreData
 
 struct MigratingFromV2toV3 {
+    /// 移行の結果。呼び出し元はこれを見てサンプルを入れるか決める
+    enum Outcome: Equatable {
+        /// 移行済み、または移行するものがない。サンプルを入れてよい
+        case completed
+        /// 旧データがあるのに移行できなかった（または確認できなかった）。次回起動で再試行するので、サンプルを入れない
+        case failed
+
+        var allowsSampleLoading: Bool { self == .completed }
+    }
+
     // Migrate 完了フラグ
     private let migrationFlagKey = "MigratingFromV2toV3.migrated"
+    // 旧データの移行に失敗したことがある印。立っている間は「パックがある＝移行済み」とみなさない
+    // （失敗後に利用者が作ったパックを移行済みデータと取り違えて、再試行が止まるのを防ぐ）
+    private let migrationFailedKey = "MigratingFromV2toV3.failed"
+
+    private let userDefaults: UserDefaults
+
+    init(userDefaults: UserDefaults = .standard) {
+        self.userDefaults = userDefaults
+    }
 
     @MainActor
-    func migrateIfNeeded(modelContainer: ModelContainer) {
-        let userDefaults = UserDefaults.standard
+    @discardableResult
+    func migrateIfNeeded(modelContainer: ModelContainer) -> Outcome {
         guard userDefaults.bool(forKey: migrationFlagKey) == false else {
             // Migrate 完了
-            return
+            return .completed
         }
+        let failedBefore = userDefaults.bool(forKey: migrationFailedKey)
 
         let context = modelContainer.mainContext
         let packs: [M1Pack]
@@ -25,35 +45,69 @@ struct MigratingFromV2toV3 {
         } catch {
             // 移行前の既存データ確認失敗をAnalyticsへ送り、DB状態の問題分析に使う
             logError(error, domain: "legacy_migration_prefetch", message: "移行前パック取得失敗")
-            return
+            // 完了フラグは立てずに次回へ回す。サンプルも入れない
+            return .failed
         }
-        if !packs.isEmpty {
-            // Migrate 完了フラグをセットする
+        if !packs.isEmpty && !failedBefore {
+            // 移行済みデータ（または移行後に作られたデータ）がある。Migrate 完了フラグをセットする
             userDefaults.set(true, forKey: migrationFlagKey)
-            return
+            return .completed
         }
-        // V2-CoreDataで使用されているSQLiteへのパスを求める
-        let candidates = candidateStoreURLs()
-        guard !candidates.isEmpty else { return }
 
+        // V2-CoreDataで使用されているSQLiteへのパスを求める
+        // 旧ストア（E1 を持つ Core Data）だけを対象にする。Firebase など無関係な SQLite の失敗を移行失敗と数えないため
+        let candidates = candidateStoreURLs().filter(isLegacyStore)
+
+        var failed = false
         for url in candidates {
             do {
                 let legacyStack = try LegacyCoreDataStack(storeURL: url)
                 let legacyPacks = try legacyStack.fetchPacks()
                 guard !legacyPacks.isEmpty else { continue }
 
-                importLegacyPacks(legacyPacks, into: context)
+                // 失敗後に利用者が作ったパックがあれば、その後ろへ並べる
+                let baseOrder = packs.map { $0.order }.max().map { $0 + ORDER_SPARSE } ?? 0
+                importLegacyPacks(legacyPacks, into: context, baseOrder: baseOrder)
                 if context.hasChanges {
-                    try context.save()
+                    do {
+                        try context.save()
+                    } catch {
+                        // 途中まで入れたデータが後の自動保存で残ると、再試行で二重になるので取り消す
+                        context.rollback()
+                        throw error
+                    }
                     context.undoManager?.removeAllActions()
                 }
-                userDefaults.set(true, forKey: migrationFlagKey)
-                return
+                markCompleted()
+                return .completed
             } catch {
                 // 旧DB移行失敗をAnalyticsへ送り、移行できないストアの傾向分析に使う
                 logError(error, domain: "legacy_migration", message: "旧DB移行失敗 \(url.lastPathComponent)")
+                failed = true
             }
         }
+
+        if failed {
+            // 完了フラグは立てず、失敗の印を残して次回起動で再試行する
+            userDefaults.set(true, forKey: migrationFailedKey)
+            return .failed
+        }
+        // 旧ストアがない、または中が空だった。移行するものはない
+        markCompleted()
+        return .completed
+    }
+
+    private func markCompleted() {
+        userDefaults.set(true, forKey: migrationFlagKey)
+        userDefaults.removeObject(forKey: migrationFailedKey)
+    }
+
+    /// V2 の旧ストアか（Core Data のメタデータに E1 エンティティがあるか）。
+    /// メタデータを読めないファイル（Core Data 以外の SQLite）は旧ストアではないとみなす
+    private func isLegacyStore(_ url: URL) -> Bool {
+        guard let metadata = try? NSPersistentStoreCoordinator.metadataForPersistentStore(type: .sqlite, at: url) else { return false }
+        let hashes = metadata[NSStoreModelVersionHashesKey] as? [String: Any]
+        return hashes?["E1"] != nil
     }
     /// V2-CoreDataで使用されているSQLiteへのパスを求める
     private func candidateStoreURLs() -> [URL] {
@@ -91,7 +145,7 @@ struct MigratingFromV2toV3 {
     }
 
     @MainActor
-    private func importLegacyPacks(_ legacyPacks: [LegacyPackDTO], into context: ModelContext) {
+    private func importLegacyPacks(_ legacyPacks: [LegacyPackDTO], into context: ModelContext, baseOrder: Int) {
         let sortedPacks = legacyPacks
             .sorted { ll, rr in
                 if ll.order == rr.order {
@@ -105,7 +159,7 @@ struct MigratingFromV2toV3 {
                 name: packDTO.name,
                 memo: packDTO.memo,
                 createdAt: Date().addingTimeInterval(TimeInterval(-packIndex)),
-                order: packIndex * ORDER_SPARSE
+                order: baseOrder + packIndex * ORDER_SPARSE
             )
             context.insert(pack)
 

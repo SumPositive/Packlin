@@ -87,11 +87,17 @@ final class PacklinSnapshotUITests: XCTestCase {
     /// 表示中のシート/ポップオーバーを閉じる。閉じるボタン→下スワイプの順で試す。
     @MainActor
     private func dismissSheet(_ app: XCUIApplication) {
-        // 公開パック画面の閉じるボタン（chevron.down のツールバー）を試す
-        let close = app.navigationBars.buttons.firstMatch
-        if close.exists && close.isHittable { close.tap(); return }
-        // ダメなら画面中央から下へスワイプしてシートを下げる
-        app.swipeDown()
+        // 公開パック画面の閉じるボタン（chevron.down のツールバー）を identifier で探す
+        // （iPhone Duo の外側画面ではツールバーが右の列に出て、navigationBars.buttons では取れない）
+        let byId = app.buttons["publicGallery_close"]
+        if byId.waitForExistence(timeout: 2) {
+            if byId.isHittable { byId.tap() } else { byId.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
+        } else {
+            let close = app.navigationBars.buttons.firstMatch
+            if close.exists && close.isHittable { close.tap() } else { app.swipeDown() }
+        }
+        // 閉じきるまで待つ（パック一覧の＋ボタンが押せるようになるまで）
+        _ = app.buttons["packAdd_button"].waitForExistence(timeout: 3)
     }
 
     /// パック追加ポップオーバー内の「公開パックから取得」項目をタップする。

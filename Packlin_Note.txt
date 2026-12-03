@@ -1,8 +1,9 @@
 Packlin　モチメモ
 - 日本語名は `モチメモ`
-- iOSアプリ `Packlin` のコードは `GitLocal/Packlin` にある
-- 取扱説明の日本語版は `GitLocal/azukid.com/docs/jp/sumpo/Packlin/` にある
-- 取扱説明の英語版は `GitLocal/azukid.com/docs/en/sumpo/Packlin/` にある
+- Gitローカルリポジトリは `/Volumes/usb256/GitWork`にある
+- iOSアプリ `Packlin` のコードは `GitWork/Packlin` にある
+- 取扱説明の日本語版は `GitWork/azukid.com/docs/jp/sumpo/Packlin/` にある
+- 取扱説明の英語版は `GitWork/azukid.com/docs/en/sumpo/Packlin/` にある
 
 
 Packlin_PromptNote.txt
@@ -387,15 +388,16 @@ Packlin 3.5.0 準備中、公開アプリパネル、取扱説明を更新して
 -----
 Packlin 3.5.0 コードレビューして
 -----
-cd /Users/sumpositive/GitLocal/Packlin
+cd /Volumes/usb256/GitWork/Packlin
 fastlane upload_metadata
 -----
 シミュレータでAPI使う場合、ローカルAPI＆プロキシ起動＞公開パックが見える
 npm run dev
 ngrok http 8787
 スクリーンショット作成（公開パック画面がある）
-cd /Users/sumpositive/GitLocal/Packlin
+cd /Volumes/usb256/GitWork/Packlin
 fastlane screenshots
+fastlane compose_screenshots
 fastlane upload_screenshots
 -----
 11/2 Packlin 3.5.0 公開中、公開アプリパネル、取扱説明 を更新して
@@ -404,17 +406,50 @@ Codex: AppStore レビューを取得して集計分析する
 $app-store-review-summary
 -----
 
+Gitローカルリポジトリを`GitLocal`から`/Volumes/usb256/GitWork`に変更した
+スキル app-showcase の通りPacklinの取扱説明の前段と App Store スクショを作成したい
+App Store スクショを iPhone Duo にも対応したい
 
+Packlin の取扱説明の前段と App Store スクショを Packlin の特徴を活かしたデザインにしたい
+
+
+
+
+
+
+
+----------------------------------------------------------
+3.5.1 更新
+- 
+
+-----
+fastlane メタデータを更新して
+Packlin 3.5.1 準備中、公開アプリパネル、取扱説明を更新して
+履歴に　Xcode27.2　iOS27 を加えて
+-----
+Packlin 3.5.1 コードレビューして
+-----
+cd /Volumes/usb256/GitWork/Packlin
+fastlane upload_metadata
+-----
+シミュレータでAPI使う場合、ローカルAPI＆プロキシ起動＞公開パックが見える
+npm run dev
+ngrok http 8787
+スクリーンショット作成（公開パック画面がある）
+cd /Volumes/usb256/GitWork/Packlin
+fastlane screenshots
+fastlane compose_screenshots
+fastlane upload_screenshots
+-----
+/ Packlin 3.5.1 公開、公開アプリパネル、取扱説明 を更新して
+------------------------------------------------
+Codex: AppStore レビューを取得して集計分析する
+$app-store-review-summary
+-----
 
 
 *****************以下未実装
 
 fix ユーザー ID だけで本人の認証トークンを取得できる。第1段階の対策を実施
 第2段階（未着手）：秘密情報が既存ユーザーに十分行き渡ったら、既存ユーザーへの「IDだけでのトークン発行」をやめます。新しいIDだけに許します。
-
-
-
-
-
-
 

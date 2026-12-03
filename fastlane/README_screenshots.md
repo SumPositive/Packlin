@@ -106,3 +106,30 @@ fastlane screenshots_and_upload      # 撮影 → アップロードを一括
 `snapshot("02GroupList")` のように追記する。画面遷移は accessibilityIdentifier を
 付けてから CreditMemo の `openMenu` のように識別子タップで行うのが安定する。
 編集後は Xcode 側の実体にも反映すること。
+
+---
+
+## App Store 用の合成スクショ（言葉と背景付き）
+
+撮影した画面に、背景・見出し・説明を付けた画像を作ってアップロードします（体調メモと同じ型）。
+
+見た目は「荷札と持ち物」: アイコンと同じ小豆の斜めグラデの地に、ひもで吊るした生成りの荷札（番号・画面名・チェック付きの見出し・説明）。端末はアイコンのバッグと同じく右へ傾け（偶数の場面は左右反転）、オレンジの四角と青い＋が点線をたどって端末へ集まる。荷札の穴の補強リングと下の帯が場面の色。取扱説明の前段（azukid.com の `.pop-packlin`）と同じ作り
+
+- スクリプト: `Scripts/StoreScreenshots/compose.swift`（AppKit＋WebKit、追加ライブラリ不要）
+- 入力: `fastlane/screenshots/<言語>/<機種>-<カット>.png`
+- 出力: `fastlane/screenshots_store/<言語>/<機種>-<番号><名前>.png`（git 管理外）
+- 4場面: 01Packs（パック一覧）／02Tags（アイテム縦覧）／03Quantity（アイテム詳細＋数量の吹き出しを拡大）／04PublicPacks（公開パック）
+- 4場面 × 3機種（iPhone 17 Pro Max／iPad Pro 13-inch (M5)／iPhone Duo）× 8言語 = 96枚。文言は azukid.com の取扱説明の前段と同じ
+
+```
+fastlane screenshots           # 撮影 → 合成
+fastlane compose_screenshots   # 合成だけ（文言を直したとき）
+fastlane upload_screenshots    # screenshots_store を送る（96枚そろっていないと止まる）
+```
+
+- 1言語だけ確かめるには `--only ja`
+- 文字が多すぎて端末が下がると「注意:」が出る。文言を短くするか `textHeight` を広げる（機種ごとの荷札・持ち物の大きさは `Device` の `scale`・`gap`・`tilt`）
+- 数量の吹き出しはクリーム色の地を探して切り抜く。吹き出しの色を変えたら `bubbleRect` も直す
+- 撮り直したら azukid.com で `python3 tools/packlin_shots.py` も実行する（取扱説明の画像）
+- 審査提出後のバージョンはスクショを差し替えられない。提出前に送ること
+- iPhone Duo は外側画面（1398x2034）で撮る。シミュレータは Xcode 27.2 の iOS 27.2 ランタイムにだけある。アップロード（APP_IPHONE_DUO）には fastlane 2.241.1 以降が必要。fastlane の screenshots.html には Duo が載らないので PNG を直接見る

@@ -171,6 +171,7 @@ struct PublicPackGalleryView: View {
                             .imageScale(.large)
                             .symbolRenderingMode(.hierarchical)
                     }
+                    .accessibilityIdentifier("publicGallery_close") // スクショ撮影で閉じるのに使う
                 }
             }
         }

@@ -11,7 +11,8 @@
 # iPhone 6.9" と iPad 13" の両方を撮る。
 devices([
   "iPhone 17 Pro Max",
-  "iPad Pro 13-inch (M5)"
+  "iPad Pro 13-inch (M5)",
+  "iPhone Duo"   # 外側画面（1398x2034）。Xcode 27.2 の iOS 27.2 ランタイムが必要
 ])
 
 # 片方だけ撮りたい場合はどちらかをコメントアウトする。

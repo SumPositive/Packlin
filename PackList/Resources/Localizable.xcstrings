@@ -7558,6 +7558,112 @@
         }
       }
     },
+    "legacy.migration.failed.message" : {
+      "comment" : "旧データ（V2）の移行に失敗したときの起動時アラートの本文。次回起動で再試行することを伝える",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Packlisten aus der vorherigen Version konnten nicht ins neue Format übernommen werden\n\nDie alten Daten bleiben erhalten, und wenn du die App vollständig beendest und neu öffnest, wird erneut versucht, sie zu laden\n\nDu kannst die App weiter nutzen, und neu erstellte Packs gehen nicht verloren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your packing lists from the previous version couldn’t be moved to the new format\n\nYour old data has been kept, so fully close the app and open it again to try loading it once more\n\nYou can keep using the app, and packs you create now won’t be lost"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron pasar tus listas de la versión anterior al nuevo formato\n\nLos datos antiguos se conservan y, si cierras la app por completo y la vuelves a abrir, se intentará cargarlos de nuevo\n\nPuedes seguir usando la app y los packs que crees ahora no se perderán"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos listes de la version précédente n’ont pas pu être converties au nouveau format\n\nLes anciennes données sont conservées et, si vous quittez complètement l’app puis la rouvrez, elle essaiera de les recharger\n\nVous pouvez continuer à utiliser l’app, et les packs créés entre-temps ne seront pas perdus"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è stato possibile trasferire le liste della versione precedente nel nuovo formato\n\nI dati precedenti sono conservati e, se chiudi completamente l’app e la riapri, proverà a caricarli di nuovo\n\nPuoi continuare a usare l’app e i pack creati nel frattempo non andranno persi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以前のバージョンの持ち物リストを、新しい形式へ移せませんでした\n\n旧データは消さずに残してあるので、アプリを完全に終了してから開き直すと、もう一度読み込みます\n\nこのまま使っても、新しく作ったパックは消えません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이전 버전의 소지품 목록을 새 형식으로 옮기지 못했습니다\n\n이전 데이터는 그대로 보관되어 있으며, 앱을 완전히 종료한 뒤 다시 열면 다시 불러옵니다\n\n그대로 사용해도 새로 만든 팩은 사라지지 않습니다"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法將舊版本的隨身物品清單轉換為新格式\n\n舊資料仍完整保留，將 App 完全關閉後再重新開啟，就會再次讀取\n\n可以繼續使用，新建立的行李包不會遺失"
+          }
+        }
+      }
+    },
+    "legacy.migration.failed.title" : {
+      "comment" : "旧データ（V2）の移行に失敗したときの起動時アラートの題",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alte Daten konnten nicht geladen werden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t Load Your Old Data"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron cargar los datos antiguos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de charger les anciennes données"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile caricare i dati precedenti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "旧データを読み込めませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이전 데이터를 불러오지 못했습니다"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法讀取舊資料"
+          }
+        }
+      }
+    },
     "let.chappy.ai.make" : {
       "localizations" : {
         "de" : {

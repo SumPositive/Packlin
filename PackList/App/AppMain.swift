@@ -35,6 +35,8 @@ struct AppMain: App {
     @State private var pendingPublicPackID: String?
     @State private var importedPublicPackID: String?
     @State private var publicPackLinkAlert: PublicPackLinkAlert?
+    /// 旧データ（V2）の移行に失敗したことを起動時に知らせる。次回起動で再試行する
+    @State private var showsLegacyMigrationFailedAlert = false
 
 //    /// UIテストやシミュレータ・プレビューではFirebase関連初期化を抑止するフラグ
 //    private let isFirebaseEnabled: Bool
@@ -97,9 +99,15 @@ struct AppMain: App {
 
         if let container = sharedModelContainer {
             // Migrate： V2-CoreData --> V3-SwiftData
-            MigratingFromV2toV3().migrateIfNeeded(modelContainer: container)
+            let migration = MigratingFromV2toV3().migrateIfNeeded(modelContainer: container)
             // M1Packが空ならばサンプルを読み込む
-            loadSamplePacksIfNeeded()
+            // 旧データの移行に失敗したときは入れない（サンプルを移行済みデータと取り違えて、次回の再試行が止まるため）
+            if migration.allowsSampleLoading {
+                loadSamplePacksIfNeeded()
+            } else {
+                // 失敗したことと、次回の起動でもう一度読み込むことを知らせる
+                _showsLegacyMigrationFailedAlert = State(initialValue: true)
+            }
         }
 
         // AdMob SDKを初期化する前に、テスト端末の設定を反映する
@@ -146,6 +154,13 @@ struct AppMain: App {
                         }
                     }
                     .modelContainer(container)
+                    // 公開パックのアラートと同じビューに重ねないよう、ここに付ける
+                    .alert(Text("legacy.migration.failed.title"),
+                           isPresented: $showsLegacyMigrationFailedAlert) {
+                        Button("OK", role: .cancel) {}
+                    } message: {
+                        Text("legacy.migration.failed.message")
+                    }
                 } else {
                     DatabaseErrorView(error: containerError) {
                         renameStoreForRecovery()

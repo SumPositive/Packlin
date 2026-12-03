@@ -68,3 +68,6 @@ fastlane/test_output
 # 生成元（generate_*.py / terms.py / db_publish_samples.mjs / README.md）はコミットする
 fastlane/sample_packs/*/*.packlin
 fastlane/sample_packs/_v2out/
+
+# App Store 用の合成スクショ（fastlane compose_screenshots で作り直せる）
+fastlane/screenshots_store/
