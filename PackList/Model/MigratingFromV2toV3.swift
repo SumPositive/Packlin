@@ -56,9 +56,23 @@ struct MigratingFromV2toV3 {
 
         // V2-CoreDataで使用されているSQLiteへのパスを求める
         // 旧ストア（E1 を持つ Core Data）だけを対象にする。Firebase など無関係な SQLite の失敗を移行失敗と数えないため
-        let candidates = candidateStoreURLs().filter(isLegacyStore)
-
         var failed = false
+        var candidates: [URL] = []
+        for url in candidateStoreURLs() {
+            switch storeKind(url) {
+            case .legacy:
+                candidates.append(url)
+            case .notLegacy:
+                continue
+            case .unreadable(let error):
+                // 旧DBの名前のファイルが読めないのは「対象外」ではなく読み込み失敗。完了にせず次回へ回す
+                // ほかの名前の SQLite（Firebase など）は旧DBではないとみなして無視する
+                guard Self.legacyFileNames.contains(url.lastPathComponent) else { continue }
+                logError(error, domain: "legacy_migration_metadata", message: "旧DBメタデータ取得失敗 \(url.lastPathComponent)")
+                failed = true
+            }
+        }
+
         for url in candidates {
             do {
                 let legacyStack = try LegacyCoreDataStack(storeURL: url)
@@ -102,13 +116,34 @@ struct MigratingFromV2toV3 {
         userDefaults.removeObject(forKey: migrationFailedKey)
     }
 
-    /// V2 の旧ストアか（Core Data のメタデータに E1 エンティティがあるか）。
-    /// メタデータを読めないファイル（Core Data 以外の SQLite）は旧ストアではないとみなす
-    private func isLegacyStore(_ url: URL) -> Bool {
-        guard let metadata = try? NSPersistentStoreCoordinator.metadataForPersistentStore(type: .sqlite, at: url) else { return false }
-        let hashes = metadata[NSStoreModelVersionHashesKey] as? [String: Any]
-        return hashes?["E1"] != nil
+    /// V2 で使っていた SQLite のファイル名。この名前のファイルが読めないときは移行失敗として再試行する
+    private static let legacyFileNames = [
+        "AzPackList.sqlite", // これがV2本番使用名
+        "PackList.sqlite",
+        "PackListData.sqlite"
+    ]
+
+    /// SQLite ファイルの種類
+    private enum StoreKind {
+        /// V2 の旧ストア（Core Data のメタデータに E1 エンティティがある）
+        case legacy
+        /// メタデータは読めたが旧ストアではない
+        case notLegacy
+        /// メタデータを読めなかった（Core Data 以外の SQLite、または壊れた・開けない旧ストア）
+        case unreadable(Error)
     }
+
+    private func storeKind(_ url: URL) -> StoreKind {
+        let metadata: [String: Any]
+        do {
+            metadata = try NSPersistentStoreCoordinator.metadataForPersistentStore(type: .sqlite, at: url)
+        } catch {
+            return .unreadable(error)
+        }
+        let hashes = metadata[NSStoreModelVersionHashesKey] as? [String: Any]
+        return hashes?["E1"] != nil ? .legacy : .notLegacy
+    }
+
     /// V2-CoreDataで使用されているSQLiteへのパスを求める
     private func candidateStoreURLs() -> [URL] {
         let fileManager = FileManager.default
@@ -116,11 +151,7 @@ struct MigratingFromV2toV3 {
             .applicationSupportDirectory,
             .documentDirectory
         ]
-        let preferredFileNames = [
-            "AzPackList.sqlite", // これがV2本番使用名
-            "PackList.sqlite",
-            "PackListData.sqlite"
-        ]
+        let preferredFileNames = Self.legacyFileNames
 
         var candidates: [URL] = []
         for directory in searchDirectories {
