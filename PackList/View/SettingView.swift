@@ -823,7 +823,9 @@ struct SettingView: View {
 
             var added = 0, overwritten = 0
             for dto in backup.packs {
-                let (_, wasOverwritten) = upsertPack(dto: dto, existingPacks: &existingPacks)
+                // バックアップは表示順に書き出してあるので、追加位置の設定に関係なく末尾へ順に足して並びを保つ
+                // （「先頭」のままだと 1 件ずつ先頭へ入り、A → B → C が C → B → A に逆転する）
+                let (_, wasOverwritten) = upsertPack(dto: dto, existingPacks: &existingPacks, position: .tail)
                 if wasOverwritten { overwritten += 1 } else { added += 1 }
             }
             // ループ完了後にまとめて 1 度保存する。失敗したら取込エラーにする
@@ -877,8 +879,11 @@ struct SettingView: View {
         }
 
         /// IDまたは名前でパックを照合して上書き、なければ挿入位置に新規作成する
+        /// - Parameter position: 新規作成する位置。nil なら追加位置の設定に従う（単体パック）。
+        ///   バックアップ復元は `.tail` を渡して、保存された並びを保つ
         @discardableResult
-        private func upsertPack(dto: PackJsonDTO, existingPacks: inout [M1Pack]) -> (pack: M1Pack, wasOverwritten: Bool) {
+        private func upsertPack(dto: PackJsonDTO, existingPacks: inout [M1Pack],
+                                position: InsertionPosition? = nil) -> (pack: M1Pack, wasOverwritten: Bool) {
             // IDが含まれている場合（バックアップ）はIDで照合する
             if let dtoId = dto.id,
                let existing = existingPacks.first(where: { $0.id == dtoId }) {
@@ -889,9 +894,9 @@ struct SettingView: View {
                let existing = existingPacks.first(where: { $0.name == dto.name }) {
                 return (PackImporter.overwrite(pack: existing, with: dto, in: modelContext), true)
             }
-            // 存在しなければ挿入位置設定に従って新規作成
+            // 存在しなければ挿入位置（指定がなければ設定）に従って新規作成
             let orderedPacks = existingPacks.sorted { $0.order < $1.order }
-            let insertionIndex = (insertionPosition == .head) ? 0 : orderedPacks.count
+            let insertionIndex = ((position ?? insertionPosition) == .head) ? 0 : orderedPacks.count
             let newOrder = sparseOrderForInsertion(items: orderedPacks, index: insertionIndex) {
                 normalizeSparseOrders(orderedPacks)
             }
