@@ -46,6 +46,9 @@ struct MigratingFromV2toV3 {
             // 移行前の既存データ確認失敗をAnalyticsへ送り、DB状態の問題分析に使う
             logError(error, domain: "legacy_migration_prefetch", message: "移行前パック取得失敗")
             // 完了フラグは立てずに次回へ回す。サンプルも入れない
+            // 失敗の印も残す（残さないと、この後に利用者が作ったパックを次回「移行済みデータ」と取り違えて完了にしてしまう）
+            // 旧データが実は無かった場合も、次回の走査で旧ストアが見つからなければ完了になるので害はない
+            userDefaults.set(true, forKey: migrationFailedKey)
             return .failed
         }
         if !packs.isEmpty && !failedBefore {
