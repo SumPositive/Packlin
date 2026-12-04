@@ -91,9 +91,9 @@ struct RowCapsule: View {
     }
 
     var body: some View {
-        RowSlashText(text: text)
+        RowSlashText(text: text,
+                     color: isPending ? Color(.tertiaryLabel) : state.foregroundStyle)
             .font(FONT_WEIGHT)
-            .foregroundStyle(isPending ? Color(.tertiaryLabel) : state.foregroundStyle)
             .padding(.horizontal, horizontalPadding)
             .padding(.vertical, verticalPadding)
             .background(
@@ -103,25 +103,56 @@ struct RowCapsule: View {
     }
 }
 
-/// 「12/34」のスラッシュ前後を詰めて並べる。1行に固定する
+/// 「12/34」「1,200g」「1.2/2.6kg」を1行で出す
+/// ・スラッシュ前後を詰める
+/// ・数字は等幅にして、上下の行で桁がそろい、数が変わっても文字が揺れないようにする
+/// ・末尾の単位（g・kg）は一段小さく薄くして、数字を目立たせる
 struct RowSlashText: View {
     let text: String
+    let color: Color
+    /// 単位の文字の大きさ（数字より一段小さく）
+    var unitFont: Font = .footnote
 
     var body: some View {
+        let (number, unit) = Self.splitUnit(text)
         Group {
-            if let slashIndex = text.firstIndex(of: "/") {
-                let left = String(text[..<slashIndex])
-                let right = String(text[text.index(after: slashIndex)...])
+            if let slashIndex = number.firstIndex(of: "/") {
+                let left = String(number[..<slashIndex])
+                let right = String(number[number.index(after: slashIndex)...])
                 HStack(spacing: 1) {
                     Text(verbatim: left)
                     Text(verbatim: "/")
-                    Text(verbatim: right)
+                    numberWithUnit(right, unit: unit)
                 }
             } else {
-                Text(verbatim: text)
+                numberWithUnit(number, unit: unit)
             }
         }
+        .foregroundStyle(color)
+        .monospacedDigit()
         .lineLimit(1)
         .fixedSize(horizontal: true, vertical: false)
+    }
+
+    private func numberWithUnit(_ number: String, unit: String) -> Text {
+        guard !unit.isEmpty else { return Text(verbatim: number) }
+        return Text(verbatim: number)
+            + Text(verbatim: unit)
+                .font(unitFont)
+                .foregroundStyle(color.opacity(0.7))
+    }
+
+    /// 末尾の単位を切り分ける（数字・区切り記号・スラッシュ以外が続く部分を単位とみなす）
+    static func splitUnit(_ text: String) -> (number: String, unit: String) {
+        let numberChars = Set("0123456789.,/ \u{00A0}\u{202F}'")
+        var unitStart = text.endIndex
+        while unitStart > text.startIndex {
+            let previous = text.index(before: unitStart)
+            if numberChars.contains(text[previous]) { break }
+            unitStart = previous
+        }
+        // 全部が単位扱いになる（数字が無い）ときは切り分けない
+        guard unitStart != text.startIndex else { return (text, "") }
+        return (String(text[..<unitStart]), String(text[unitStart...]))
     }
 }

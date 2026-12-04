@@ -151,18 +151,27 @@ let AI_REQUIREMENT_MAX: Int = 1000     // 要望の最大文字数
 let COLOR_TITLE: Color = .secondary         // App Name
 let COLOR_NAME: Color = .primary
 let COLOR_NAME_EMPTY: Color = .secondary
-let COLOR_MEMO: Color = .secondary
-let COLOR_WEIGHT: Color = .secondary
-// 数量カプセルの「不足」の文字色（警告に見えないよう控えめなオレンジ）
-let COLOR_QUANTITY_UNDER: Color = Color(UIColor { traitCollection in
+// メモは名前・重量より一段薄くして、読む順（名前→数量→メモ）を自然にする
+let COLOR_MEMO: Color = Color(UIColor { traitCollection in
     if traitCollection.userInterfaceStyle == .dark {
-        return UIColor(red: 0.95, green: 0.65, blue: 0.35, alpha: 1.0)
+        return UIColor(red: 235/255, green: 235/255, blue: 245/255, alpha: 0.45)
     } else {
-        return UIColor(red: 0.80, green: 0.45, blue: 0.12, alpha: 1.0)
+        return UIColor(red: 60/255, green: 60/255, blue: 67/255, alpha: 0.45)
     }
 })
-// 追加操作のアイコンと説明文字に使う控えめな緑
-let COLOR_ADD_ACTION: Color = Color(UIColor { traitCollection in
+let COLOR_WEIGHT: Color = .secondary
+// 数量カプセルの「不足」の文字色（淡いオレンジの背景の上で読める、濃いめのオレンジ）
+let COLOR_QUANTITY_UNDER: Color = Color(UIColor { traitCollection in
+    if traitCollection.userInterfaceStyle == .dark {
+        return UIColor(red: 1.00, green: 0.70, blue: 0.40, alpha: 1.0)
+    } else {
+        return UIColor(red: 0.74, green: 0.37, blue: 0.04, alpha: 1.0)
+    }
+})
+// 追加操作のアイコンと説明文字の色（チェック・操作と同じ青にそろえる）
+let COLOR_ADD_ACTION: Color = .accentColor
+// 「公開中」バッジの控えめな緑（追加の色を青にしたあとも、公開中の目印は緑のまま残す）
+let COLOR_PUBLISHED_BADGE: Color = Color(UIColor { traitCollection in
     if traitCollection.userInterfaceStyle == .dark {
         return UIColor(red: 0.42, green: 0.72, blue: 0.48, alpha: 1.0)
     } else {
@@ -170,7 +179,7 @@ let COLOR_ADD_ACTION: Color = Color(UIColor { traitCollection in
     }
 })
 // タグの色（ラベンダー）。パック一覧のタグ式アイコン・分類方式の選択・選択中のタグボタンの枠と塗りで統一する
-// 青（チェック・操作）・緑（追加）・赤（削除）・オレンジ（編集中）のどれとも系統が違う色にしている
+// 青（チェック・操作・追加）・緑（公開中）・赤（削除）・オレンジ（編集中）のどれとも系統が違う色にしている
 let COLOR_TAG: Color = Color(UIColor { traitCollection in
     if traitCollection.userInterfaceStyle == .dark {
         return UIColor(red: 0.72, green: 0.62, blue: 1.00, alpha: 1.0)
@@ -214,12 +223,12 @@ let COLOR_ROW_GROUP: Color = Color(UIColor { traitCollection in
         return .systemGray6
     }
 })
-// 行の下線色
+// 行の下線色（ほんのり青みのある薄いグレー。黒・白の線より行のまとまりが柔らかく見える）
 let COLOR_LIST_SEPARATOR: Color = Color(UIColor { traitCollection in
     if traitCollection.userInterfaceStyle == .dark {
-        return UIColor(white: 1.0, alpha: 0.4)
+        return UIColor(red: 0.70, green: 0.78, blue: 0.95, alpha: 0.26)
     } else {
-        return UIColor(white: 0.0, alpha: 0.2)
+        return UIColor(red: 0.20, green: 0.28, blue: 0.45, alpha: 0.18)
     }
 })
 

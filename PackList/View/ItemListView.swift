@@ -144,7 +144,7 @@ struct ItemListView: View {
                             editingGroup = group
                             popupAnchor = nil
                         }
-                        .background(COLOR_ROW_GROUP)
+                        .background(COLOR_ROW_GROUP.gradient)
                         .cornerRadius(16)
                         .padding(.top, -20) // 上余白を減らす
                     } footer: {

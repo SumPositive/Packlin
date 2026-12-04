@@ -39,6 +39,9 @@ struct ItemRowView: View {
     /// 名前の書き出し位置（チェックボタンの幅）。2行目のタグ・3行目のメモをここへそろえる
     @State private var nameIndent: CGFloat = 30
 
+    /// チェックを入れた回数。増えたときにアイコンを弾ませる
+    @State private var checkBounce = 0
+
     private var rowHeight: CGFloat { appRowHeight(fontScale) }
     private var isNamePlaceholder: Bool { item.name.isEmpty }
     /// 名前を薄くするか。チェック済み（残りを探しやすくする）と必要数0（今回は持っていかない）
@@ -176,6 +179,8 @@ struct ItemRowView: View {
                         }
                         item.check.toggle()
                         if item.check {
+                            // チェックを入れたときだけアイコンを軽く弾ませる
+                            checkBounce += 1
                             if linkCheckWithStock {
                                 // チェックON時だけ在庫を必要数へ寄せる
                                 item.stock = item.need
@@ -191,6 +196,10 @@ struct ItemRowView: View {
                         .imageScale(itemIconScale)
                         .tint(itemIconTint)
                         .symbolRenderingMode(.hierarchical) // 奥行きや立体感のある見た目になる
+                        // アイコンの切り替え（○→✓など）を、形がなめらかに入れ替わる動きにする
+                        .contentTransition(.symbolEffect(.replace))
+                        .animation(.snappy(duration: 0.25), value: itemIconName)
+                        .symbolEffect(.bounce, value: checkBounce)
                     }
                     .buttonStyle(BorderlessButtonStyle())
                     .padding(.top, checkTopPadding)
@@ -400,10 +409,10 @@ private extension ItemRowView {
             HStack(spacing: 6) {
                 // 重量はカプセルにせず小さな灰色の文字にし、カプセル＝数量（押せる所）と見分けやすくする
                 if let weightLabelText {
-                    Text(verbatim: weightLabelText)
+                    RowSlashText(text: weightLabelText,
+                                 color: COLOR_WEIGHT,
+                                 unitFont: .caption)
                         .font(.callout)
-                        .foregroundStyle(COLOR_WEIGHT)
-                        .lineLimit(1)
                 }
                 RowCapsule(quantityLabelText,
                            state: quantityCapsuleState,

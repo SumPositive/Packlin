@@ -73,25 +73,7 @@ struct PackRowView: View {
                                      y: rf.minY)
                     onEdit(pack, po)
                 } label: {
-                    ZStack {
-                        Image(systemName: "case")
-                            .imageScale(.large)
-                            .symbolRenderingMode(.hierarchical) // 奥行きや立体感のある見た目になる
-                            .symbolEffect(.bounce.up.byLayer, options: .nonRepeating) // Once
-
-                        if allItemsChecked {
-                            Image(systemName: "checkmark")
-                                .imageScale(.small)
-                                .symbolRenderingMode(.hierarchical) // 奥行きや立体感のある見た目になる
-                                .padding(.top, 5)
-                        }
-                        else if allSufficientStock {
-                            Image(systemName: "circle")
-                                .imageScale(.small)
-                                .symbolRenderingMode(.hierarchical) // 奥行きや立体感のある見た目になる
-                                .padding(.top, 5)
-                        }
-                    }
+                    packIcon
                     // 公開中バッジはアイコン下端にオーバーレイで重ねる。
                     // 行の高さを増やさないため、VStackで縦積みにはしない（name/memo間に隙間ができるのを防ぐ）。
                     // タグ式はバッグの取っ手にタグがぶら下がった形にする
@@ -247,7 +229,7 @@ private extension PackRowView {
             .font(.system(size: 9, weight: .semibold))
             .lineLimit(1)
             .fixedSize()
-            .foregroundStyle(COLOR_ADD_ACTION)
+            .foregroundStyle(COLOR_PUBLISHED_BADGE)
     }
 
     /// 進み具合のバー。必要数のあるアイテムが無いときは出さない
@@ -269,6 +251,41 @@ private extension PackRowView {
         if let weightLabel {
             RowCapsule(weightLabel, state: weightCapsuleState)
         }
+    }
+
+    /// パックのアイコン
+    /// 途中：鞄を淡く塗り、線で縁取る（全部充足なら中に○）
+    /// 完了：鞄を青で塗りつぶし、白いチェックを入れる（進み具合のバーの完了と同じ青）
+    var packIcon: some View {
+        ZStack {
+            if allItemsChecked {
+                Image(systemName: "case.fill")
+                    .foregroundStyle(Color.blue)
+                Image(systemName: "checkmark")
+                    .imageScale(.small)
+                    .fontWeight(.bold)
+                    .foregroundStyle(Color.white)
+                    .padding(.top, 5)
+                    .transition(.scale.combined(with: .opacity))
+            } else {
+                Image(systemName: "case.fill")
+                    .foregroundStyle(Color.accentColor.opacity(0.14))
+                Image(systemName: "case")
+                    .symbolRenderingMode(.hierarchical) // 奥行きや立体感のある見た目になる
+                    .foregroundStyle(Color.accentColor)
+                if allSufficientStock {
+                    Image(systemName: "circle")
+                        .imageScale(.small)
+                        .symbolRenderingMode(.hierarchical)
+                        .foregroundStyle(Color.accentColor)
+                        .padding(.top, 5)
+                }
+            }
+        }
+        .imageScale(.large)
+        .symbolEffect(.bounce.up.byLayer, options: .nonRepeating) // Once
+        // 完了した瞬間にふわっと塗りが変わるようにする
+        .animation(.snappy(duration: 0.3), value: allItemsChecked)
     }
 
     /// メモ（または初心者向けの空アイテム説明）

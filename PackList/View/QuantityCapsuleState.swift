@@ -15,7 +15,7 @@ enum QuantityCapsuleState {
         case .just:
             return .blue
         case .under:
-            // 不足は淡いオレンジの文字で控えめに知らせる（背景は灰色のまま）
+            // 不足は淡いオレンジの背景に、濃いめのオレンジの文字で控えめに知らせる
             return COLOR_QUANTITY_UNDER
         case .over:
             return COLOR_WEIGHT
@@ -31,7 +31,15 @@ enum QuantityCapsuleState {
                 }
                 return UIColor.systemBlue.withAlphaComponent(0.14)
             })
-        case .under, .over:
+        case .under:
+            // 充足の青と同じ淡さのオレンジ
+            return Color(UIColor { traitCollection in
+                if traitCollection.userInterfaceStyle == .dark {
+                    return UIColor.systemOrange.withAlphaComponent(0.28)
+                }
+                return UIColor.systemOrange.withAlphaComponent(0.15)
+            })
+        case .over:
             return defaultColor
         }
     }
