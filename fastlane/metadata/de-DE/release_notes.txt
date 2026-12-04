@@ -1,20 +1,9 @@
-■ Neue Ordnungsart „Tags“
-Du kannst jetzt für jedes Pack zwischen den klassischen „Gruppen“ und den neuen „Tags“ wählen.
-- Gruppen: Objekte genau in Ebenen aus Pack, Gruppe und Objekt ordnen
-- Tags: alle Objekte in einer flachen Liste halten und locker mit Tags ordnen
+Korrekturen in 3.5.1
 
-■ Öffentliche Packs per Link teilen
-Füge einen Teilen-Link (URL) in eine E-Mail oder einen Social-Media-Beitrag ein und sende ihn.
-Tippt die empfangende Person auf den Link, wird das öffentliche Pack in Packlin übernommen.
+■ Backups behalten die Reihenfolge der Packs
+Beim Wiederherstellen eines Backups konnte sich die Reihenfolge der Packs umkehren.
+Jetzt kommen die Packs unabhängig von der Einstellung „Hinzufügeposition“ in der Reihenfolge zurück, in der sie exportiert wurden.
 
-■ Einfachere Eingabe
-- Der Ziffernblock hat jetzt einen eingebauten Rechner
-- Gewichte und Mengen per Drehregler oder Stepper eingeben
-- Ein Tippen außerhalb der Tastatur schließt sie jetzt in der ganzen App
-
-■ 6 neue Sprachen
-Deutsch, Spanisch, Französisch, Italienisch, Koreanisch und traditionelles Chinesisch hinzugefügt.
-
-■ Sonstiges
-- Unterstützt iOS 27
-- Chappy: KI-Tickets werden nicht mehr verkauft. Wir prüfen einen neuen KI-Dienst.
+■ Zuverlässigere Übernahme aus früheren Versionen
+Konnten Listen aus einer früheren Version nicht ins neue Format übernommen werden, galten sie manchmal als erledigt und wurden nie wieder geladen.
+Jetzt weist die App beim Start darauf hin. Deine alten Daten bleiben erhalten, und die App versucht es erneut, wenn du sie ganz beendest und wieder öffnest.

@@ -1,20 +1,9 @@
-■ New "Tags" sorting style
-You can now choose between the classic "Groups" and the new "Tags" for each pack.
-- Groups: sort items strictly in layers of Pack, Group, and Item
-- Tags: keep all items in one flat list and sort them loosely with tags
+Fixes in 3.5.1
 
-■ Share public packs with a link
-Paste a share link (URL) into an email or social post and send it.
-When the recipient taps the link, the public pack is imported into Packlin.
+■ Backups keep your pack order
+Restoring a backup could reverse the order of your packs.
+Packs now come back in the order they were exported, regardless of the "Add position" setting.
 
-■ Easier input
-- The keypad now has a built-in calculator
-- Enter weights and counts with either a dial or a stepper
-- Tapping outside the keyboard now closes it throughout the app
-
-■ 6 new languages
-Added German, Spanish, French, Italian, Korean, and Traditional Chinese.
-
-■ Other
-- Supports iOS 27
-- Chappy: AI tickets are no longer sold. We're considering a new AI service.
+■ More reliable upgrade from earlier versions
+If lists from an earlier version couldn't be moved to the new format, they could be treated as done and never loaded again.
+The app now tells you at launch when this happens. Your old data is kept, and the app tries again after you fully quit and reopen it.

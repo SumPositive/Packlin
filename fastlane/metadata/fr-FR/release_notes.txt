@@ -1,20 +1,9 @@
-■ Nouveau mode de classement « Tags »
-Vous pouvez désormais choisir pour chaque pack entre les « Groupes » classiques et les nouveaux « Tags ».
-- Groupes : classez les éléments de façon stricte en niveaux Pack, Groupe et Élément
-- Tags : gardez tous les éléments dans une liste à plat et classez-les en souplesse avec des tags
+Corrections de la version 3.5.1
 
-■ Partagez les packs publics par lien
-Collez un lien de partage (URL) dans un e-mail ou une publication sur les réseaux sociaux, puis envoyez-le.
-Quand le destinataire touche le lien, le pack public est importé dans Packlin.
+■ Les sauvegardes conservent l’ordre des packs
+La restauration d’une sauvegarde pouvait inverser l’ordre des packs.
+Les packs reviennent désormais dans l’ordre de l’exportation, quel que soit le réglage « Position d’ajout ».
 
-■ Saisie plus facile
-- Le pavé numérique intègre désormais une calculatrice
-- Saisissez poids et quantités avec une molette ou un stepper
-- Toucher en dehors du clavier le ferme désormais dans toute l'app
-
-■ 6 nouvelles langues
-Ajout de l'allemand, de l'espagnol, du français, de l'italien, du coréen et du chinois traditionnel.
-
-■ Autres
-- Compatible avec iOS 27
-- Chappy : les tickets IA ne sont plus vendus. Nous étudions un nouveau service d'IA.
+■ Reprise plus fiable des versions précédentes
+Si les listes d’une version précédente ne pouvaient pas être converties au nouveau format, elles pouvaient être considérées comme reprises et ne plus jamais être chargées.
+Désormais, l’app vous prévient au lancement. Vos anciennes données sont conservées, et l’app réessaie lorsque vous la quittez complètement puis la rouvrez.

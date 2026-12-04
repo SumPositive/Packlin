@@ -1,20 +1,9 @@
-■ Nuovo metodo di ordinamento «Tag»
-Ora puoi scegliere per ogni pack tra i classici «Gruppi» e i nuovi «Tag».
-- Gruppi: ordina gli elementi in modo rigoroso su livelli di Pack, Gruppo ed Elemento
-- Tag: tieni tutti gli elementi in una lista piatta e ordinali in modo flessibile con i tag
+Correzioni nella 3.5.1
 
-■ Condividi i pack pubblici con un link
-Incolla un link di condivisione (URL) in un'e-mail o in un post sui social e invialo.
-Quando chi lo riceve tocca il link, il pack pubblico viene importato in Packlin.
+■ I backup mantengono l’ordine dei pack
+Il ripristino di un backup poteva invertire l’ordine dei pack.
+Ora i pack tornano nell’ordine in cui sono stati esportati, qualunque sia l’impostazione «Posizione di aggiunta».
 
-■ Inserimento più facile
-- Il tastierino numerico ora ha una calcolatrice integrata
-- Inserisci pesi e quantità con una ghiera o uno stepper
-- Toccare fuori dalla tastiera ora la chiude in tutta l'app
-
-■ 6 nuove lingue
-Aggiunti tedesco, spagnolo, francese, italiano, coreano e cinese tradizionale.
-
-■ Altro
-- Supporto per iOS 27
-- Chappy: i ticket IA non sono più in vendita. Stiamo valutando un nuovo servizio di IA.
+■ Passaggio più affidabile dalle versioni precedenti
+Se gli elenchi di una versione precedente non potevano essere convertiti nel nuovo formato, a volte venivano considerati già convertiti e non venivano più caricati.
+Ora l’app ti avvisa all’avvio. I vecchi dati restano conservati e l’app riprova quando la chiudi del tutto e la riapri.

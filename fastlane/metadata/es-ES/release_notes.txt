@@ -1,20 +1,9 @@
-■ Nuevo modo de clasificación «Etiquetas»
-Ahora puedes elegir para cada pack entre los clásicos «Grupos» y las nuevas «Etiquetas».
-- Grupos: clasifica los ítems de forma estricta en niveles de Pack, Grupo e Ítem
-- Etiquetas: mantén todos los ítems en una lista plana y clasifícalos con flexibilidad mediante etiquetas
+Correcciones en 3.5.1
 
-■ Comparte packs públicos con un enlace
-Pega un enlace para compartir (URL) en un correo o una publicación en redes y envíalo.
-Cuando quien lo recibe toca el enlace, el pack público se importa en Packlin.
+■ Las copias de seguridad mantienen el orden de los packs
+Al restaurar una copia de seguridad, el orden de los packs podía invertirse.
+Ahora los packs vuelven en el orden en que se exportaron, sin importar el ajuste «Posición de inserción».
 
-■ Más fácil de introducir
-- El teclado numérico ahora incluye calculadora
-- Introduce pesos y cantidades con un dial o con un stepper
-- Tocar fuera del teclado ahora lo cierra en toda la app
-
-■ 6 idiomas nuevos
-Añadidos alemán, español, francés, italiano, coreano y chino tradicional.
-
-■ Otros
-- Compatible con iOS 27
-- Chappy: ya no se venden tickets de IA. Estamos estudiando un nuevo servicio de IA.
+■ Paso más fiable desde versiones anteriores
+Si las listas de una versión anterior no se podían pasar al nuevo formato, a veces se daban por pasadas y no se volvían a cargar.
+Ahora la app te avisa al abrirse. Tus datos antiguos se conservan y la app lo vuelve a intentar cuando la cierras del todo y la abres de nuevo.
