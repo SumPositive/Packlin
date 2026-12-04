@@ -299,7 +299,10 @@ struct ItemRowView: View {
                 // 選択モード中はスワイプ操作より選択操作を優先する
                 // アイテム削除（必ずボタンタップを挟み、誤操作を防ぐ）
                 Button {
+                    // 消したら名前が読めなくなるので、先に控えておく
+                    let name = item.name
                     item.delete()
+                    ToastCenter.shared.show(.deleted(name: name, placeholder: "new.item"))
                 } label: {
                     Label("delete", systemImage: "trash")
                 }
@@ -309,6 +312,7 @@ struct ItemRowView: View {
                 Button {
                     if let copied = item.duplicate() {
                         onDuplicated(copied)
+                        ToastCenter.shared.show(.copied(name: item.name, placeholder: "new.item"))
                     }
                 } label: {
                     Label("copy", systemImage: "plus.square.on.square")

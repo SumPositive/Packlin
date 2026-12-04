@@ -1,0 +1,78 @@
+//
+//  BulkCheckRow.swift
+//  PackList
+//
+//  パック・グループ編集シート（新デザイン V3.6）の「全部チェック」の欄（メモの下に置く）
+//  1行目に「全部チェックする」「全部外す」の2つのボタンを横に並べ、2行目に一覧の行と同じ進み具合のバーを出す
+//  押す前に、何個がまだかが見えるようにする
+//
+
+import SwiftUI
+
+struct BulkCheckRow: View {
+    /// 中のアイテムの進み具合（一覧の行と同じ数え方）
+    let progress: RowProgress
+    /// 必要なアイテムが全部チェック済みか（「全部チェックする」を押せなくする）
+    let allChecked: Bool
+    /// 外すものがあるか（チェック済み、または在庫が入っているアイテムがある）
+    let canUncheck: Bool
+    /// 処理中（スピナーを出して押せなくする）
+    var isBusy: Bool = false
+    /// true で全部チェック、false で全部外す
+    let action: (Bool) -> Void
+
+    var body: some View {
+        VStack(spacing: 10) {
+            // 1行目：2つのボタンを横に並べ、幅を半分ずつにそろえる
+            HStack(spacing: 8) {
+                button(title: "bulk.check.all",
+                       systemImage: "checkmark.circle.fill",
+                       tint: .accentColor) {
+                    action(true)
+                }
+                .disabled(isBusy || allChecked || progress.total == 0)
+
+                button(title: "bulk.uncheck.all",
+                       systemImage: "circle",
+                       tint: .secondary) {
+                    action(false)
+                }
+                .disabled(isBusy || !canUncheck)
+            }
+            .overlay {
+                if isBusy {
+                    ProgressView()
+                        .controlSize(.small)
+                }
+            }
+
+            // 2行目：進み具合のバー（必要数のあるアイテムが無いときは出さない）
+            if 0 < progress.total {
+                RowProgressBar(progress: progress,
+                               trackColor: Color(.systemGray5))
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .background(
+            RoundedRectangle(cornerRadius: 14)
+                .fill(Color(.secondarySystemGroupedBackground))
+        )
+    }
+
+    private func button(title: LocalizedStringKey,
+                        systemImage: String,
+                        tint: Color,
+                        action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(title, systemImage: systemImage)
+                .symbolRenderingMode(.hierarchical)
+                .font(.body.weight(.semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.bordered)
+        .tint(tint)
+    }
+}

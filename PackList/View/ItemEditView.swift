@@ -67,7 +67,7 @@ struct ItemEditView: View {
     /// 数量の操作をダイアルにするか（既定はステッパ）。右上のボタンでタップの都度切り替える
     @AppStorage(AppStorageKey.itemQuantityUsesDial) private var quantityUsesDial = false
     /// 画面のデザイン（設定で旧デザインと新デザイン V3.6 を切り替える）
-    @AppStorage(AppStorageKey.itemEditLayout) private var editLayout: ItemEditLayout = .default
+    @AppStorage(AppStorageKey.editLayout) private var editLayout: EditLayout = .default
     private var usesNewEditLayout: Bool { editLayout == .v36 }
     @State private var isShowingDialSettings = false
 
@@ -148,10 +148,13 @@ struct ItemEditView: View {
 
     private func copyItemButton(width buttonWidth: CGFloat) -> some View {
         Button {
-            if let copied = item.duplicate(), adjacentItemProvider != nil {
-                // 縦覧から開いたときだけ、戻ったときにコピー元の直下へ並べる
-                // （グループ式のアイテム一覧は order どおりなので、もともと直下に並ぶ）
-                navigationStore.pendingDuplicateSources[copied.id] = item.id
+            if let copied = item.duplicate() {
+                if adjacentItemProvider != nil {
+                    // 縦覧から開いたときだけ、戻ったときにコピー元の直下へ並べる
+                    // （グループ式のアイテム一覧は order どおりなので、もともと直下に並ぶ）
+                    navigationStore.pendingDuplicateSources[copied.id] = item.id
+                }
+                ToastCenter.shared.show(.copied(name: item.name, placeholder: "new.item"))
             }
             onDismiss()
         } label: {
@@ -170,8 +173,11 @@ struct ItemEditView: View {
 
     private func deleteItemButton(width buttonWidth: CGFloat) -> some View {
         Button(role: .destructive) {
+            // 消したら名前が読めなくなるので、先に控えておく
+            let name = item.name
             item.delete()
             onDismiss()
+            ToastCenter.shared.show(.deleted(name: name, placeholder: "new.item"))
         } label: {
             actionButtonContent("delete", systemImage: "trash")
                 .frame(width: buttonWidth, height: 44)

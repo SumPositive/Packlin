@@ -884,6 +884,7 @@ struct ItemSortListView: View {
             }
         }
         endBulkMode()
+        ToastCenter.shared.show(.deletedItems(count: items.count))
     }
 
     /// 詳細編集を開く（グループ式と同じくアイテム詳細へ画面遷移する。前へ・次へは今の並べ替えの順）

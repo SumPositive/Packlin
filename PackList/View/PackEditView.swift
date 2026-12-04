@@ -16,6 +16,9 @@ struct PackEditView: View {
     @AppStorage(AppStorageKey.linkCheckWithStock) private var linkCheckWithStock: Bool = DEF_linkCheckWithStock
     @AppStorage(AppStorageKey.linkCheckOffWithZero) private var linkCheckOffWithZero: Bool = DEF_linkCheckOffWithZero
     @AppStorage(AppStorageKey.fontScale) private var fontScale: FontScale = .default
+    /// 編集画面のデザイン（新デザイン V3.6 は「全部チェック」の行を上に、操作を最後に置く）
+    @AppStorage(AppStorageKey.editLayout) private var editLayout: EditLayout = .default
+    private var usesNewEditLayout: Bool { editLayout == .v36 }
     // 作者ニックネーム（公開されます）。空文字は「匿名」
     @AppStorage(AppStorageKey.authorNickname) private var authorNickname: String = ""
     // ニックネームを一度でも明示確定したか（匿名のまま公開を選んだ場合も true）
@@ -40,13 +43,27 @@ struct PackEditView: View {
         UIScreen.main.bounds.height * 0.85
     }
 
+    /// 「下に続きがある」矢印の位置（中身の上端から）。新デザインで、シートをこの矢印がギリギリ見える高さで開くために使う
+    @State private var moreArrowFrame: CGRect = .zero
+    /// 矢印をどこまで見せるか（上端からの割合）。小さいほど隠れる。0.6 で上の6割ほどが見える
+    private let moreArrowVisibleRatio: CGFloat = 0.6
+    /// 中身の上端を測る座標の名前
+    private let contentCoordinateSpace = "packEditContent"
+
     /// 中身が上限に収まらないか（このときだけハンドルを出して引き上げられるようにする）
+    /// 新デザインは分類方式を矢印の下に隠して開くので、いつも引き上げられるようにする
     private var isSheetOverflowing: Bool {
-        sheetMaxFittedHeight < contentHeight + sheetChromeHeight
+        usesNewEditLayout || sheetMaxFittedHeight < contentHeight + sheetChromeHeight
     }
 
     /// シートを開く高さ。中身が分かるまでは従来の 500 で待つ
+    /// 新デザインは、操作の行の下の下矢印がギリギリ見える高さで開く（分類方式はその下に隠れる）
     private var sheetHeight: CGFloat {
+        if usesNewEditLayout {
+            guard 0 < moreArrowFrame.maxY else { return 500 }
+            let visibleBottom = moreArrowFrame.minY + moreArrowFrame.height * moreArrowVisibleRatio
+            return min(visibleBottom + sheetChromeHeight, sheetMaxFittedHeight)
+        }
         guard 0 < contentHeight else { return 500 }
         return min(contentHeight + sheetChromeHeight, sheetMaxFittedHeight)
     }
@@ -60,6 +77,10 @@ struct PackEditView: View {
     @State private var showPublishConfirm = false
     @State private var nicknameDraft = ""
     @State private var isPublishing = false
+    /// 公開ボタンを押してから確認アラートを出すまでの準備中（userId の確定待ちで数秒かかることがある）
+    @State private var isPreparingPublish = false
+    /// 公開の準備中か送信中（ボタンを押せなくし、プログレスを出す）
+    private var isPublishBusy: Bool { isPublishing || isPreparingPublish }
     @State private var showPublishResult = false
     /// userId が仮のまま確定しないので公開できないときの案内（再試行できる）
     @State private var showUserIdNotConfirmed = false
@@ -74,8 +95,12 @@ struct PackEditView: View {
     /// あった場合のみ呼ぶ（再入時の二重 begin / 不対応 end を防止）。
     @State private var isUndoGroupingActive: Bool = false
     
+    private var allItems: [M3Item] {
+        pack.child.flatMap { $0.child }
+    }
+
     private var allItemsChecked: Bool {
-        let items = pack.child.flatMap { $0.child }
+        let items = allItems
         return !items.isEmpty && items.allSatisfy { $0.check || $0.need == 0 }
     }
 
@@ -83,7 +108,9 @@ struct PackEditView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    actionBar
+                    if !usesNewEditLayout {
+                        actionBar
+                    }
 
                     // 名称・メモは1行分から始め、入力に応じて全文が見えるまで広がる
                     editCard(title: "pack.name") {
@@ -104,14 +131,42 @@ struct PackEditView: View {
                         )
                     }
 
-                    classifyModeRow
+                    if usesNewEditLayout {
+                        // 新デザイン V3.6：公開は操作の行のボタンにし（ファイルで送る・みんなに公開）、
+                        // その下に下矢印だけを見せ、全部チェックと分類方式は矢印の下（開いた高さでは隠れる所）に置く
+                        // ハンドルで引き上げると見える
+                        actionBar
 
-                    // 公開保存（分類方式の下に置く。以前は右上のツールバー）
-                    publishRow
+                        Image(systemName: "chevron.compact.down")
+                            .font(.title2)
+                            .foregroundStyle(.tertiary)
+                            .frame(maxWidth: .infinity)
+                            .accessibilityHidden(true)
+                            .onGeometryChange(for: CGRect.self) { proxy in
+                                proxy.frame(in: .named(contentCoordinateSpace))
+                            } action: { frame in
+                                moreArrowFrame = frame
+                            }
+
+                        // 「全部チェックする／全部外す」と進み具合は、下矢印の下（引き上げると見える所）に置く
+                        BulkCheckRow(progress: RowProgress(items: allItems),
+                                     allChecked: allItemsChecked,
+                                     canUncheck: allItems.contains { $0.check || 0 < $0.stock },
+                                     isBusy: isTogglingCheck,
+                                     action: startUpdateChecks)
+
+                        classifyModeRow
+                    } else {
+                        classifyModeRow
+
+                        // 公開保存（分類方式の下に置く。以前は右上のツールバー）
+                        publishRow
+                    }
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 12)
                 .padding(.bottom, 20)
+                .coordinateSpace(.named(contentCoordinateSpace))
                 // ScrollView の中身を測る（外枠を測ると開いている高さが返ってしまう）
                 // 名称・メモの入力で行が増えると、シートも一緒に伸びる
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
@@ -173,7 +228,8 @@ struct PackEditView: View {
         }
         // 公開中は全画面プログレスを重ねて操作を遮断する
         .overlay {
-            if isPublishing {
+            // 準備中（確認アラートを出す前）も、無反応に見えないよう同じプログレスを重ねる
+            if isPublishBusy {
                 publishingOverlay
             }
         }
@@ -277,41 +333,44 @@ struct PackEditView: View {
 
     private var actionBar: some View {
         HStack(spacing: 6) {
-            compactActionButton(title: LocalizedStringKey(allItemsChecked ? "check.off" : "check"),
-                                fixedWidth: 108,
-                                twoLineTitle: checkTwoLineTitle,
-                                tint: .accentColor,
-                                action: startCheckToggle) {
-                ZStack {
-                    Image(systemName: "case")
-                        .imageScale(.large)
-                        .symbolRenderingMode(.hierarchical)
-                    if allItemsChecked {
-                        Image(systemName: "checkmark")
-                            .imageScale(.small)
-                            .padding(.top, 4)
-                    }
-                }
+            // 新デザインでは、チェックは上の「全部チェック」の行で行う
+            if !usesNewEditLayout {
+                checkActionButton
             }
-            .overlay(alignment: .center) {
-                if isTogglingCheck {
-                    // 起動直後など処理が重い瞬間はスピナーを表示して進捗を見せる
-                    ProgressView()
-                        .controlSize(.small)
-                }
-            }
-            .disabled(isTogglingCheck) // 進行中はタップを無効化
 
             compactActionButton(title: "copy",
                                 systemImage: "plus.square.on.square",
                                 tint: .accentColor) {
-                pack.duplicate()
+                if pack.duplicate() {
+                    ToastCenter.shared.show(.copied(name: pack.name, placeholder: "new.pack"))
+                }
             }
 
-            compactActionButton(title: "share",
-                                systemImage: "square.and.arrow.up",
-                                tint: .accentColor,
-                                action: exportPack)
+            if usesNewEditLayout {
+                // 新デザイン：共有と公開が並ぶので、違いが分かる言葉とアイコンにする
+                // 共有＝パックのファイルを人に送る、公開＝公開パックとしてみんなに見せる
+                compactActionButton(title: "share.file",
+                                    systemImage: "arrow.up.doc",
+                                    tint: .accentColor,
+                                    action: exportPack)
+
+                compactActionButton(title: "publish.everyone",
+                                    systemImage: "globe",
+                                    tint: .accentColor,
+                                    action: startPublish)
+                .overlay {
+                    if isPublishBusy {
+                        ProgressView()
+                            .controlSize(.small)
+                    }
+                }
+                .disabled(isPublishBusy)
+            } else {
+                compactActionButton(title: "share",
+                                    systemImage: "square.and.arrow.up",
+                                    tint: .accentColor,
+                                    action: exportPack)
+            }
 
             Spacer(minLength: 0)
 
@@ -320,8 +379,10 @@ struct PackEditView: View {
                                 tint: .red) {
                 // シートを強制的に閉じてから削除処理へ進める
                 dismiss()
-                // Packを削除する
+                // Packを削除する（消したら名前が読めなくなるので、先に控えておく）
+                let name = pack.name
                 pack.delete()
+                ToastCenter.shared.show(.deleted(name: name, placeholder: "new.pack"))
             }
         }
         .padding(10)
@@ -330,6 +391,34 @@ struct PackEditView: View {
                 .fill(Color(.secondarySystemGroupedBackground))
         )
         .buttonStyle(.borderless)
+    }
+
+    /// 旧デザインの「チェックON／OFF」ボタン（操作の欄に並べる）
+    private var checkActionButton: some View {
+        compactActionButton(title: LocalizedStringKey(allItemsChecked ? "check.off" : "check"),
+                            fixedWidth: 108,
+                            twoLineTitle: checkTwoLineTitle,
+                            tint: .accentColor,
+                            action: startCheckToggle) {
+            ZStack {
+                Image(systemName: "case")
+                    .imageScale(.large)
+                    .symbolRenderingMode(.hierarchical)
+                if allItemsChecked {
+                    Image(systemName: "checkmark")
+                        .imageScale(.small)
+                        .padding(.top, 4)
+                }
+            }
+        }
+        .overlay(alignment: .center) {
+            if isTogglingCheck {
+                // 起動直後など処理が重い瞬間はスピナーを表示して進捗を見せる
+                ProgressView()
+                    .controlSize(.small)
+            }
+        }
+        .disabled(isTogglingCheck) // 進行中はタップを無効化
     }
 
     private func compactActionButton(title: LocalizedStringKey,
@@ -437,7 +526,7 @@ struct PackEditView: View {
                     // iOS26 などで追加されたシンボルが古いOSで空白にならないよう代替を用意
                     Image(systemName: "square.and.arrow.up.on.square", fallback: "square.and.arrow.up")
                         .symbolRenderingMode(.hierarchical)
-                    if isPublishing {
+                    if isPublishBusy {
                         ProgressView()
                             .controlSize(.small)
                     } else {
@@ -447,7 +536,7 @@ struct PackEditView: View {
                 }
             }
             .buttonStyle(.bordered)
-            .disabled(isPublishing)
+            .disabled(isPublishBusy)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
@@ -468,8 +557,11 @@ struct PackEditView: View {
             VStack(spacing: 14) {
                 ProgressView()
                     .controlSize(.large)
-                Text("publish.publishing")
-                    .font(.callout.weight(.semibold))
+                // 準備中（確認アラートを出す前）はまだ公開していないので、文字は送信中だけ出す
+                if isPublishing {
+                    Text("publish.publishing")
+                        .font(.callout.weight(.semibold))
+                }
             }
             .padding(28)
             .background(
@@ -538,6 +630,19 @@ struct PackEditView: View {
         }
     }
 
+    /// 全部チェックする（true）／全部外す（false）をプログレス付きで行う（新デザインの全部チェックの欄）
+    private func startUpdateChecks(_ checked: Bool) {
+        if isTogglingCheck { return }
+        isTogglingCheck = true
+
+        Task { @MainActor in
+            defer {
+                isTogglingCheck = false
+            }
+            updateChecks(checked: checked)
+        }
+    }
+
     /// 配下の全item.checkを指定状態へ揃える。.stockは設定に応じて連動する
     private func updateChecks(checked: Bool) {
         // Undo grouping BEGIN
@@ -571,10 +676,14 @@ struct PackEditView: View {
 
     /// 公開保存ボタン。ニックネーム未設定なら先に入力させ、設定済みなら確認へ進む
     private func startPublish() {
-        if isPublishing { return }
+        if isPublishBusy { return }
+        // userId の確定待ちに時間がかかることがあるので、確認アラートを出すまでプログレスを出す
+        isPreparingPublish = true
         Task {
             // 仮の userId のうちは公開させない（後で元の userId へ切り替わると、公開したパックを取り消せなくなるため）
-            guard await creditStore.ensureConfirmedUserId() else {
+            let isConfirmed = await creditStore.ensureConfirmedUserId()
+            isPreparingPublish = false
+            guard isConfirmed else {
                 showUserIdNotConfirmed = true
                 return
             }

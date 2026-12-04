@@ -354,8 +354,10 @@ final class M1Pack {
     ///   - gap が不足している場合はクロージャ内で全 Pack を正規化してから再計算
     ///   - 末尾複製なら `self.order + ORDER_SPARSE` を返す
     /// これにより複製直後の段階で衝突が起こらない order が保証される。
-    func duplicate() {
-        guard let mc = modelContext else {return}
+    /// - Returns: 複製できたか（結果をトーストで知らせるために使う）
+    @discardableResult
+    func duplicate() -> Bool {
+        guard let mc = modelContext else { return false }
 
         // === Step 1: 全 Pack を取得して並び順を確定する ===
         // 自分の次の Pack を特定するために、まず order でソートされた配列を作る。
@@ -441,6 +443,7 @@ final class M1Pack {
         if let packs = try? mc.fetch(descriptor) {
             M1Pack.normalizePackOrder(packs)
         }
+        return true
     }
     
 }

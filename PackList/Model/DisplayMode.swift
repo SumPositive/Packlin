@@ -28,10 +28,10 @@ enum DisplayMode: String, CaseIterable, Identifiable, Codable {
     }
 }
 
-/// アイテム編集画面のデザイン
-enum ItemEditLayout: String, CaseIterable, Identifiable, Codable {
+/// 編集画面のデザイン（アイテム編集画面と、パック・グループ編集シート）
+enum EditLayout: String, CaseIterable, Identifiable, Codable {
     // 初期値はConfig.swiftで定義した定数を利用する
-    static let `default`: ItemEditLayout = DEF_itemEditLayout
+    static let `default`: EditLayout = DEF_editLayout
 
     case legacy  // 旧デザイン：操作を一番上、前へ・次へも操作の欄に置く
     case v36     // 新デザイン V3.6：中身を先に、操作は最後、前へ・次へは画面下に固定

@@ -147,12 +147,14 @@ final class M2Group {  // "Group"ではSwiftUI.Groupと競合するため"M2"を
     /// 衝突する可能性があり、`normalizeGroupOrder` 後の並びが id タイブレークで
     /// 不定になる事故があった。詳細は M1Pack.duplicate() のコメント参照。
     /// 新版は `sparseOrderForInsertion` で「自分と次の Group の中間」を計算する。
-    func duplicate() {
-        guard let mc = modelContext else {return}
+    /// - Returns: 複製できたか（結果をトーストで知らせるために使う）
+    @discardableResult
+    func duplicate() -> Bool {
+        guard let mc = modelContext else { return false }
         // 親 Pack が無いグループは複製不可（通常は起こらないが、防御的に return）
-        guard let parent = self.parent else { return }
+        guard let parent = self.parent else { return false }
         // 通常グループ数とパック全体のアイテム数を増やせる場合だけ複製する
-        guard parent.canAddRegularGroup, parent.canAddItems(child.count) else { return }
+        guard parent.canAddRegularGroup, parent.canAddItems(child.count) else { return false }
 
         // === Step 1: 親パック配下の Group を order でソートして並び順を確定 ===
         // parent.child は SwiftData リレーションシップで順序が保証されないため、
@@ -208,6 +210,7 @@ final class M2Group {  // "Group"ではSwiftUI.Groupと競合するため"M2"を
         // 大きくなりすぎないようにする」ためのハウスキーピング目的。
         // 副作用なく安全に呼べるので、従来通り実行しておく。
         parent.normalizeGroupOrder()
+        return true
     }
 
 }

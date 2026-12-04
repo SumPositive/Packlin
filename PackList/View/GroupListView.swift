@@ -200,7 +200,10 @@ struct GroupListView: View {
                             .swipeActions(edge: .trailing, allowsFullSwipe: false) { // 左スワイプ・アクション（全スワイプ即削除を避ける）
                                 // グループ削除（行コンテナで定義してスワイプ無効化を防ぐ＋フルスワイプ事故を防止）
                                 Button {
+                                    // 消したら名前が読めなくなるので、先に控えておく
+                                    let name = group.name
                                     group.delete()
+                                    ToastCenter.shared.show(.deleted(name: name, placeholder: "new.group"))
                                 } label: {
                                     Label("delete", systemImage: "trash")
                                 }
@@ -209,7 +212,9 @@ struct GroupListView: View {
 
                                 // グループ複製
                                 Button {
-                                    group.duplicate()
+                                    if group.duplicate() {
+                                        ToastCenter.shared.show(.copied(name: group.name, placeholder: "new.group"))
+                                    }
                                 } label: {
                                     Label("copy", systemImage: "plus.square.on.square")
                                 }
@@ -425,10 +430,9 @@ struct GroupListView: View {
         .sheet(item: $editingGroup, onDismiss: {
             popupAnchor = nil
         }) { group in
+            // シートの高さは GroupEditView が決める（編集画面のデザインで変わるため）
             GroupEditView(group: group)
                 .appFontScale(fontScale)
-                .presentationDetents([.height(500)])
-                .presentationDragIndicator(.hidden)
         }
         .sheet(isPresented: $showAiCreateSheet) {
             // 現在のパック情報をそのままAIへ渡し、修正提案を依頼できるようにする

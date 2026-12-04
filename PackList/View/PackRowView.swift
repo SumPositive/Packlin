@@ -182,7 +182,10 @@ struct PackRowView: View {
         .swipeActions(edge: .trailing, allowsFullSwipe: false) { // 左スワイプ・アクション（フルスワイプ即削除を無効化）
             // パック削除（ワンタップでのみ削除されるようにして事故を防ぐ）
             Button {
+                // 消したら名前が読めなくなるので、先に控えておく
+                let name = pack.name
                 pack.delete()
+                ToastCenter.shared.show(.deleted(name: name, placeholder: "new.pack"))
             } label: {
                 Label("delete", systemImage: "trash")
             }
@@ -190,7 +193,9 @@ struct PackRowView: View {
             
             // パック複製
             Button {
-                pack.duplicate()
+                if pack.duplicate() {
+                    ToastCenter.shared.show(.copied(name: pack.name, placeholder: "new.pack"))
+                }
             } label: {
                 Label("copy", systemImage: "plus.square.on.square")
             }

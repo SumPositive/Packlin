@@ -14,6 +14,42 @@ struct GroupEditView: View {
     @AppStorage(AppStorageKey.linkCheckWithStock) private var linkCheckWithStock: Bool = DEF_linkCheckWithStock
     @AppStorage(AppStorageKey.linkCheckOffWithZero) private var linkCheckOffWithZero: Bool = DEF_linkCheckOffWithZero
     @AppStorage(AppStorageKey.fontScale) private var fontScale: FontScale = .default
+    /// 編集画面のデザイン（新デザイン V3.6 は「全部チェック」の行を上に、操作を最後に置き、シートを中身ぴったりで開く）
+    @AppStorage(AppStorageKey.editLayout) private var editLayout: EditLayout = .default
+    private var usesNewEditLayout: Bool { editLayout == .v36 }
+
+    /// 測っていない部分の高さ（ナビゲーションバーとシート上端の余白）
+    private let sheetChromeHeight: CGFloat = 64
+
+    /// 中身ぴったりで開ける上限（これを超えたら .large へ引き上げられるようにする）
+    private var sheetMaxFittedHeight: CGFloat {
+        UIScreen.main.bounds.height * 0.85
+    }
+
+    /// 「下に続きがある」矢印の位置（中身の上端から）。新デザインで、シートをこの矢印がギリギリ見える高さで開くために使う
+    @State private var moreArrowFrame: CGRect = .zero
+    /// 矢印をどこまで見せるか（上端からの割合）。パック編集シートと同じ値にそろえる
+    private let moreArrowVisibleRatio: CGFloat = 0.6
+    /// 中身の上端を測る座標の名前
+    private let contentCoordinateSpace = "groupEditContent"
+
+    /// ハンドルを出して引き上げられるようにするか
+    /// 新デザインは全部チェックを矢印の下に隠して開くので、いつも引き上げられるようにする（旧デザインは高さ 500 固定）
+    private var isSheetOverflowing: Bool {
+        usesNewEditLayout
+    }
+
+    /// シートを開く高さ。旧デザインは従来どおり 500
+    /// 新デザインは、操作の行の下の下矢印がギリギリ見える高さで開く（全部チェックはその下に隠れる）
+    private var sheetHeight: CGFloat {
+        guard usesNewEditLayout, 0 < moreArrowFrame.maxY else { return 500 }
+        let visibleBottom = moreArrowFrame.minY + moreArrowFrame.height * moreArrowVisibleRatio
+        return min(visibleBottom + sheetChromeHeight, sheetMaxFittedHeight)
+    }
+
+    private var sheetDetents: Set<PresentationDetent> {
+        isSheetOverflowing ? [.height(sheetHeight), .large] : [.height(sheetHeight)]
+    }
     // 不揮発保存：移動シート用の最終選択状態
     @AppStorage("groupEdit.move.lastPackID") private var lastMovePackID: String = ""
     @AppStorage("groupEdit.move.lastInsertPosition") private var lastMoveInsertPositionRawValue: String = MoveInsertPosition.end.rawValue
@@ -76,31 +112,75 @@ struct GroupEditView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    actionBar
-
-                    editCard(title: "group.name", minHeight: 74) {
-                        PacklinMemoEditor(
-                            placeholder: nil,
-                            text: $group.name,
-                            isFocused: nameFocusBinding,
-                            minHeight: 58,
-                            maxLength: APP_MAX_NAME_LEN
-                        )
+                    if !usesNewEditLayout {
+                        actionBar
                     }
 
-                    editCard(title: "memo", minHeight: 112) {
-                        PacklinMemoEditor(
-                            placeholder: nil,
-                            text: $group.memo,
-                            isFocused: memoFocusBinding,
-                            minHeight: 96,
-                            maxLength: APP_MAX_MEMO_LEN
-                        )
+                    // 新デザインは名称・メモを1行分から始め、入力に応じて広げる（パック編集と同じ）
+                    editCard(title: "group.name", minHeight: usesNewEditLayout ? 0 : 74) {
+                        if usesNewEditLayout {
+                            PacklinMemoEditor(
+                                placeholder: nil,
+                                text: $group.name,
+                                isFocused: nameFocusBinding,
+                                maxLength: APP_MAX_NAME_LEN
+                            )
+                        } else {
+                            PacklinMemoEditor(
+                                placeholder: nil,
+                                text: $group.name,
+                                isFocused: nameFocusBinding,
+                                minHeight: 58,
+                                maxLength: APP_MAX_NAME_LEN
+                            )
+                        }
+                    }
+
+                    editCard(title: "memo", minHeight: usesNewEditLayout ? 0 : 112) {
+                        if usesNewEditLayout {
+                            PacklinMemoEditor(
+                                placeholder: nil,
+                                text: $group.memo,
+                                isFocused: memoFocusBinding,
+                                maxLength: APP_MAX_MEMO_LEN
+                            )
+                        } else {
+                            PacklinMemoEditor(
+                                placeholder: nil,
+                                text: $group.memo,
+                                isFocused: memoFocusBinding,
+                                minHeight: 96,
+                                maxLength: APP_MAX_MEMO_LEN
+                            )
+                        }
+                    }
+
+                    if usesNewEditLayout {
+                        // 新デザイン V3.6：操作の行の下に下矢印だけを見せ、全部チェックは矢印の下（開いた高さでは隠れる所）に置く
+                        // ハンドルで引き上げると見える（パック編集シートと同じ形）
+                        actionBar
+
+                        Image(systemName: "chevron.compact.down")
+                            .font(.title2)
+                            .foregroundStyle(.tertiary)
+                            .frame(maxWidth: .infinity)
+                            .accessibilityHidden(true)
+                            .onGeometryChange(for: CGRect.self) { proxy in
+                                proxy.frame(in: .named(contentCoordinateSpace))
+                            } action: { frame in
+                                moreArrowFrame = frame
+                            }
+
+                        BulkCheckRow(progress: RowProgress(items: group.child),
+                                     allChecked: allItemsChecked,
+                                     canUncheck: group.child.contains { $0.check || 0 < $0.stock },
+                                     action: updateChecks)
                     }
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 12)
                 .padding(.bottom, 20)
+                .coordinateSpace(.named(contentCoordinateSpace))
             }
             // スクロール位置表示は全画面で出さない
             .scrollIndicators(.hidden)
@@ -120,6 +200,9 @@ struct GroupEditView: View {
                 }
             }
         }
+        // 旧デザインは従来どおり高さ 500、新デザインは中身ぴったりで開く（収まらないときだけ全画面へ引き上げられる）
+        .presentationDetents(sheetDetents)
+        .presentationDragIndicator(isSheetOverflowing ? .visible : .hidden)
         .onAppear {
             // === Fix 7: lifecycle 不均衡対策 ===
             // 二重 onAppear（NavigationStack のプッシュ復帰時など）を考慮し、
@@ -190,17 +273,22 @@ struct GroupEditView: View {
 
     private var actionBar: some View {
         HStack(spacing: 6) {
-            compactActionButton(title: LocalizedStringKey(allItemsChecked ? "check.off" : "check"),
-                                fixedWidth: 108,
-                                twoLineTitle: checkTwoLineTitle,
-                                systemImage: allItemsChecked ? "checkmark.square" : "square",
-                                tint: .accentColor,
-                                action: checkToggle)
+            // 新デザインでは、チェックは上の「全部チェック」の行で行う
+            if !usesNewEditLayout {
+                compactActionButton(title: LocalizedStringKey(allItemsChecked ? "check.off" : "check"),
+                                    fixedWidth: 108,
+                                    twoLineTitle: checkTwoLineTitle,
+                                    systemImage: allItemsChecked ? "checkmark.square" : "square",
+                                    tint: .accentColor,
+                                    action: checkToggle)
+            }
 
             compactActionButton(title: "copy",
                                 systemImage: "plus.square.on.square",
                                 tint: .accentColor) {
-                group.duplicate()
+                if group.duplicate() {
+                    ToastCenter.shared.show(.copied(name: group.name, placeholder: "new.group"))
+                }
             }
             .disabled(group.parent.map { !$0.canAddRegularGroup || !$0.canAddItems(group.child.count) } ?? true)
 
@@ -218,7 +306,10 @@ struct GroupEditView: View {
                                 tint: .red) {
                 // シートを閉じてから削除処理を行う
                 dismiss()
+                // 消したら名前が読めなくなるので、先に控えておく
+                let name = group.name
                 group.delete()
+                ToastCenter.shared.show(.deleted(name: name, placeholder: "new.group"))
             }
         }
         .padding(10)
@@ -307,15 +398,19 @@ struct GroupEditView: View {
         )
     }
 
-    /// 従来どおり、配下の全item.checkを現在の全チェック状態から反転する。.stockは設定に応じて連動する
+    /// 従来どおり、配下の全item.checkを現在の全チェック状態から反転する（旧デザインのチェックON／OFF）
     private func checkToggle() {
+        updateChecks(!allItemsChecked)
+    }
+
+    /// 配下の全item.checkを指定状態へ揃える（true で全部チェック、false で全部外す）。.stockは設定に応じて連動する
+    private func updateChecks(_ checked: Bool) {
         // Undo grouping BEGIN
         modelContext.undoManager?.groupingBegin()
         defer {
             // Undo grouping END
             modelContext.undoManager?.groupingEnd()
         }
-        let checked = !allItemsChecked
         let items = group.child
         for item in items {
             if checked {

@@ -369,10 +369,9 @@ struct ItemListView: View {
             // onDismissで座標情報をリセットしておく
             popupAnchor = nil
         }) { group in
+            // シートの高さは GroupEditView が決める（編集画面のデザインで変わるため）
             GroupEditView(group: group)
                 .appFontScale(fontScale)
-                .presentationDetents([.height(500)])
-                .presentationDragIndicator(.hidden)
         }
         .sheet(isPresented: $isShowingBulkMoveSheet) {
             // 既存のアイテム移動シートをまとめて移動でも使う
