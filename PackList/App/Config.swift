@@ -265,6 +265,8 @@ let DEF_fontScale: FontScale = .system
 let DEF_rowTextLines: RowTextLines = .minimal
 // 編集操作に応じて自動で並び替え　　Auto Reorder on Edit
 let DEF_autoItemReorder = true
+// アイテム編集画面のデザイン（旧デザイン／新デザイン V3.6）
+let DEF_itemEditLayout: ItemEditLayout = .v36
 
 /// 不揮発保存する
 enum AppStorageKey {
@@ -314,6 +316,8 @@ enum AppStorageKey {
     static let itemBrowseReversedSort = "itemBrowse.reversedSort"
     // アイテム詳細の数量をダイアルで操作する（false はステッパ）
     static let itemQuantityUsesDial = "itemEdit.quantityUsesDial"
+    // アイテム編集画面のデザイン（旧デザイン／新デザイン V3.6）
+    static let itemEditLayout = "setting.itemEditLayout"
 }
 
 //-------------------------------------- 公開パック（モチメモ）

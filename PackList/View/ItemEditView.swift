@@ -66,6 +66,9 @@ struct ItemEditView: View {
     @State private var showsTagEditor = false
     /// 数量の操作をダイアルにするか（既定はステッパ）。右上のボタンでタップの都度切り替える
     @AppStorage(AppStorageKey.itemQuantityUsesDial) private var quantityUsesDial = false
+    /// 画面のデザイン（設定で旧デザインと新デザイン V3.6 を切り替える）
+    @AppStorage(AppStorageKey.itemEditLayout) private var editLayout: ItemEditLayout = .default
+    private var usesNewEditLayout: Bool { editLayout == .v36 }
     @State private var isShowingDialSettings = false
 
     /// === Fix 7: Undo グループ開閉のバランス保証フラグ ===
@@ -180,6 +183,68 @@ struct ItemEditView: View {
                 )
         }
         .accessibilityLabel(Text("delete"))
+    }
+
+    /// 枠付きの操作ボタンの見た目（幅・高さ・背景・枠線）
+    private func actionButtonFrame<Content: View>(_ content: Content, width buttonWidth: CGFloat) -> some View {
+        content
+            .frame(width: buttonWidth, height: 44)
+            .background(COLOR_BACK_INPUT)
+            .clipShape(RoundedRectangle(cornerRadius: sectionCornerRadius, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: sectionCornerRadius, style: .continuous)
+                    .strokeBorder(COLOR_BACK_POPUP, lineWidth: 1)
+            )
+    }
+
+    /// 先頭に追加
+    private func addHeadButton(width buttonWidth: CGFloat) -> some View {
+        Button {
+            addItemEdit(at: .head)
+        } label: {
+            actionButtonFrame(actionButtonContent("top", systemImage: "plus.circle")
+                                .foregroundStyle(COLOR_ADD_ACTION),
+                              width: buttonWidth)
+        }
+        .accessibilityLabel(Text("top"))
+        .disabled(!pack.canAddItems())
+    }
+
+    /// 末尾に追加
+    private func addTailButton(width buttonWidth: CGFloat) -> some View {
+        Button {
+            addItemEdit(at: .tail)
+        } label: {
+            actionButtonFrame(actionButtonContent("bottom", systemImage: "plus.circle")
+                                .foregroundStyle(COLOR_ADD_ACTION),
+                              width: buttonWidth)
+        }
+        .accessibilityLabel(Text("bottom"))
+        .disabled(!pack.canAddItems())
+    }
+
+    /// 移動（移動先を選ぶシートを開く）
+    private func moveItemButton(width buttonWidth: CGFloat) -> some View {
+        Button {
+            prepareMoveSheet()
+            isShowingMoveSheet = true
+        } label: {
+            actionButtonFrame(actionButtonContent("move", systemImage: "hand.point.up.left.and.text"),
+                              width: buttonWidth)
+        }
+        .accessibilityLabel(Text("move"))
+    }
+
+    /// アイテムを初期値に戻す（「消す」）
+    private func resetItemButton(width buttonWidth: CGFloat, title: LocalizedStringKey) -> some View {
+        Button(role: .destructive) {
+            resetItemToInitialState()
+        } label: {
+            actionButtonFrame(actionButtonContent(title, systemImage: "eraser"),
+                              width: buttonWidth)
+        }
+        .accentColor(Color(.systemPink))
+        .accessibilityLabel(Text(title))
     }
 
     private func actionButtonWidth(for availableWidth: CGFloat) -> CGFloat {
@@ -326,221 +391,20 @@ struct ItemEditView: View {
                     //        group.name.placeholderText("新しいグループ")
                     //            .font(.headline)
                     //    }
-                    // 操作
-                    EditorSection(title: "actions") {
-                        GeometryReader { proxy in
-                            let buttonWidth = actionButtonWidth(for: proxy.size.width)
-                            if pack.classifyMode == .tag {
-                                // タグ式はグループを見せないので、先頭/末尾追加・移動・消すを省いて1段にする
-                                HStack(spacing: actionButtonSpacing) {
-                                    previousItemButton(width: buttonWidth)
-                                    nextItemButton(width: buttonWidth)
-                                    copyItemButton(width: buttonWidth)
-                                    deleteItemButton(width: buttonWidth)
-                                }
-                                .frame(width: proxy.size.width, alignment: .leading)
-                            } else {
-                                VStack {
-                                    HStack(spacing: actionButtonSpacing) {
-                                        // 上・前へ
-                                        previousItemButton(width: buttonWidth)
-
-                                        // 先頭に追加
-                                        Button {
-                                            addItemEdit(at: .head)
-                                        } label: {
-                                            actionButtonContent("top", systemImage: "plus.circle")
-                                                .foregroundStyle(COLOR_ADD_ACTION)
-                                                .frame(width: buttonWidth, height: 44)
-                                                .background(COLOR_BACK_INPUT)
-                                                .clipShape(RoundedRectangle(cornerRadius: sectionCornerRadius, style: .continuous))
-                                                .overlay(
-                                                    RoundedRectangle(cornerRadius: sectionCornerRadius, style: .continuous)
-                                                        .strokeBorder(COLOR_BACK_POPUP, lineWidth: 1)
-                                                )
-                                        }
-                                        .accessibilityLabel(Text("top"))
-                                        .disabled(!pack.canAddItems())
-                                
-                                        // 複製
-                                        copyItemButton(width: buttonWidth)
-                                
-                                        // 削除
-                                        deleteItemButton(width: buttonWidth)
-                                    }
-                                    // 2段目
-                                    HStack(spacing: actionButtonSpacing) {
-                                        // 下・次へ
-                                        nextItemButton(width: buttonWidth)
-
-                                        // 末尾に追加
-                                        Button {
-                                            addItemEdit(at: .tail)
-                                        } label: {
-                                            actionButtonContent("bottom", systemImage: "plus.circle")
-                                                .foregroundStyle(COLOR_ADD_ACTION)
-                                                .frame(width: buttonWidth, height: 44)
-                                                .background(COLOR_BACK_INPUT)
-                                                .clipShape(RoundedRectangle(cornerRadius: sectionCornerRadius, style: .continuous))
-                                                .overlay(
-                                                    RoundedRectangle(cornerRadius: sectionCornerRadius, style: .continuous)
-                                                        .strokeBorder(COLOR_BACK_POPUP, lineWidth: 1)
-                                                )
-                                        }
-                                        .accessibilityLabel(Text("bottom"))
-                                        .disabled(!pack.canAddItems())
-
-                                        // 移動
-                                        Button {
-                                            prepareMoveSheet()
-                                            isShowingMoveSheet = true
-                                        } label: {
-                                            actionButtonContent("move", systemImage: "hand.point.up.left.and.text")
-                                                .frame(width: buttonWidth, height: 44)
-                                                .background(COLOR_BACK_INPUT)
-                                                .clipShape(RoundedRectangle(cornerRadius: sectionCornerRadius, style: .continuous))
-                                                .overlay(
-                                                    RoundedRectangle(cornerRadius: sectionCornerRadius, style: .continuous)
-                                                        .strokeBorder(COLOR_BACK_POPUP, lineWidth: 1)
-                                                )
-                                        }
-                                        .accessibilityLabel(Text("move"))
-
-                                        // 消す
-                                        Button(role: .destructive) {
-                                            // アイテムを初期値にリセット
-                                            resetItemToInitialState()
-                                        } label: {
-                                            actionButtonContent("erase", systemImage: "eraser")
-                                                .frame(width: buttonWidth, height: 44)
-                                                .background(COLOR_BACK_INPUT)
-                                                .clipShape(RoundedRectangle(cornerRadius: sectionCornerRadius, style: .continuous))
-                                                .overlay(
-                                                    RoundedRectangle(cornerRadius: sectionCornerRadius, style: .continuous)
-                                                        .strokeBorder(COLOR_BACK_POPUP, lineWidth: 1)
-                                                )
-                                        }
-                                        .accentColor(Color(.systemPink))
-                                        .accessibilityLabel(Text("erase"))
-                                    }
-                                }
-                                .frame(width: proxy.size.width, alignment: .leading)
-                            }
-                        }
-                        .frame(height: pack.classifyMode == .tag ? 44 : 100)
-                        // 固定枠ボタンの文字が欠けないよう「大」までで頭打ち
-                        .cappedAtLargeFontSize()
-                    }
-                    // 名称
-                    EditorSection(title: "name") {
-                        PacklinMemoEditor(
-                            placeholder: "new.item",
-                            text: $item.name,
-                            isFocused: focusBinding(for: .name),
-                            maxLength: APP_MAX_NAME_LEN,
-                            backgroundColor: COLOR_BACK_INPUT,
-                            cornerRadius: sectionCornerRadius
-                        )
-                    }
-
-                    // 数量
-                    EditorSection {
-                        HStack(spacing: 8) {
-                            // 数量
-                            Text("quantity")
-                                .font(.footnote)
-                                .fontWeight(.semibold)
-                                .foregroundStyle(.secondary)
-                            quantityCheckButton
-                            Spacer()
-                            // ダイアル設定はダイアル表示のときだけ出す
-                            if quantityUsesDial {
-                                Button {
-                                    isShowingDialSettings = true
-                                } label: {
-                                    Label("item.quantity.dialSettings", systemImage: "slider.horizontal.3")
-                                        .font(.caption.weight(.semibold))
-                                        .iconOnlyLabel(displayMode == .expert)
-                                }
-                                .buttonStyle(.borderless)
-                            }
-                            // ダイアル／ステッパの切り替え。ボタンには「切り替え先」を出す
-                            Button {
-                                withAnimation(.easeInOut(duration: 0.18)) {
-                                    quantityUsesDial.toggle()
-                                }
-                            } label: {
-                                Label(quantityUsesDial ? "item.quantity.mode.stepper" : "item.quantity.mode.dial",
-                                      systemImage: quantityUsesDial ? "plus.forwardslash.minus" : "dial.medium")
-                                    .font(.caption.weight(.semibold))
-                                    // 達人はアイコンだけにする（文字は VoiceOver には読まれる）
-                                    .iconOnlyLabel(displayMode == .expert)
-                            }
-                            .buttonStyle(.bordered)
-                            .controlSize(.small)
-                        }
-                        ItemQuantityEditor(item: item)
-                    }
-                    // ダイアル操作中は右スワイプで閉じないよう、数量欄でのドラッグを記録する
-                    // minimumDistance を 0 にするとタップまで奪い、ステッパ（UIKit）が反応しなくなるので 1 にする
-                    // （閉じるスワイプの判定は 30pt からなので、それより先にここが立つ）
-                    .simultaneousGesture(
-                        DragGesture(minimumDistance: 1)
-                            .onChanged { _ in
-                                isDraggingInsideQuantitySection = true
-                            }
-                            .onEnded { _ in
-                                isDraggingInsideQuantitySection = false
-                            }
-                    )
-
-                    // メモ
-                    EditorSection(title: "memo") {
-                        PacklinMemoEditor(
-                            placeholder: nil,
-                            text: $item.memo,
-                            isFocused: focusBinding(for: .memo),
-                            maxLength: APP_MAX_MEMO_LEN,
-                            backgroundColor: COLOR_BACK_INPUT,
-                            cornerRadius: sectionCornerRadius
-                        )
-                    }
-                    // タグ（パック内のタグから複数選択。無ければ追加）
-                    // 見出しの右端の「編集」で、パックのタグを一覧で名前の変更・削除する
-                    EditorSection(title: "tags", helpText: "help.tags",
-                                  actionTitle: "tag.manage.button",
-                                  actionSystemImage: "square.and.pencil",
-                                  action: { isShowingTagManager = true }) {
-                        if showsTagEditor {
-                            ItemTagEditor(pack: pack, item: item, cornerRadius: sectionCornerRadius,
-                                          scrollAnchorID: tagScrollAnchorID,
-                                          tagManageEdits: tagManageEdits,
-                                          shownTags: $shownTags) { focused in
-                                guard focused else { return }
-                                // キーボードで検索結果が隠れないよう、入力欄からタグ一覧の2行目までをキーボードの上に出す
-                                // （キーボードが出て表示領域が縮んでから動かす）
-                                Task { @MainActor in
-                                    try? await Task.sleep(for: .milliseconds(300))
-                                    withAnimation(.easeInOut(duration: 0.25)) {
-                                        scrollProxy.scrollTo(tagScrollAnchorID, anchor: .bottom)
-                                    }
-                                }
-                            }
-                            .transition(.opacity)
-                        } else {
-                            // 出るまでの間は同じ形の枠だけ置いて、下の余白が跳ねないようにする
-                            RoundedRectangle(cornerRadius: sectionCornerRadius, style: .continuous)
-                                .fill(COLOR_BACK_INPUT)
-                                .frame(height: 120)
-                        }
-                    }
-                    .task {
-                        // 画面遷移のアニメーション（約0.35秒）が終わる頃にタグ一覧を作る
-                        guard !showsTagEditor else { return }
-                        try? await Task.sleep(for: .milliseconds(350))
-                        withAnimation(.easeOut(duration: 0.15)) {
-                            showsTagEditor = true
-                        }
+                    if usesNewEditLayout {
+                        // 新しい並び：中身（名称・数量・タグ・メモ）を先に、操作は最後に置く
+                        // 前へ・次へは画面下に固定する（bottomNavigationBar）
+                        nameSection
+                        quantitySection
+                        tagSection(scrollProxy: scrollProxy)
+                        memoSection
+                        newActionsSection
+                    } else {
+                        legacyActionsSection
+                        nameSection
+                        quantitySection
+                        memoSection
+                        tagSection(scrollProxy: scrollProxy)
                     }
                 }
                 .padding(.horizontal, contentHorizontalPadding)
@@ -550,6 +414,12 @@ struct ItemEditView: View {
         // スクロール位置表示は全画面で出さない
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.interactively)
+        // 新しい画面：前へ・次へを画面下に固定する（入力中はキーボードの上に出さない）
+        .safeAreaInset(edge: .bottom) {
+            if usesNewEditLayout && focusedField == nil {
+                bottomNavigationBar
+            }
+        }
         // パックのタグを一覧で名前の変更・削除する
         .sheet(isPresented: $isShowingTagManager) {
             TagManageSheet(pack: pack, unusedTags: unusedShownTags) { edit in
@@ -797,6 +667,303 @@ struct ItemEditView: View {
             guard isShowingMoveSheet else { return }
             syncGroupSelection(useStoredPreference: false)
         }
+    }
+
+    // MARK: - 画面の部品（新旧の並べ方で共通に使う）
+
+    /// 操作（今の並べ方。画面の一番上に置く）
+    @ViewBuilder
+    private var legacyActionsSection: some View {
+        // 操作
+        EditorSection(title: "actions") {
+            GeometryReader { proxy in
+                let buttonWidth = actionButtonWidth(for: proxy.size.width)
+                if pack.classifyMode == .tag {
+                    // タグ式はグループを見せないので、先頭/末尾追加・移動・消すを省いて1段にする
+                    HStack(spacing: actionButtonSpacing) {
+                        previousItemButton(width: buttonWidth)
+                        nextItemButton(width: buttonWidth)
+                        copyItemButton(width: buttonWidth)
+                        deleteItemButton(width: buttonWidth)
+                    }
+                    .frame(width: proxy.size.width, alignment: .leading)
+                } else {
+                    VStack {
+                        HStack(spacing: actionButtonSpacing) {
+                            // 上・前へ
+                            previousItemButton(width: buttonWidth)
+
+                            // 先頭に追加
+                            addHeadButton(width: buttonWidth)
+                    
+                            // 複製
+                            copyItemButton(width: buttonWidth)
+                    
+                            // 削除
+                            deleteItemButton(width: buttonWidth)
+                        }
+                        // 2段目
+                        HStack(spacing: actionButtonSpacing) {
+                            // 下・次へ
+                            nextItemButton(width: buttonWidth)
+
+                            // 末尾に追加
+                            addTailButton(width: buttonWidth)
+
+                            // 移動
+                            moveItemButton(width: buttonWidth)
+
+                            // 消す
+                            resetItemButton(width: buttonWidth, title: "erase")
+                        }
+                    }
+                    .frame(width: proxy.size.width, alignment: .leading)
+                }
+            }
+            .frame(height: pack.classifyMode == .tag ? 44 : 100)
+            // 固定枠ボタンの文字が欠けないよう「大」までで頭打ち
+            .cappedAtLargeFontSize()
+        }
+    }
+
+    @ViewBuilder
+    private var nameSection: some View {
+        // 名称
+        EditorSection(title: "name") {
+            PacklinMemoEditor(
+                placeholder: "new.item",
+                text: $item.name,
+                isFocused: focusBinding(for: .name),
+                maxLength: APP_MAX_NAME_LEN,
+                backgroundColor: COLOR_BACK_INPUT,
+                cornerRadius: sectionCornerRadius
+            )
+        }
+
+    }
+
+    @ViewBuilder
+    private var quantitySection: some View {
+        // 数量
+        EditorSection {
+            HStack(spacing: 8) {
+                // 数量
+                Text("quantity")
+                    .font(.footnote)
+                    .fontWeight(.semibold)
+                    .foregroundStyle(.secondary)
+                // 新しい画面では、チェックは下の行の大きなボタンにする
+                if !usesNewEditLayout {
+                    quantityCheckButton
+                }
+                Spacer()
+                // ダイアル設定はダイアル表示のときだけ出す
+                if quantityUsesDial {
+                    Button {
+                        isShowingDialSettings = true
+                    } label: {
+                        Label("item.quantity.dialSettings", systemImage: "slider.horizontal.3")
+                            .font(.caption.weight(.semibold))
+                            .iconOnlyLabel(displayMode == .expert)
+                    }
+                    .buttonStyle(.borderless)
+                }
+                // ダイアル／ステッパの切り替え。ボタンには「切り替え先」を出す
+                Button {
+                    withAnimation(.easeInOut(duration: 0.18)) {
+                        quantityUsesDial.toggle()
+                    }
+                } label: {
+                    Label(quantityUsesDial ? "item.quantity.mode.stepper" : "item.quantity.mode.dial",
+                          systemImage: quantityUsesDial ? "plus.forwardslash.minus" : "dial.medium")
+                        .font(.caption.weight(.semibold))
+                        // 達人はアイコンだけにする（文字は VoiceOver には読まれる）
+                        .iconOnlyLabel(displayMode == .expert)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+            }
+            if usesNewEditLayout {
+                checkStatusRow
+            }
+            ItemQuantityEditor(item: item)
+        }
+        // ダイアル操作中は右スワイプで閉じないよう、数量欄でのドラッグを記録する
+        // minimumDistance を 0 にするとタップまで奪い、ステッパ（UIKit）が反応しなくなるので 1 にする
+        // （閉じるスワイプの判定は 30pt からなので、それより先にここが立つ）
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 1)
+                .onChanged { _ in
+                    isDraggingInsideQuantitySection = true
+                }
+                .onEnded { _ in
+                    isDraggingInsideQuantitySection = false
+                }
+        )
+
+    }
+
+    @ViewBuilder
+    private var memoSection: some View {
+        // メモ
+        EditorSection(title: "memo") {
+            PacklinMemoEditor(
+                placeholder: nil,
+                text: $item.memo,
+                isFocused: focusBinding(for: .memo),
+                maxLength: APP_MAX_MEMO_LEN,
+                backgroundColor: COLOR_BACK_INPUT,
+                cornerRadius: sectionCornerRadius
+            )
+        }
+    }
+
+    @ViewBuilder
+    private func tagSection(scrollProxy: ScrollViewProxy) -> some View {
+        // タグ（パック内のタグから複数選択。無ければ追加）
+        // 見出しの右端の「編集」で、パックのタグを一覧で名前の変更・削除する
+        EditorSection(title: "tags", helpText: "help.tags",
+                      actionTitle: "tag.manage.button",
+                      actionSystemImage: "square.and.pencil",
+                      action: { isShowingTagManager = true }) {
+            if showsTagEditor {
+                ItemTagEditor(pack: pack, item: item, cornerRadius: sectionCornerRadius,
+                              scrollAnchorID: tagScrollAnchorID,
+                              tagManageEdits: tagManageEdits,
+                              shownTags: $shownTags) { focused in
+                    guard focused else { return }
+                    // キーボードで検索結果が隠れないよう、入力欄からタグ一覧の2行目までをキーボードの上に出す
+                    // （キーボードが出て表示領域が縮んでから動かす）
+                    Task { @MainActor in
+                        try? await Task.sleep(for: .milliseconds(300))
+                        withAnimation(.easeInOut(duration: 0.25)) {
+                            scrollProxy.scrollTo(tagScrollAnchorID, anchor: .bottom)
+                        }
+                    }
+                }
+                .transition(.opacity)
+            } else {
+                // 出るまでの間は同じ形の枠だけ置いて、下の余白が跳ねないようにする
+                RoundedRectangle(cornerRadius: sectionCornerRadius, style: .continuous)
+                    .fill(COLOR_BACK_INPUT)
+                    .frame(height: 120)
+            }
+        }
+        .task {
+            // 画面遷移のアニメーション（約0.35秒）が終わる頃にタグ一覧を作る
+            guard !showsTagEditor else { return }
+            try? await Task.sleep(for: .milliseconds(350))
+            withAnimation(.easeOut(duration: 0.15)) {
+                showsTagEditor = true
+            }
+        }
+    }
+
+    // MARK: - 新しい画面デザインの部品
+
+    /// 操作（新デザイン V3.6。画面の最後に置く）
+    /// グループ式もタグ式にそろえ、複製と削除を基本にする（先頭/末尾追加・消すは出さない）
+    /// グループ式だけ、ほかのグループへ移す「移動」を複製の隣に足す
+    /// 前へ・次へは画面下に固定したので外し、削除は押し間違えないよう右端に離して置く
+    @ViewBuilder
+    private var newActionsSection: some View {
+        EditorSection(title: "actions") {
+            GeometryReader { proxy in
+                let buttonWidth = actionButtonWidth(for: proxy.size.width)
+                HStack(spacing: actionButtonSpacing) {
+                    copyItemButton(width: buttonWidth)
+                    if pack.classifyMode != .tag {
+                        moveItemButton(width: buttonWidth)
+                    }
+                    Spacer(minLength: 0)
+                    deleteItemButton(width: buttonWidth)
+                }
+                .frame(width: proxy.size.width, alignment: .leading)
+            }
+            .frame(height: 44)
+            // 固定枠ボタンの文字が欠けないよう「大」までで頭打ち
+            .cappedAtLargeFontSize()
+        }
+    }
+
+    /// チェックの大きなボタンと、在庫と必要数の関係（あと何個・充足など）
+    private var checkStatusRow: some View {
+        HStack(spacing: 8) {
+            Button {
+                toggleCheck()
+            } label: {
+                // 今の状態を出す（未チェック／チェック済み）。押すと切り替わる
+                Label(item.check ? "item.edit.checked" : "item.edit.unchecked",
+                      systemImage: item.check ? "checkmark.circle.fill" : "circle")
+                    .font(.body.weight(.semibold))
+            }
+            .buttonStyle(.bordered)
+            .tint(item.check ? Color.accentColor : Color.secondary)
+            .accessibilityAddTraits(item.check ? .isSelected : [])
+
+            Spacer(minLength: 8)
+
+            quantityStatusBadge
+        }
+    }
+
+    /// 在庫と必要数の関係。色はアイテム行の数量カプセルとそろえる（不足はオレンジ、充足は青）
+    private var quantityStatusBadge: some View {
+        let state: QuantityCapsuleState = item.need == 0 ? .over
+            : item.stock < item.need ? .under
+            : .just
+        return quantityStatusText
+            .font(.callout.weight(.semibold))
+            .foregroundStyle(state.foregroundStyle)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(
+                Capsule()
+                    .fill(state.backgroundStyle(defaultColor: COLOR_BACK_INPUT))
+            )
+    }
+
+    private var quantityStatusText: Text {
+        if item.need == 0 {
+            return Text("item.edit.status.notNeeded")
+        }
+        if item.stock < item.need {
+            return Text("item.edit.status.short \(item.need - item.stock)")
+        }
+        if item.stock == item.need {
+            return Text("item.edit.status.enough")
+        }
+        return Text("item.edit.status.extra \(item.stock - item.need)")
+    }
+
+    /// 画面下に固定する前へ・次へ。どのパックでも同じ場所に出す
+    private var bottomNavigationBar: some View {
+        HStack(spacing: 12) {
+            Button {
+                selectAdjacentItem(by: -1)
+            } label: {
+                Label("back", systemImage: "chevron.up")
+                    .frame(maxWidth: .infinity)
+            }
+            .disabled(!canSelectPreviousItem)
+
+            Button {
+                selectAdjacentItem(by: 1)
+            } label: {
+                Label("next", systemImage: "chevron.down")
+                    .frame(maxWidth: .infinity)
+            }
+            .disabled(!canSelectNextItem)
+        }
+        .buttonStyle(.bordered)
+        .controlSize(.large)
+        .padding(.horizontal, contentHorizontalPadding)
+        .padding(.vertical, 8)
+        .background(.thinMaterial)
+        // ボタンの文字が大きくなりすぎないよう「大」までで頭打ち
+        .cappedAtLargeFontSize()
     }
 
     private var moveSheetHeight: CGFloat {
@@ -1077,18 +1244,23 @@ struct ItemEditView: View {
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
     }
 
+    /// チェックを切り替える（設定に応じて在庫も連動させる）
+    private func toggleCheck() {
+        item.check.toggle()
+        if item.check {
+            if linkCheckWithStock {
+                item.stock = item.need
+            }
+        } else {
+            if linkCheckOffWithZero {
+                item.stock = 0
+            }
+        }
+    }
+
     private var quantityCheckButton: some View {
         Button {
-            item.check.toggle()
-            if item.check {
-                if linkCheckWithStock {
-                    item.stock = item.need
-                }
-            } else {
-                if linkCheckOffWithZero {
-                    item.stock = 0
-                }
-            }
+            toggleCheck()
         } label: {
             Image(systemName:
                     item.check ? "checkmark.circle"

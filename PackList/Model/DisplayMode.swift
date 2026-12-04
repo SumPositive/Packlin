@@ -28,6 +28,27 @@ enum DisplayMode: String, CaseIterable, Identifiable, Codable {
     }
 }
 
+/// アイテム編集画面のデザイン
+enum ItemEditLayout: String, CaseIterable, Identifiable, Codable {
+    // 初期値はConfig.swiftで定義した定数を利用する
+    static let `default`: ItemEditLayout = DEF_itemEditLayout
+
+    case legacy  // 旧デザイン：操作を一番上、前へ・次へも操作の欄に置く
+    case v36     // 新デザイン V3.6：中身を先に、操作は最後、前へ・次へは画面下に固定
+
+    var id: String { rawValue }
+
+    /// UI表示用のローカライズキー
+    var localizedKey: LocalizedStringKey {
+        switch self {
+        case .legacy:
+            return "item.edit.layout.legacy"
+        case .v36:
+            return "item.edit.layout.v36"
+        }
+    }
+}
+
 /// パックの分類方式
 enum PackClassifyMode: String, CaseIterable, Identifiable, Codable {
     case group  // グループ式：パック＞グループ＞アイテム

@@ -991,6 +991,7 @@ struct SettingView: View {
         @AppStorage(AppStorageKey.appearanceMode) private var appearanceMode: AppearanceMode = .default
         @AppStorage(AppStorageKey.fontScale) private var fontScale: FontScale = .default
         @AppStorage(AppStorageKey.rowTextLines) private var rowTextLines: RowTextLines = .default
+        @AppStorage(AppStorageKey.itemEditLayout) private var itemEditLayout: ItemEditLayout = .default
 
         // プルダウンの展開状態（AZDropdownPicker 用）
         @State private var isDisplayModeExpanded = false
@@ -998,6 +999,7 @@ struct SettingView: View {
         @State private var isFontScaleExpanded = false
         @State private var isRowTextLinesExpanded = false
         @State private var isInsertionPositionExpanded = false
+        @State private var isItemEditLayoutExpanded = false
         @State private var showFontScaleHelp = false  // 文字サイズのヘルプシート表示有無
 
         /// 以前「標準／大／特大」を選んだ人だけ、戻せるよう選択肢を残す（Deferin・Calclin と同じ方式）
@@ -1028,6 +1030,7 @@ struct SettingView: View {
         @State var ona_appearanceMode: AppearanceMode?
         @State var ona_fontScale: FontScale?
         @State var ona_rowTextLines: RowTextLines?
+        @State var ona_itemEditLayout: ItemEditLayout?
 
         var body: some View {
 
@@ -1164,6 +1167,25 @@ struct SettingView: View {
                 }
                 .zIndex(isInsertionPositionExpanded ? 61 : 0)
 
+                // アイテム編集画面のデザイン（旧デザイン／新デザイン V3.6）
+                AZAdaptiveControlRow {
+                    Label {
+                        Text("setting.item.edit.layout")
+                            .font(.callout)
+                    } icon: {
+                        Image(systemName: "square.and.pencil")
+                            .symbolRenderingMode(.hierarchical)
+                    }
+                } control: {
+                    AZDropdownPicker(options: ItemEditLayout.allCases,
+                                     selection: $itemEditLayout,
+                                     isExpanded: $isItemEditLayoutExpanded,
+                                     minWidth: 150) { layout in
+                        Text(layout.localizedKey)
+                    }
+                }
+                .zIndex(isItemEditLayoutExpanded ? 60 : 0)
+
                 // 必要重量を表示
                 Toggle(isOn: $showNeedWeight) {
                     Label {
@@ -1218,6 +1240,7 @@ struct SettingView: View {
                 ona_appearanceMode     = appearanceMode
                 ona_fontScale          = fontScale
                 ona_rowTextLines       = rowTextLines
+                ona_itemEditLayout     = itemEditLayout
             }
             .onDisappear {
                 // 変更あればGALogger送信する
@@ -1256,6 +1279,10 @@ struct SettingView: View {
                 if let ona = ona_rowTextLines, ona != rowTextLines {
                     // 行数設定の変更を集計してUI調整の傾向を知る
                     GALogger.log(.setting_changed(key: "row_text_lines", value: rowTextLines.rawValue))
+                }
+                if let ona = ona_itemEditLayout, ona != itemEditLayout {
+                    // アイテム編集画面のデザインがどちらに切り替えられるかを集計する
+                    GALogger.log(.setting_changed(key: "item_edit_layout", value: itemEditLayout.rawValue))
                 }
             }
         }
