@@ -332,6 +332,25 @@ struct PackEditView: View {
     }
 
     private var actionBar: some View {
+        Group {
+            if usesNewEditLayout {
+                // 新デザイン：文字を欠けさせず、全部同じ文字サイズのまま1行に収める
+                ShrinkToFitRow {
+                    actionBarButtons
+                }
+            } else {
+                actionBarButtons
+            }
+        }
+        .padding(10)
+        .background(
+            RoundedRectangle(cornerRadius: 16)
+                .fill(Color(.secondarySystemGroupedBackground))
+        )
+        .buttonStyle(.borderless)
+    }
+
+    private var actionBarButtons: some View {
         HStack(spacing: 6) {
             // 新デザインでは、チェックは上の「全部チェック」の行で行う
             if !usesNewEditLayout {
@@ -385,12 +404,6 @@ struct PackEditView: View {
                 ToastCenter.shared.show(.deleted(name: name, placeholder: "new.pack"))
             }
         }
-        .padding(10)
-        .background(
-            RoundedRectangle(cornerRadius: 16)
-                .fill(Color(.secondarySystemGroupedBackground))
-        )
-        .buttonStyle(.borderless)
     }
 
     /// 旧デザインの「チェックON／OFF」ボタン（操作の欄に並べる）
@@ -453,10 +466,18 @@ struct PackEditView: View {
                 } else {
                     // 幅の狭い端末（SE など）で長い言語が入りきらないときは、はみ出さずに文字を縮める
                     // （はみ出すとシートの中身ごと横に広がり、左右の余白が無くなるため）
-                    Text(title)
-                        .font(.caption.weight(.semibold))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                    // 新デザインは縮めず省略もしない（文字サイズは ShrinkToFitRow が全ボタンまとめて下げる）
+                    if usesNewEditLayout {
+                        Text(title)
+                            .font(.caption.weight(.semibold))
+                            .lineLimit(1)
+                            .fixedSize(horizontal: true, vertical: false)
+                    } else {
+                        Text(title)
+                            .font(.caption.weight(.semibold))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                    }
                 }
             }
             // 幅に余裕があれば fixedWidth まで広げ、足りなければ縮める（チェックの文字切り替えでボタン幅が揺れないよう上限で揃える）

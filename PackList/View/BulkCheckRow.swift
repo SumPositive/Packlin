@@ -23,21 +23,13 @@ struct BulkCheckRow: View {
 
     var body: some View {
         VStack(spacing: 10) {
-            // 1行目：2つのボタンを横に並べ、幅を半分ずつにそろえる
-            HStack(spacing: 8) {
-                button(title: "bulk.check.all",
-                       systemImage: "checkmark.circle.fill",
-                       tint: .accentColor) {
-                    action(true)
+            // 1行目：2つのボタンを横1行に並べる。長い方が広く取る
+            // 収まらないときは2つとも同じだけ文字サイズを下げる（欠けさせない）
+            ShrinkToFitRow {
+                HStack(spacing: 8) {
+                    checkAllButton
+                    uncheckAllButton
                 }
-                .disabled(isBusy || allChecked || progress.total == 0)
-
-                button(title: "bulk.uncheck.all",
-                       systemImage: "circle",
-                       tint: .secondary) {
-                    action(false)
-                }
-                .disabled(isBusy || !canUncheck)
             }
             .overlay {
                 if isBusy {
@@ -60,6 +52,25 @@ struct BulkCheckRow: View {
         )
     }
 
+    private var checkAllButton: some View {
+        button(title: "bulk.check.all",
+               systemImage: "checkmark.circle.fill",
+               tint: .accentColor) {
+            action(true)
+        }
+        .disabled(isBusy || allChecked || progress.total == 0)
+    }
+
+    private var uncheckAllButton: some View {
+        button(title: "bulk.uncheck.all",
+               systemImage: "circle",
+               tint: .secondary) {
+            action(false)
+        }
+        .disabled(isBusy || !canUncheck)
+    }
+
+    /// 文字は縮めない・省略しない（文字サイズは ShrinkToFitRow が2つまとめて決める）。余った幅は2つで分け合う
     private func button(title: LocalizedStringKey,
                         systemImage: String,
                         tint: Color,
@@ -69,7 +80,7 @@ struct BulkCheckRow: View {
                 .symbolRenderingMode(.hierarchical)
                 .font(.body.weight(.semibold))
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .fixedSize(horizontal: true, vertical: false)
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(.bordered)
