@@ -150,18 +150,7 @@ struct AppendAtEndRowView: View {
     private var addIcon: some View {
         if usesPackAddIcon {
             // パック追加はヘッダーと同じカバン＋プラスの合成アイコンにする
-            ZStack {
-                // ヘッダー右上のパック追加ボタンと同じ指定にする
-                Image(systemName: "case")
-                    .font(.body)
-                    .imageScale(.large)
-                    .symbolRenderingMode(.hierarchical)
-                Image(systemName: "plus")
-                    .font(.system(size: 17, weight: .regular))
-                    .symbolRenderingMode(.hierarchical)
-                    .padding(.top, 4)
-            }
-            .foregroundStyle(COLOR_ADD_ACTION)
+            PackAddIcon()
         } else {
             // ヘッダー右上の (+) と同じ指定（本文の大きさ×.large。文字サイズ設定にも追従する）
             Image(systemName: systemImage)
