@@ -14,7 +14,10 @@ enum QuantityCapsuleState {
         switch self {
         case .just:
             return .blue
-        case .under, .over:
+        case .under:
+            // 不足は淡いオレンジの文字で控えめに知らせる（背景は灰色のまま）
+            return COLOR_QUANTITY_UNDER
+        case .over:
             return COLOR_WEIGHT
         }
     }

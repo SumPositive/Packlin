@@ -37,6 +37,7 @@ let APP_HEIGHT_MAX : CGFloat = 9999    // Free
 
 // 行の下線太さ
 let LIST_SEPARATOR_THICKNESS: CGFloat = 0.5 // List区切り線の太さ
+let LIST_SEPARATOR_INSET: CGFloat = 50 // パック・グループ行の下線の左右の余白（行の端から）。進み具合のバーもこの幅にそろえる
 // ヘッダーの高さ（初心者モード時の初心者ヘルプを欠けさせないよう、文字サイズに応じて高くする）
 // 初心者ヘルプは最大3行まで折り返し+必要に応じて縮小するため、3行ぶんの余白を見込む
 let APP_HEADER_HEIGHT_BEG : CGFloat = 110.0  // 初心者モード（標準・自動）
@@ -152,6 +153,14 @@ let COLOR_NAME: Color = .primary
 let COLOR_NAME_EMPTY: Color = .secondary
 let COLOR_MEMO: Color = .secondary
 let COLOR_WEIGHT: Color = .secondary
+// 数量カプセルの「不足」の文字色（警告に見えないよう控えめなオレンジ）
+let COLOR_QUANTITY_UNDER: Color = Color(UIColor { traitCollection in
+    if traitCollection.userInterfaceStyle == .dark {
+        return UIColor(red: 0.95, green: 0.65, blue: 0.35, alpha: 1.0)
+    } else {
+        return UIColor(red: 0.80, green: 0.45, blue: 0.12, alpha: 1.0)
+    }
+})
 // 追加操作のアイコンと説明文字に使う控えめな緑
 let COLOR_ADD_ACTION: Color = Color(UIColor { traitCollection in
     if traitCollection.userInterfaceStyle == .dark {

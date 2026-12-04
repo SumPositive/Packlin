@@ -36,10 +36,18 @@ struct ItemRowView: View {
     @State private var rowFrame: CGRect?
     /// 数量カプセルの位置（グローバル座標）。数量パネルの吹き出しの先をここへ向ける
     @State private var quantityFrame: CGRect?
+    /// 名前の書き出し位置（チェックボタンの幅）。2行目のタグ・3行目のメモをここへそろえる
+    @State private var nameIndent: CGFloat = 30
 
     private var rowHeight: CGFloat { appRowHeight(fontScale) }
     private var isNamePlaceholder: Bool { item.name.isEmpty }
-    private var weightUnit: String { String(localized: "g") }
+    /// 名前を薄くするか。チェック済み（残りを探しやすくする）と必要数0（今回は持っていかない）
+    /// まとめて操作中は選択の状態と紛らわしいので薄くしない
+    private var isNameDimmed: Bool {
+        if isNamePlaceholder { return true }
+        guard !isBulkMoveMode else { return false }
+        return item.check || item.need == 0
+    }
     // 説明文を出すかどうかのフラグを共通にまとめる
     private var isBeginnerMode: Bool { displayMode == .beginner }
     // 行数設定をまとめた補助値
@@ -54,7 +62,6 @@ struct ItemRowView: View {
         // 初心者で名称・メモとも空のときは、メモ行に説明を出す
         return !item.memo.isEmpty || (isBeginnerMode && item.name.isEmpty)
     }
-    private var showQuantityOnNameLine: Bool { true }
     private var isExtraSmallRow: Bool { rowTextLines.usesExtraSmallItemRow }
     /// 最小は、上下の余白を1行と極小の中間にする（どちらも1行目だけの表示なので、詰め具合で差を付ける）
     private var isMinimalRow: Bool { rowTextLines == .minimal }
@@ -137,11 +144,7 @@ struct ItemRowView: View {
     private var weightLabelText: String? {
         guard 0 < item.weight else { return nil }
         // 個重量も「重量1,000gからkg表示」の設定に従う（入力は常にg）
-        if weightDisplayInKg, 1000 <= item.weight {
-            let kilogram = Double(item.weight) / 1000.0
-            return "\(kilogram.oneDecimalGrouped)\(String(localized: "kg"))"
-        }
-        return "\(item.weight.decimalGrouped)\(weightUnit)"
+        return RowWeightFormatter.weight(item.weight, inKg: weightDisplayInKg)
     }
     private var quantityLabelText: String {
         "\(item.stock.decimalGrouped)/\(item.need.decimalGrouped)"
@@ -194,6 +197,9 @@ struct ItemRowView: View {
                     .padding(.bottom, checkBottomPadding)// タップ範囲を広げるため
                     .padding(.leading, 0)
                     .padding(.trailing, checkTrailingPadding)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
+                        nameIndent = width
+                    }
 
                     // 名前 + 数量バッジ：1行に収め、長い名前は末尾を切る
                     // 文字サイズが大きく、名前を少しも出せないほど数量が幅を取るときだけ2行レイアウトに切り替える
@@ -204,10 +210,8 @@ struct ItemRowView: View {
                                 // 理想幅を小さく見せて、長い名前でも1行レイアウトを選ばせる（実際は残りの幅いっぱいに出す）
                                 .frame(minWidth: 0, idealWidth: itemNameMinWidth, maxWidth: .infinity, alignment: .leading)
                             Spacer(minLength: 8)
-                            if showQuantityOnNameLine {
-                                quantityButton()
-                                    .padding(.leading, quantityLeadingPadding)
-                            }
+                            quantityButton()
+                                .padding(.leading, quantityLeadingPadding)
                         }
 
                         // Layout 2: 2行レイアウト — 横幅が足りず1行に収まらないとき
@@ -217,11 +221,9 @@ struct ItemRowView: View {
                                 itemNameView
                                 Spacer(minLength: 0)
                             }
-                            if showQuantityOnNameLine {
-                                HStack(spacing: 0) {
-                                    Spacer(minLength: 0)
-                                    quantityButton()
-                                }
+                            HStack(spacing: 0) {
+                                Spacer(minLength: 0)
+                                quantityButton()
                             }
                         }
                     }
@@ -229,53 +231,36 @@ struct ItemRowView: View {
 
                 // 2行目：タグ（1行に収まらない分は右端で切る）
                 if showTagLine {
-                    HStack(spacing: 0) {
-                        // インデント
-                        Rectangle()
-                            .frame(width: 30, height: 1)
-                            .foregroundStyle(.clear)
-                        tagLineView
-                    }
-                    .padding(.bottom, 2)
+                    // 書き出しは名前の左端にそろえる
+                    tagLineView
+                        .padding(.leading, nameIndent)
+                        .padding(.bottom, 2)
                 }
 
                 // 3行目：メモ
                 if detailRowNeeded {
+                    // 書き出しは名前の左端にそろえる
                     HStack(spacing: 0) {
-                        // インデント
-                        Rectangle()
-                            .frame(width: 30, height: 1)
-                            .foregroundStyle(.clear)
-
-                        // 数量編集（最小以外は2段目に配置）
-                        if !showQuantityOnNameLine {
-                            quantityButton()
+                        if isBeginnerMode, item.name.isEmpty, item.memo.isEmpty {
+                            Text("items.things.smallest.pieces")
+                                .font(FONT_MEMO)
+                                // 改行で行数を切り、lineLimitで末尾トランケートする
+                                .multilineTextAlignment(.leading)
+                                .lineLimit(memoLineLimit)
+                                .foregroundStyle(.secondary)
+                                // 初心者ヘルプ（プレースホルダー説明文）を「大」までで頭打ち
+                                .cappedAtLargeFontSize()
+                        } else {
+                            Text(verbatim: limitedMemo)
+                                .font(FONT_MEMO)
+                                .multilineTextAlignment(.leading)
+                                // 改行を優先して指定行数に収め、超過はlineLimitに任せる
+                                .lineLimit(memoLineLimit, reservesSpace: false)
+                                .foregroundStyle(COLOR_MEMO)
                         }
-
-                        // メモ
-                        if showMemo {
-                            if isBeginnerMode, item.name.isEmpty, item.memo.isEmpty {
-                                Text("items.things.smallest.pieces")
-                                    .font(FONT_MEMO)
-                                    // 改行で行数を切り、lineLimitで末尾トランケートする
-                                    .multilineTextAlignment(.leading)
-                                    .lineLimit(memoLineLimit)
-                                    .foregroundStyle(.secondary)
-                                    .padding(.leading, 4)
-                                    // 初心者ヘルプ（プレースホルダー説明文）を「大」までで頭打ち
-                                    .cappedAtLargeFontSize()
-                            }else{
-                                Text(verbatim: limitedMemo)
-                                    .font(FONT_MEMO)
-                                    .multilineTextAlignment(.leading)
-                                    // 改行を優先して指定行数に収め、超過はlineLimitに任せる
-                                    .lineLimit(memoLineLimit, reservesSpace: false)
-                                    .foregroundStyle(COLOR_MEMO)
-                                    .padding(.leading, 4)
-                            }
-                        }
-                        Spacer()
+                        Spacer(minLength: 0)
                     }
+                    .padding(.leading, nameIndent)
                 }
 
                 if DEBUG_SHOW_ORDER_ID {
@@ -343,7 +328,7 @@ private extension ItemRowView {
             return isBulkMoveSelected ? "checkmark.circle.fill" : "circle"
         }
         return item.check ? "checkmark.circle"     // Check ON
-            : item.need == 0 ? "circle.fill"      // Need = 0
+            : item.need == 0 ? "circle.dashed"    // Need = 0（今回は持っていかない）
             : item.need <= item.stock ? "circle.circle"
             : "circle"
     }
@@ -372,7 +357,6 @@ private extension ItemRowView {
                     )
             }
         }
-        .padding(.leading, 4)
         .frame(maxWidth: .infinity, alignment: .leading)
         .clipped()
         // タグのカプセルが大きくなりすぎないよう「大」までで頭打ち
@@ -395,7 +379,7 @@ private extension ItemRowView {
         .multilineTextAlignment(.leading)
         // 指定行数まで折り返し、それ以上は末尾トランケートに任せる
         .lineLimit(nameLineLimit, reservesSpace: false)
-        .foregroundStyle(isNamePlaceholder ? .secondary : COLOR_NAME)
+        .foregroundStyle(isNameDimmed ? .secondary : COLOR_NAME)
     }
 
     /// 数量カプセルを1か所にまとめる
@@ -409,11 +393,18 @@ private extension ItemRowView {
                 onEdit(item, CGPoint(x: rf.midX, y: rf.midY))
             }
         } label: {
-            HStack(spacing: 4) {
+            HStack(spacing: 6) {
+                // 重量はカプセルにせず小さな灰色の文字にし、カプセル＝数量（押せる所）と見分けやすくする
                 if let weightLabelText {
-                    infoCapsule(weightLabelText, state: quantityCapsuleState)
+                    Text(verbatim: weightLabelText)
+                        .font(.callout)
+                        .foregroundStyle(COLOR_WEIGHT)
+                        .lineLimit(1)
                 }
-                infoCapsule(quantityLabelText, state: quantityCapsuleState)
+                RowCapsule(quantityLabelText,
+                           state: quantityCapsuleState,
+                           horizontalPadding: quantityHorizontalPadding,
+                           verticalPadding: quantityVerticalPadding)
             }
             // 数量表示は折り返さず、収まらない時は親の2段レイアウトへ逃がす
             .fixedSize(horizontal: true, vertical: false)
@@ -428,37 +419,5 @@ private extension ItemRowView {
         .buttonStyle(BorderlessButtonStyle())
         // スクショ撮影用: 数量部分（UIテストでタップして数量パネルを開く）
         .accessibilityIdentifier("itemRow_quantity")
-    }
-
-    @ViewBuilder
-    func infoCapsule(_ text: String, state: QuantityCapsuleState) -> some View {
-        compactSlashText(text)
-            .font(quantityFont)
-            .foregroundStyle(state.foregroundStyle)
-            // 重量や数量は必ず1行に収める
-            .lineLimit(1)
-            .padding(.horizontal, quantityHorizontalPadding)
-            .padding(.vertical, quantityVerticalPadding)
-            .background(
-                Capsule()
-                    .fill(state.backgroundStyle(defaultColor: COLOR_ROW_GROUP))
-            )
-    }
-
-    @ViewBuilder
-    func compactSlashText(_ text: String) -> some View {
-        if let slashIndex = text.firstIndex(of: "/") {
-            let left = String(text[..<slashIndex])
-            let right = String(text[text.index(after: slashIndex)...])
-            HStack(spacing: 1) {
-                Text(verbatim: left)
-                Text(verbatim: "/")
-                Text(verbatim: right)
-            }
-            .fixedSize(horizontal: true, vertical: false)
-        } else {
-            Text(verbatim: text)
-                .fixedSize(horizontal: true, vertical: false)
-        }
     }
 }

@@ -22,16 +22,17 @@ struct PackRowView: View {
     @AppStorage(AppStorageKey.fontScale) private var fontScale: FontScale = .default
 
     @State private var rowFrame: CGRect?
+    /// 名前の書き出し位置（アイコンボタンの幅）。2行目の重量・メモをここへそろえる
+    @State private var nameIndent: CGFloat = 30
 
     private var rowHeight: CGFloat { appRowHeight(fontScale) }
-    private var weightLabelText: String? {
-        if showNeedWeight {
-            guard 0 < pack.stockWeight || 0 < pack.needWeight else { return nil }
-            return formattedWeightProgress(stock: pack.stockWeight, need: pack.needWeight)
-        } else {
-            guard 0 < pack.stockWeight else { return nil }
-            return formattedWeightWithUnit(pack.stockWeight)
-        }
+    /// 行の左右の余白
+    private let rowHorizontalPadding: CGFloat = 16
+    private var weightLabel: RowWeightLabel? {
+        RowWeightFormatter.label(stock: pack.stockWeight,
+                                 need: pack.needWeight,
+                                 showNeed: showNeedWeight,
+                                 inKg: weightDisplayInKg)
     }
     private var weightCapsuleState: QuantityCapsuleState {
         if allSufficientStock { return .just }
@@ -52,6 +53,8 @@ struct PackRowView: View {
         let items = pack.child.flatMap { $0.child }
         return items.count
     }
+    // 進み具合（必要数のあるアイテムのうち、チェック済み・充足の割合）
+    private var progress: RowProgress { RowProgress(items: pack.child.flatMap { $0.child }) }
     // 説明文を出すかどうかのフラグを共通にまとめる
     private var isBeginnerMode: Bool { displayMode == .beginner }
     // 公開中かどうか（publishedId があれば公開中）
@@ -108,6 +111,9 @@ struct PackRowView: View {
                     .padding(.vertical, 8)
                 }
                 .buttonStyle(BorderlessButtonStyle())
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
+                    nameIndent = width
+                }
                 // 名称
                 pack.name.placeholderText("new.pack")
                     .lineLimit(3, reservesSpace: false)
@@ -115,28 +121,34 @@ struct PackRowView: View {
                     .foregroundStyle(pack.name.isEmpty ? .secondary : COLOR_NAME)
                 Spacer()
             }
-            
+
+            // 進み具合のバー（名前のすぐ下、書き出しをそろえる）
+            progressBar
+
             // 文字サイズ「特大」のときだけ、重量とメモを上下に分離して欠落を防ぐ
             if fontScale == .xLarge {
                 // 「特大」: 2行目に重量（左寄せ）、3行目にメモ（左寄せ）
-                HStack(spacing: 0) {
-                    indentSpacer
-                    weightBadgeOrSpacer
-                    Spacer(minLength: 0)
+                if weightLabel != nil {
+                    HStack(spacing: 0) {
+                        weightBadge
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.leading, nameIndent)
                 }
                 HStack(spacing: 0) {
-                    indentSpacer
                     memoView
                     Spacer(minLength: 0)
                 }
+                .padding(.leading, nameIndent)
             } else {
-                // 「自動」「標準」「大」: 重量バッジとメモを同じ行に並べる（従来の動作）
-                HStack(spacing: 0) {
-                    indentSpacer
-                    weightBadgeOrSpacer
+                // 「自動」「標準」「大」: 重量バッジとメモを同じ行に並べる
+                // 書き出しは名前の左端にそろえる
+                HStack(spacing: 8) {
+                    weightBadge
                     memoView
                     Spacer(minLength: 0)
                 }
+                .padding(.leading, nameIndent)
             }
             // DEBUG Line
             if DEBUG_SHOW_ORDER_ID {
@@ -146,7 +158,7 @@ struct PackRowView: View {
         .frame(minHeight: rowHeight)
         // 行コンテナの上下余白を文字サイズに合わせて広げる（大: 12pt、特大: 16pt）
         .padding(.vertical, appRowVerticalPadding(fontScale))
-        .padding(.horizontal, 16)
+        .padding(.horizontal, rowHorizontalPadding)
         .background(COLOR_ROW_BACK)
         .background(
             // Row本体に置くとRowサイズが固定化されてしまうため
@@ -165,7 +177,7 @@ struct PackRowView: View {
             COLOR_LIST_SEPARATOR
                 .frame(height: LIST_SEPARATOR_THICKNESS)
                 .ignoresSafeArea(edges: .horizontal)
-                .padding(.horizontal, 50)
+                .padding(.horizontal, LIST_SEPARATOR_INSET)
         }
         .swipeActions(edge: .trailing, allowsFullSwipe: false) { // 左スワイプ・アクション（フルスワイプ即削除を無効化）
             // パック削除（ワンタップでのみ削除されるようにして事故を防ぐ）
@@ -233,23 +245,24 @@ private extension PackRowView {
             .foregroundStyle(COLOR_ADD_ACTION)
     }
 
-    /// 行先頭のインデント（30pt の透明スペース）
+    /// 進み具合のバー。必要数のあるアイテムが無いときは出さない
     @ViewBuilder
-    var indentSpacer: some View {
-        Rectangle()
-            .frame(width: 30, height: 1)
-            .foregroundStyle(.clear)
+    var progressBar: some View {
+        let progress = self.progress
+        if 0 < progress.total {
+            RowProgressBar(progress: progress)
+                // 下線と同じ幅にそろえる（行の余白の内側にあるので、その分を差し引く）
+                .padding(.horizontal, LIST_SEPARATOR_INSET - rowHorizontalPadding)
+                // 数値の文字の分だけ高さが増えるので、上下の余白は控えめにする
+                .padding(.bottom, 4)
+        }
     }
 
-    /// 重量バッジ。重量がないときはバッジ幅相当の透明スペースを返して見た目を揃える
+    /// 重量バッジ（重量がないときは何も出さない）
     @ViewBuilder
-    var weightBadgeOrSpacer: some View {
-        if let weightLabelText {
-            infoCapsule(weightLabelText, state: weightCapsuleState)
-        } else {
-            Rectangle()
-                .frame(width: 24, height: 1)
-                .foregroundStyle(.clear)
+    var weightBadge: some View {
+        if let weightLabel {
+            RowCapsule(weightLabel, state: weightCapsuleState)
         }
     }
 
@@ -261,7 +274,6 @@ private extension PackRowView {
                 .lineLimit(3)
                 .font(FONT_MEMO)
                 .foregroundStyle(.secondary)
-                .padding(.horizontal, 8)
                 // 初心者ヘルプ（プレースホルダー説明文）を「大」までで頭打ち
                 .cappedAtLargeFontSize()
         } else {
@@ -269,68 +281,6 @@ private extension PackRowView {
                 .lineLimit(3, reservesSpace: false)
                 .font(FONT_MEMO)
                 .foregroundStyle(COLOR_MEMO)
-                .padding(.horizontal, 8)
-        }
-    }
-
-    func formattedWeightWithUnit(_ weight: Int) -> String {
-        // 重量値に応じて単位を切り替え、見やすい表記に整える
-        if weightDisplayInKg {
-            // 1000g未満は従来どおりgで表示し、1000g以上はkgで丸める
-            if weight < 1000 {
-                return "\(weight.decimalGrouped)\(String(localized: "g"))"
-            }
-            let kilogram = Double(weight) / 1000.0
-            return "\(kilogram.oneDecimalGrouped)\(String(localized: "kg"))"
-        }
-        return "\(weight.decimalGrouped)\(String(localized: "g"))"
-    }
-
-    func formattedWeightProgress(stock: Int, need: Int) -> String {
-        if 0 < need, stock == need {
-            return formattedWeightWithUnit(need)
-        }
-
-        if weightDisplayInKg, 1000 <= stock || 1000 <= need {
-            let stockKilogram = Double(stock) / 1000.0
-            let needKilogram = Double(need) / 1000.0
-            return "\(stockKilogram.oneDecimalGrouped)/\(needKilogram.oneDecimalGrouped)\(String(localized: "kg"))"
-        }
-
-        return "\(stock.decimalGrouped)/\(need.decimalGrouped)\(String(localized: "g"))"
-    }
-
-    @ViewBuilder
-    func infoCapsule(_ text: String, state: QuantityCapsuleState) -> some View {
-        compactSlashText(text)
-            .font(FONT_WEIGHT)
-            .foregroundStyle(state.foregroundStyle)
-            .padding(.horizontal, 5)
-            .padding(.vertical, 3)
-            .background(
-                Capsule()
-                    .fill(state.backgroundStyle(defaultColor: COLOR_ROW_GROUP))
-            )
-    }
-
-    @ViewBuilder
-    func compactSlashText(_ text: String) -> some View {
-        // バッジ内のテキストは絶対に折り返さない。折り返したいときは外側の
-        // ViewThatFits で行レイアウト自体を切り替える
-        if let slashIndex = text.firstIndex(of: "/") {
-            let left = String(text[..<slashIndex])
-            let right = String(text[text.index(after: slashIndex)...])
-            HStack(spacing: 1) {
-                Text(verbatim: left)
-                Text(verbatim: "/")
-                Text(verbatim: right)
-            }
-            .lineLimit(1)
-            .fixedSize(horizontal: true, vertical: false)
-        } else {
-            Text(verbatim: text)
-                .lineLimit(1)
-                .fixedSize(horizontal: true, vertical: false)
         }
     }
 }

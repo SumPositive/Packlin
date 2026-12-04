@@ -1092,7 +1092,7 @@ struct ItemEditView: View {
         } label: {
             Image(systemName:
                     item.check ? "checkmark.circle"
-                    : item.need == 0 ? "circle.fill"
+                    : item.need == 0 ? "circle.dashed"
                     : item.need <= item.stock ? "circle.circle"
                     : "circle")
                 .imageScale(.large)

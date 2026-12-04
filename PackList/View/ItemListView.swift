@@ -508,7 +508,7 @@ struct ItemListView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     HStack(spacing: 8) {
-                        Image(systemName: "circle.fill")
+                        Image(systemName: "circle.dashed")
                             .imageScale(.large)
                         Text("not.needed")
                             .font(.footnote)

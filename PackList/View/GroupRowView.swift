@@ -24,17 +24,19 @@ struct GroupRowView: View {
     @AppStorage(AppStorageKey.rowTextLines) private var rowTextLines: RowTextLines = .default
 
     @State private var rowFrame: CGRect?
+    /// 名前の書き出し位置（アイコンボタンの幅）。2行目のメモをここへそろえる
+    @State private var nameIndent: CGFloat = 30
 
     private var rowHeight: CGFloat { appRowHeight(fontScale) }
+    /// 行の左右の余白。遷移アクセサリとの最小間隔を確保するため、右だけ4pt多く空ける
+    private let rowLeadingPadding: CGFloat = 16
+    private let rowTrailingPadding: CGFloat = 20
     private var isNamePlaceholder: Bool { group.name.isEmpty }
-    private var weightLabelText: String? {
-        if showNeedWeight {
-            guard 0 < group.stockWeight || 0 < group.needWeight else { return nil }
-            return formattedWeightProgress(stock: group.stockWeight, need: group.needWeight)
-        } else {
-            guard 0 < group.stockWeight else { return nil }
-            return formattedWeightWithUnit(group.stockWeight)
-        }
+    private var weightLabel: RowWeightLabel? {
+        RowWeightFormatter.label(stock: group.stockWeight,
+                                 need: group.needWeight,
+                                 showNeed: showNeedWeight,
+                                 inKg: weightDisplayInKg)
     }
     private var weightCapsuleState: QuantityCapsuleState {
         if allSufficientStock { return .just }
@@ -52,6 +54,8 @@ struct GroupRowView: View {
     private var allItems: Int {
         return group.child.count
     }
+    // 進み具合（必要数のあるアイテムのうち、チェック済み・充足の割合）
+    private var progress: RowProgress { RowProgress(items: group.child) }
     // 説明文を出すかどうかのフラグを共通にまとめる
     private var isBeginnerMode: Bool { displayMode == .beginner }
     // 行数設定をまとめた補助値
@@ -64,7 +68,6 @@ struct GroupRowView: View {
         // 初心者で名称・メモとも空のときは、メモ行に説明を出す
         return !group.memo.isEmpty || (isBeginnerMode && group.name.isEmpty)
     }
-    private var showWeightOnNameLine: Bool { true }
     private var limitedName: String {
         // 改行を基準に上限行だけ残し、末尾は標準のトランケートに任せる
         group.name.limitedByNewlines(maxLines: nameLineLimit)
@@ -73,14 +76,8 @@ struct GroupRowView: View {
         group.memo.limitedByNewlines(maxLines: memoLineLimit)
     }
     private var detailRowNeeded: Bool {
-        // memo表示の有無と重量表示位置で二段目を出すか判定する
-        if showMemo {
-            return true
-        }
-        if showWeightOnNameLine {
-            return false
-        }
-        return weightLabelText != nil
+        // 重量は常に1行目なので、メモ行を出すときだけ必要
+        showMemo
     }
 
 
@@ -105,6 +102,9 @@ struct GroupRowView: View {
                     .padding(.vertical, 8)
                 }
                 .buttonStyle(BorderlessButtonStyle())
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
+                    nameIndent = width
+                }
 
                 // 名前 + 重量バッジ：横幅に余裕があれば1行、被るときは2行レイアウトに切り替える
                 ViewThatFits(in: .horizontal) {
@@ -112,8 +112,8 @@ struct GroupRowView: View {
                     HStack(spacing: 0) {
                         groupNameView
                         Spacer(minLength: 8)
-                        if showWeightOnNameLine, let weightLabelText {
-                            weightLabel(weightLabelText, state: weightCapsuleState)
+                        if weightLabel != nil {
+                            weightBadge
                                 .padding(.horizontal, 8)
                         }
                     }
@@ -125,10 +125,10 @@ struct GroupRowView: View {
                             groupNameView
                             Spacer(minLength: 0)
                         }
-                        if showWeightOnNameLine, let weightLabelText {
+                        if weightLabel != nil {
                             HStack(spacing: 0) {
                                 Spacer(minLength: 0)
-                                weightLabel(weightLabelText, state: weightCapsuleState)
+                                weightBadge
                                     .padding(.horizontal, 8)
                             }
                         }
@@ -136,50 +136,31 @@ struct GroupRowView: View {
                 }
             }
 
+            // 進み具合のバー（名前のすぐ下、書き出しをそろえる）
+            progressBar
+
             if detailRowNeeded {
+                // メモ。書き出しは名前の左端にそろえる
                 HStack(spacing: 0) {
-                    // インデント
-                    Rectangle()
-                        .frame(width: 30, height: 1)
-                        .foregroundStyle(.clear)
-
-                    let weightOnSecondRow = !showWeightOnNameLine && weightLabelText != nil
-
-                    if weightOnSecondRow, let weightLabelText {
-                        weightLabel(weightLabelText, state: weightCapsuleState)
-                    }else{
-                        Rectangle()
-                            .frame(width: 24, height: 1)
-                            .foregroundStyle(.clear)
+                    if isBeginnerMode, group.name.isEmpty, group.memo.isEmpty {
+                        Text("groups.split.gear.into.pouches.such")
+                            .font(FONT_MEMO)
+                            .multilineTextAlignment(.leading)
+                            .lineLimit(memoLineLimit)
+                            .foregroundStyle(.secondary)
+                            // 初心者ヘルプ（プレースホルダー説明文）を「大」までで頭打ち
+                            .cappedAtLargeFontSize()
+                    } else {
+                        Text(verbatim: limitedMemo)
+                            .font(FONT_MEMO)
+                            .multilineTextAlignment(.leading)
+                            // 改行で指定行数まで切り、残りは末尾トランケートに任せる
+                            .lineLimit(memoLineLimit, reservesSpace: false)
+                            .foregroundStyle(COLOR_MEMO)
                     }
-                    // メモ
-                    if showMemo {
-                        if isBeginnerMode, group.name.isEmpty, group.memo.isEmpty {
-                            Text("groups.split.gear.into.pouches.such")
-                                .font(FONT_MEMO)
-                                // 行数上限はlineLimitに任せ、改行で切った分だけを表示する
-                                .multilineTextAlignment(.leading)
-                                .lineLimit(memoLineLimit)
-                                .foregroundStyle(.secondary)
-                                .padding(.horizontal, 8)
-                                // 初心者ヘルプ（プレースホルダー説明文）を「大」までで頭打ち
-                                .cappedAtLargeFontSize()
-                        }else{
-                            Text(verbatim: limitedMemo)
-                                .font(FONT_MEMO)
-                                .multilineTextAlignment(.leading)
-                                // 改行で指定行数まで切り、残りは末尾トランケートに任せる
-                                .lineLimit(memoLineLimit, reservesSpace: false)
-                                .foregroundStyle(COLOR_MEMO)
-                                .padding(.horizontal, 8)
-                        }
-                    }
-                    Spacer()
-
-                    if isHeader {
-                        // セクションヘッダになる場合
-                    }
+                    Spacer(minLength: 0)
                 }
+                .padding(.leading, nameIndent)
             }
             // DEBUG Line
             if DEBUG_SHOW_ORDER_ID {
@@ -190,8 +171,8 @@ struct GroupRowView: View {
         // 行コンテナの上下余白を文字サイズに合わせて広げる（大: 12pt、特大: 16pt）
         .padding(.vertical, appRowVerticalPadding(fontScale))
         // 遷移アクセサリとの最小間隔を確保するため、右だけ4pt多く空ける
-        .padding(.leading, 16)
-        .padding(.trailing, 20)
+        .padding(.leading, rowLeadingPadding)
+        .padding(.trailing, rowTrailingPadding)
         //.contentShape(Rectangle()) // 全体をタップ可能領域にする
         .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))// List標準余白を無くす
         .background(isHeader ? COLOR_ROW_GROUP : COLOR_ROW_BACK)
@@ -212,7 +193,7 @@ struct GroupRowView: View {
                 COLOR_LIST_SEPARATOR
                     .frame(height: LIST_SEPARATOR_THICKNESS)
                     .ignoresSafeArea(edges: .horizontal)
-                    .padding(.horizontal, 50)
+                    .padding(.horizontal, LIST_SEPARATOR_INSET)
             }
         }
     }
@@ -237,66 +218,29 @@ private extension GroupRowView {
         .foregroundStyle(isNamePlaceholder ? .secondary : COLOR_NAME)
     }
 
-    func formattedWeightWithUnit(_ weight: Int) -> String {
-        // 重量表示の単位を重量値ごとに動的決定する
-        if weightDisplayInKg {
-            // 1000g未満はgのまま表示し、ちょうど1000g以上になったらkgへ変換する
-            if weight < 1000 {
-                return "\(weight.decimalGrouped)\(String(localized: "g"))"
-            }
-            // kg表示時は小数第一位までに丸めて見やすくする
-            let kilogram = Double(weight) / 1000.0
-            return "\(kilogram.oneDecimalGrouped)\(String(localized: "kg"))"
-        }
-        // 設定オフ時は常にg単位で表示する
-        return "\(weight.decimalGrouped)\(String(localized: "g"))"
-    }
-
-    func formattedWeightProgress(stock: Int, need: Int) -> String {
-        if 0 < need, stock == need {
-            return formattedWeightWithUnit(need)
-        }
-
-        if weightDisplayInKg, 1000 <= stock || 1000 <= need {
-            let stockKilogram = Double(stock) / 1000.0
-            let needKilogram = Double(need) / 1000.0
-            return "\(stockKilogram.oneDecimalGrouped)/\(needKilogram.oneDecimalGrouped)\(String(localized: "kg"))"
-        }
-
-        return "\(stock.decimalGrouped)/\(need.decimalGrouped)\(String(localized: "g"))"
-    }
-
+    /// 進み具合のバー。必要数のあるアイテムが無いときは出さない
+    /// 見出し行は背景が灰色なので、下地は白（行の背景色）にする
     @ViewBuilder
-    func weightLabel(_ text: String, state: QuantityCapsuleState) -> some View {
-        compactSlashText(text)
-            .font(FONT_WEIGHT)
-            .foregroundStyle(state.foregroundStyle)
-            .padding(.horizontal, 5)
-            .padding(.vertical, 3)
-            .background(
-                Capsule()
-                    .fill(state.backgroundStyle(defaultColor: isHeader ? COLOR_ROW_BACK : COLOR_ROW_GROUP))
-            )
+    var progressBar: some View {
+        let progress = self.progress
+        if 0 < progress.total {
+            RowProgressBar(progress: progress,
+                           trackColor: isHeader ? COLOR_ROW_BACK : COLOR_ROW_GROUP)
+                // 下線と同じ幅にそろえる（行の余白の内側にあるので、その分を差し引く）
+                // 見出し行には下線が無いが、ふつうの行と同じ幅にする
+                .padding(.leading, LIST_SEPARATOR_INSET - rowLeadingPadding)
+                .padding(.trailing, LIST_SEPARATOR_INSET - rowTrailingPadding)
+                .padding(.bottom, 4)
+        }
     }
 
+    /// 重量バッジ（重量がないときは何も出さない）
     @ViewBuilder
-    func compactSlashText(_ text: String) -> some View {
-        // バッジ内のテキストは絶対に折り返さない。折り返したいときは外側の
-        // ViewThatFits で行レイアウト自体を切り替える
-        if let slashIndex = text.firstIndex(of: "/") {
-            let left = String(text[..<slashIndex])
-            let right = String(text[text.index(after: slashIndex)...])
-            HStack(spacing: 1) {
-                Text(verbatim: left)
-                Text(verbatim: "/")
-                Text(verbatim: right)
-            }
-            .lineLimit(1)
-            .fixedSize(horizontal: true, vertical: false)
-        } else {
-            Text(verbatim: text)
-                .lineLimit(1)
-                .fixedSize(horizontal: true, vertical: false)
+    var weightBadge: some View {
+        if let weightLabel {
+            RowCapsule(weightLabel,
+                       state: weightCapsuleState,
+                       defaultBackground: isHeader ? COLOR_ROW_BACK : COLOR_ROW_GROUP)
         }
     }
 }
