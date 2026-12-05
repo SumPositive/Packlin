@@ -599,8 +599,9 @@ struct ItemEditView: View {
             item.name = item.name.trimTrailSpacesAndNewlines
             item.memo = item.memo.trimTrailSpacesAndNewlines
             // チェックと在庫数を連動させる
-            if linkCheckWithStock {
-                item.check = (0 < item.need && item.need <= item.stock)
+            // 数が足りなくなったときだけチェックを外す。充足しただけでは自動でチェックしない（○ のまま、確かめてから ✔︎ を付けてもらう）
+            if linkCheckWithStock, item.check, !(0 < item.need && item.need <= item.stock) {
+                item.check = false
             }
             // begin したときだけ end する。transactionDepth の破綻を防ぐ
             endUndoGroupingIfNeeded()
@@ -1374,8 +1375,9 @@ struct ItemQuickEditView: View {
         .onDisappear {
             // === Fix 7: lifecycle 不均衡対策 ===
             // チェックと在庫数を連動させる
-            if linkCheckWithStock {
-                item.check = (0 < item.need && item.need <= item.stock)
+            // 数が足りなくなったときだけチェックを外す。充足しただけでは自動でチェックしない（○ のまま、確かめてから ✔︎ を付けてもらう）
+            if linkCheckWithStock, item.check, !(0 < item.need && item.need <= item.stock) {
+                item.check = false
             }
             // begin したときだけ end する
             endUndoGroupingIfNeeded()

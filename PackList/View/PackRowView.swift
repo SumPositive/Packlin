@@ -268,8 +268,6 @@ private extension PackRowView {
                     .padding(.top, 5)
                     .transition(.scale.combined(with: .opacity))
             } else {
-                Image(systemName: "case.fill")
-                    .foregroundStyle(Color.accentColor.opacity(0.14))
                 Image(systemName: "case")
                     .symbolRenderingMode(.hierarchical) // 奥行きや立体感のある見た目になる
                     .foregroundStyle(Color.accentColor)
