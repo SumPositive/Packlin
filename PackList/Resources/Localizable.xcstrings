@@ -7451,6 +7451,110 @@
         }
       }
     },
+    "item.name.returnHint" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeilenumbruch fügt das nächste Objekt hinzu (bei leerem Namen beenden)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Return adds the next item (Return on an empty name to finish)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intro añade el siguiente ítem (Intro con el nombre vacío para terminar)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retour ajoute l’élément suivant (Retour sur un nom vide pour terminer)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A capo aggiunge l’elemento successivo (a capo con nome vuoto per finire)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "改行で次のアイテムを追加（空のまま改行で終了）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "줄바꿈하면 다음 항목을 추가합니다 (이름이 비어 있을 때 줄바꿈하면 끝)"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "換行即新增下一個物品（名稱空白時換行即結束）"
+          }
+        }
+      }
+    },
+    "item.name.suggestion.hint" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übernimmt den Namen mit Gewicht pro Objekt, benötigter Menge und Tags"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fills in the name with its weight per item, needed count and tags"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rellena el nombre junto con el peso por ítem, la cantidad necesaria y las etiquetas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remplit le nom avec le poids unitaire, la quantité nécessaire et les tags"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inserisce il nome con peso unitario, quantità necessaria e tag"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前と一緒に、個重量・必要数・タグを入れます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이름과 함께 개당 무게, 필요 수량, 태그를 넣습니다"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連同單件重量、需要數與標籤一起填入名稱"
+          }
+        }
+      }
+    },
     "item.quantity.dialSettings" : {
       "localizations" : {
         "de" : {

@@ -40,6 +40,13 @@ struct ItemEditView: View {
     @EnvironmentObject private var navigationStore: NavigationStore
 
     @State private var focusedField: Field?
+    /// 名前の候補のもと（名前の欄に入ったときに全パックのアイテムから作る）
+    @State private var nameCatalog: [ItemNameSuggestion] = []
+    /// 増やすと名前の欄を入力中に戻す（候補を選んだあとも続けて入力できるように）
+    @State private var nameRefocusRequest = 0
+    /// 改行で続けて追加したアイテムと、その前のアイテム（空のまま改行したら追加をやめて前に戻る）
+    @State private var continuousAdd: (addedID: M3Item.ID, previousID: M3Item.ID)?
+    @AppStorage(AppStorageKey.weightDisplayInKg) private var weightDisplayInKg: Bool = DEF_weightDisplayInKg
     @Query(sort: [SortDescriptor(\M1Pack.order)]) private var packs: [M1Pack]
     // PackListViewと同じ表示モードを共有し、初心者向け説明の表示を切り替える
     @AppStorage(AppStorageKey.displayMode) private var displayMode: DisplayMode = .default
@@ -727,8 +734,31 @@ struct ItemEditView: View {
                 isFocused: focusBinding(for: .name),
                 maxLength: APP_MAX_NAME_LEN,
                 backgroundColor: COLOR_BACK_INPUT,
-                cornerRadius: sectionCornerRadius
+                cornerRadius: sectionCornerRadius,
+                // 改行で次のアイテムを追加する（空のまま改行で終える）
+                onReturn: continueWithNextItem,
+                refocusRequest: nameRefocusRequest
             )
+            if focusedField == .name {
+                // 入力中の名前に合う、ほかのアイテムの名前
+                let suggestions = ItemNameCatalog.matches(in: nameCatalog, for: item.name)
+                if !suggestions.isEmpty {
+                    ItemNameSuggestionRow(suggestions: suggestions,
+                                          weightInKg: weightDisplayInKg,
+                                          onSelect: applyNameSuggestion)
+                }
+                if displayMode == .beginner {
+                    Text("item.name.returnHint")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+        .onChange(of: focusedField) { _, newValue in
+            // 名前の欄に入るたびに候補を作り直す（ほかの画面で増えたアイテムも入れる）
+            if newValue == .name {
+                nameCatalog = ItemNameCatalog.build(context: modelContext, excluding: item.id)
+            }
         }
 
     }
@@ -1017,19 +1047,84 @@ struct ItemEditView: View {
 
     /// 指定位置にアイテムを追加し、そのアイテムを編集状態にする
     private func addItemEdit(at position: InsertionPosition) {
+        insertNewItem { items in
+            switch position {
+                case .head:
+                    return 0
+                case .tail:
+                    return items.count
+            }
+        }
+    }
+
+    /// 改行で続けて追加する（名前の欄で改行したとき）
+    /// 名前があれば、今のアイテムのすぐ下に新しいアイテムを入れて、名前の入力を続ける
+    /// 空のまま改行したら追加を終える。続けて追加したばかりの空のアイテムなら消して、前のアイテムに戻る
+    private func continueWithNextItem() {
+        if item.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            finishContinuousAdd()
+            return
+        }
+        guard pack.canAddItems() else {
+            focusedField = nil
+            return
+        }
+        let previousID = item.id
+        // 編集するアイテムが替わるのは次の描画からなので、追加したアイテムは戻り値で受け取る
+        guard let added = insertNewItem(at: { items in
+            (items.firstIndex { $0.id == previousID } ?? (items.count - 1)) + 1
+        }) else { return }
+        continuousAdd = (addedID: added.id, previousID: previousID)
+        // 新しいアイテムの名前をそのまま入力できるようにする
+        focusedField = .name
+    }
+
+    /// 続けて追加を終える
+    private func finishContinuousAdd() {
+        focusedField = nil
+        defer { continuousAdd = nil }
+        // 続けて追加したばかりで、何も入れていないアイテムだけを消す
+        guard let continuousAdd, continuousAdd.addedID == item.id,
+              item.memo.isEmpty, item.weight == 0, item.stock == 0, !item.check,
+              let previous = group.child.first(where: { $0.id == continuousAdd.previousID }) else { return }
+        let emptyItem = item
+        history.perform(context: modelContext) {
+            onSelectItem(previous)
+            emptyItem.delete()
+        }
+    }
+
+    /// 名前の候補を選んだ：名前と一緒に個重量・必要数・タグも入れる
+    private func applyNameSuggestion(_ suggestion: ItemNameSuggestion) {
+        item.name = suggestion.name
+        if 0 < suggestion.weight {
+            item.weight = suggestion.weight
+        }
+        if 0 < suggestion.need {
+            item.need = suggestion.need
+        }
+        // タグは、このパックにあるものだけを足す（ほかのパックのタグを持ち込まない）
+        let packTags = Set(pack.allTags)
+        for tag in suggestion.tags where packTags.contains(tag) && !item.tags.contains(tag) {
+            item.tags.append(tag)
+        }
+        // キーボードを閉じずに名前の欄のままにして、続けて入力（改行で次へ）できるようにする
+        focusedField = .name
+        nameRefocusRequest += 1
+    }
+
+    /// アイテムを追加し、そのアイテムを編集状態にする
+    /// - insertionIndex: 今の並び（order 順）を受け取り、入れる位置を返す
+    /// - Returns: 追加したアイテム（追加できなかったときは nil）
+    @discardableResult
+    private func insertNewItem(at insertionIndex: ([M3Item]) -> Int) -> M3Item? {
         // 直前のタグを引き継いでも、パック全体の件数上限を超えないようにする
-        guard pack.canAddItems() else { return }
+        guard pack.canAddItems() else { return nil }
+        var addedItem: M3Item?
         // 履歴サービスを利用して新規追加を1つのアクションとして記録する
         history.perform(context: modelContext) {
             let items = group.child.sorted { $0.order < $1.order }
-            let insertionIndex: Int = {
-                switch position {
-                    case .head:
-                        return 0
-                    case .tail:
-                        return items.count
-                }
-            }()
+            let insertionIndex = min(max(insertionIndex(items), 0), items.count)
             
             let newOrder = sparseOrderForInsertion(items: items, index: insertionIndex) {
                 // order のみを整え、child 配列を並べ替えない
@@ -1042,6 +1137,7 @@ struct ItemEditView: View {
                                  parent: group)
             // DB追加
             modelContext.insert(newItem)
+            addedItem = newItem
             // ReOrder 不要
             
             // 新しいアイテムを編集対象にする
@@ -1049,6 +1145,7 @@ struct ItemEditView: View {
                 onSelectItem(newItem)
             }
         }
+        return addedItem
     }
     
     /// 現在のアイテムを初期値にリセットする

@@ -8,6 +8,10 @@ struct PacklinMemoEditor: View {
     var maxLength: Int?
     var backgroundColor: Color?
     var cornerRadius: CGFloat = EditStyle.cornerRadius
+    /// 改行を入れずに、この処理を呼ぶ（名前の欄で「改行で次のアイテムへ」に使う）。nil なら普通に改行する
+    var onReturn: (() -> Void)? = nil
+    /// 値を増やすと、入力中に戻す（候補のボタンを押してもキーボードを閉じずに入力を続けるため）
+    var refocusRequest: Int = 0
 
     @FocusState private var editorIsFocused: Bool
 
@@ -64,6 +68,11 @@ struct PacklinMemoEditor: View {
                 normalizeText()
             }
         }
+        .onChange(of: refocusRequest) { _, _ in
+            isFocused = true
+            editorIsFocused = true
+            refocusEditorIfNeeded()
+        }
         .onChange(of: isFocused) { _, newValue in
             editorIsFocused = newValue
             if newValue {
@@ -73,7 +82,24 @@ struct PacklinMemoEditor: View {
                 normalizeText()
             }
         }
-        .onChange(of: text) { _, newValue in
+        .onChange(of: text) { oldValue, newValue in
+            // 改行の代わりに onReturn を呼ぶ。貼り付けた改行は空白にする
+            if let onReturn, newValue.contains(where: \.isNewline) {
+                // 改行キーを押した（改行1文字だけ増えた）ときだけ呼ぶ。貼り付けでは呼ばない
+                let typedReturn = newValue.count == oldValue.count + 1
+                    && newValue.filter(\.isNewline).count == 1
+                let joined = newValue
+                    .components(separatedBy: .newlines)
+                    .map { $0.trimmingCharacters(in: .whitespaces) }
+                    .filter { !$0.isEmpty }
+                    .joined(separator: " ")
+                text = maxLength.map { String(joined.prefix($0)) } ?? joined
+                // 文字の更新が済んでから呼ぶ（呼んだ先で編集するアイテムが替わるため）
+                if typedReturn {
+                    DispatchQueue.main.async { onReturn() }
+                }
+                return
+            }
             guard let maxLength, maxLength < newValue.count else { return }
             text = String(newValue.prefix(maxLength))
         }
