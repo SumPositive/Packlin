@@ -1589,7 +1589,9 @@ struct ItemQuantityEditor: View {
                         .frame(maxWidth: .infinity, minHeight: 44, maxHeight: 44)
                     } else {
                         // 増減は丸い淡色のボタン（長押しで連続して増減する）
-                        QuantityStepButtons(value: field.binding,
+                        QuantityStepButtons(title: field.title,
+                                            unit: field.unit,
+                                            value: field.binding,
                                             range: 0...field.maxValue,
                                             step: field.step)
                             .frame(maxWidth: .infinity)
@@ -1868,6 +1870,10 @@ private struct CheckStateButtonStyle: ButtonStyle {
 /// （標準の長押し連続は始まるまでが長いので、自前で数える）
 /// 端の値では押せなくする
 private struct QuantityStepButtons: View {
+    /// 何の数か（個重量・在庫数・必要数）。見出しは別の要素なので、VoiceOver にはこちらで名前を渡す
+    let title: LocalizedStringKey
+    /// 単位（g・個）。VoiceOver で数のあとに読ませる
+    let unit: LocalizedStringKey
     @Binding var value: Int
     let range: ClosedRange<Int>
     let step: Int
@@ -1896,7 +1902,8 @@ private struct QuantityStepButtons: View {
         }
         // VoiceOver では標準のステッパと同じく、上下スワイプで増減する1つの部品として読ませる
         .accessibilityElement(children: .ignore)
-        .accessibilityValue(Text(verbatim: "\(value)"))
+        .accessibilityLabel(Text(title))
+        .accessibilityValue(Text(verbatim: "\(value) ") + Text(unit))
         .accessibilityAdjustableAction { direction in
             switch direction {
             case .increment: increment()
