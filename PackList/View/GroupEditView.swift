@@ -28,6 +28,8 @@ struct GroupEditView: View {
 
     /// 「下に続きがある」矢印の位置（中身の上端から）。新デザインで、シートをこの矢印がギリギリ見える高さで開くために使う
     @State private var moreArrowFrame: CGRect = .zero
+    /// 下矢印を弾ませる合図（開いた直後に1回だけ増やす）
+    @State private var moreArrowHint = 0
     /// 矢印をどこまで見せるか（上端からの割合）。パック編集シートと同じ値にそろえる
     private let moreArrowVisibleRatio: CGFloat = 0.6
     /// 中身の上端を測る座標の名前
@@ -111,13 +113,13 @@ struct GroupEditView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: EditStyle.cardSpacing) {
                     if !usesNewEditLayout {
                         actionBar
                     }
 
                     // 新デザインは名称・メモを1行分から始め、入力に応じて広げる（パック編集と同じ）
-                    editCard(title: "group.name", minHeight: usesNewEditLayout ? 0 : 74) {
+                    editCard(title: "group.name", minHeight: usesNewEditLayout ? 0 : 74, isFocused: nameIsFocused) {
                         if usesNewEditLayout {
                             PacklinMemoEditor(
                                 placeholder: nil,
@@ -136,7 +138,7 @@ struct GroupEditView: View {
                         }
                     }
 
-                    editCard(title: "memo", minHeight: usesNewEditLayout ? 0 : 112) {
+                    editCard(title: "memo", minHeight: usesNewEditLayout ? 0 : 112, isFocused: memoIsFocused) {
                         if usesNewEditLayout {
                             PacklinMemoEditor(
                                 placeholder: nil,
@@ -163,6 +165,12 @@ struct GroupEditView: View {
                         Image(systemName: "chevron.compact.down")
                             .font(.title2)
                             .foregroundStyle(.tertiary)
+                            // 開いた直後に1回だけゆっくり下へ弾ませ、下に続きがあることを知らせる
+                            .symbolEffect(.bounce.down, options: .speed(0.5), value: moreArrowHint)
+                            .task {
+                                try? await Task.sleep(for: .milliseconds(600))
+                                moreArrowHint += 1
+                            }
                             .frame(maxWidth: .infinity)
                             .accessibilityHidden(true)
                             .onGeometryChange(for: CGRect.self) { proxy in
@@ -187,6 +195,19 @@ struct GroupEditView: View {
             .background(Color(.systemGroupedBackground))
             .navigationTitle(Text("edit.group"))
             .navigationBarTitleDisplayMode(.inline)
+            // タイトルの左に小さなアイコンを付け、パックとグループのどちらを編集しているかを見て分かるようにする
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "square")
+                            .symbolRenderingMode(.hierarchical)
+                            .foregroundStyle(Color.accentColor)
+                            .accessibilityHidden(true)
+                        Text("edit.group")
+                            .font(.headline)
+                    }
+                }
+            }
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button {
@@ -284,7 +305,7 @@ struct GroupEditView: View {
         }
         .padding(10)
         .background(
-            RoundedRectangle(cornerRadius: 16)
+            RoundedRectangle(cornerRadius: EditStyle.cornerRadius, style: .continuous)
                 .fill(Color(.secondarySystemGroupedBackground))
         )
         .buttonStyle(.borderless)
@@ -341,9 +362,8 @@ struct GroupEditView: View {
                                      action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: 4) {
-                Image(systemName: systemImage)
-                    .imageScale(.large)
-                    .symbolRenderingMode(.hierarchical)
+                // アイコンは同じ大きさ・太さにそろえ、ボタンの色を淡く敷いた丸に載せる
+                EditActionIcon(systemName: systemImage, tint: tint)
                 if let twoLineTitle {
                     VStack(spacing: 0) {
                         Text(twoLineTitle.0)
@@ -388,20 +408,27 @@ struct GroupEditView: View {
 
     private func editCard<Content: View>(title: LocalizedStringKey,
                                          minHeight: CGFloat,
+                                         isFocused: Bool = false,
                                          @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(title)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.secondary)
+            EditSectionTitle(title)
 
             content()
                 .frame(minHeight: minHeight)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 6)
                 .background(
-                    RoundedRectangle(cornerRadius: 14)
+                    RoundedRectangle(cornerRadius: EditStyle.cornerRadius, style: .continuous)
                         .fill(Color(.secondarySystemGroupedBackground))
                 )
+                // 入力中のカードだけ青い枠で囲む
+                .overlay(
+                    RoundedRectangle(cornerRadius: EditStyle.cornerRadius, style: .continuous)
+                        .strokeBorder(Color.accentColor,
+                                      lineWidth: isFocused ? EditStyle.focusBorderWidth : 0)
+                        .allowsHitTesting(false)
+                )
+                .animation(.easeOut(duration: 0.15), value: isFocused)
         }
     }
 

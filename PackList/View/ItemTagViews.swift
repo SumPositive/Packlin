@@ -23,7 +23,8 @@ struct TagChip: View {
 
     private var borderColor: Color {
         // ダークでは背景が暗くタグ色が沈むので、枠を濃くする
-        return isSelected ? COLOR_TAG.opacity(colorScheme == .dark ? 0.9 : 0.62) : Color.secondary.opacity(0.25)
+        // 未選択の枠もタグ色の系統にして、アイテム一覧のタグ（ラベンダー）とつながりを持たせる
+        return isSelected ? COLOR_TAG.opacity(colorScheme == .dark ? 0.9 : 0.62) : COLOR_TAG.opacity(colorScheme == .dark ? 0.45 : 0.40)
     }
 
     /// 選択中の塗り。薄い塗りだと未選択（白）との違いが分かりにくいので、タグ色でしっかり塗る

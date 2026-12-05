@@ -21,6 +21,9 @@ struct BulkCheckRow: View {
     /// true で全部チェック、false で全部外す
     let action: (Bool) -> Void
 
+    /// 押した回数（増えたときに手応えを返す）
+    @State private var tapCount = 0
+
     var body: some View {
         VStack(spacing: 10) {
             // 1行目：2つのボタンを横1行に並べる。長い方が広く取る
@@ -44,10 +47,12 @@ struct BulkCheckRow: View {
                                trackColor: Color(.systemGray5))
             }
         }
+        // 押したときの手応え
+        .sensoryFeedback(.impact(weight: .medium), trigger: tapCount)
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
         .background(
-            RoundedRectangle(cornerRadius: 14)
+            RoundedRectangle(cornerRadius: EditStyle.cornerRadius, style: .continuous)
                 .fill(Color(.secondarySystemGroupedBackground))
         )
     }
@@ -55,7 +60,8 @@ struct BulkCheckRow: View {
     private var checkAllButton: some View {
         button(title: "bulk.check.all",
                systemImage: "checkmark.circle.fill",
-               tint: .accentColor) {
+               isPrimary: true) {
+            tapCount += 1
             action(true)
         }
         .disabled(isBusy || allChecked || progress.total == 0)
@@ -64,7 +70,8 @@ struct BulkCheckRow: View {
     private var uncheckAllButton: some View {
         button(title: "bulk.uncheck.all",
                systemImage: "circle",
-               tint: .secondary) {
+               isPrimary: false) {
+            tapCount += 1
             action(false)
         }
         .disabled(isBusy || !canUncheck)
@@ -73,7 +80,7 @@ struct BulkCheckRow: View {
     /// 文字は縮めない・省略しない（文字サイズは ShrinkToFitRow が2つまとめて決める）。余った幅は2つで分け合う
     private func button(title: LocalizedStringKey,
                         systemImage: String,
-                        tint: Color,
+                        isPrimary: Bool,
                         action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Label(title, systemImage: systemImage)
@@ -83,7 +90,25 @@ struct BulkCheckRow: View {
                 .fixedSize(horizontal: true, vertical: false)
                 .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.bordered)
-        .tint(tint)
+        // 主（全部チェックする）は青の塗りつぶし、副（全部外す）は灰色の枠だけにする
+        .buttonStyle(BulkCheckButtonStyle(isPrimary: isPrimary))
+    }
+}
+
+/// 「全部チェックする」「全部外す」のボタンの見た目。2つの高さがそろうよう、同じ余白で描く
+private struct BulkCheckButtonStyle: ButtonStyle {
+    let isPrimary: Bool
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
+        configuration.label
+            .foregroundStyle(isPrimary ? Color.white : Color.secondary)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(shape.fill(isPrimary ? Color.accentColor : Color.clear))
+            .overlay(shape.strokeBorder(isPrimary ? Color.clear : Color(.separator), lineWidth: 1))
+            .contentShape(shape)
+            .opacity(configuration.isPressed ? 0.6 : (isEnabled ? 1 : 0.4))
     }
 }

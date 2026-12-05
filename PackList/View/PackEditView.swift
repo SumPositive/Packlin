@@ -45,6 +45,8 @@ struct PackEditView: View {
 
     /// 「下に続きがある」矢印の位置（中身の上端から）。新デザインで、シートをこの矢印がギリギリ見える高さで開くために使う
     @State private var moreArrowFrame: CGRect = .zero
+    /// 下矢印を弾ませる合図（開いた直後に1回だけ増やす）
+    @State private var moreArrowHint = 0
     /// 矢印をどこまで見せるか（上端からの割合）。小さいほど隠れる。0.6 で上の6割ほどが見える
     private let moreArrowVisibleRatio: CGFloat = 0.6
     /// 中身の上端を測る座標の名前
@@ -107,13 +109,13 @@ struct PackEditView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: EditStyle.cardSpacing) {
                     if !usesNewEditLayout {
                         actionBar
                     }
 
                     // 名称・メモは1行分から始め、入力に応じて全文が見えるまで広がる
-                    editCard(title: "pack.name") {
+                    editCard(title: "pack.name", isFocused: nameIsFocused) {
                         PacklinMemoEditor(
                             placeholder: "enter.name.new.pack",
                             text: $pack.name,
@@ -122,7 +124,7 @@ struct PackEditView: View {
                         )
                     }
 
-                    editCard(title: "memo") {
+                    editCard(title: "memo", isFocused: memoIsFocused) {
                         PacklinMemoEditor(
                             placeholder: nil,
                             text: $pack.memo,
@@ -140,6 +142,12 @@ struct PackEditView: View {
                         Image(systemName: "chevron.compact.down")
                             .font(.title2)
                             .foregroundStyle(.tertiary)
+                            // 開いた直後に1回だけゆっくり下へ弾ませ、下に続きがあることを知らせる
+                            .symbolEffect(.bounce.down, options: .speed(0.5), value: moreArrowHint)
+                            .task {
+                                try? await Task.sleep(for: .milliseconds(600))
+                                moreArrowHint += 1
+                            }
                             .frame(maxWidth: .infinity)
                             .accessibilityHidden(true)
                             .onGeometryChange(for: CGRect.self) { proxy in
@@ -179,6 +187,19 @@ struct PackEditView: View {
             .background(Color(.systemGroupedBackground))
             .navigationTitle(Text("edit.pack"))
             .navigationBarTitleDisplayMode(.inline)
+            // タイトルの左に小さなアイコンを付け、パックとグループのどちらを編集しているかを見て分かるようにする
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "case")
+                            .symbolRenderingMode(.hierarchical)
+                            .foregroundStyle(Color.accentColor)
+                            .accessibilityHidden(true)
+                        Text("edit.pack")
+                            .font(.headline)
+                    }
+                }
+            }
             .toolbar {
                 navigationToolbar
             }
@@ -310,10 +331,14 @@ struct PackEditView: View {
                              isExpanded: $isClassifyModeExpanded,
                              minWidth: 150) { mode in
                 // タグ式はパック一覧の目印と同じタグアイコンを前に付ける
+                // グループ式は一覧のグループと同じ四角を重ねた印を付ける
                 HStack(spacing: 4) {
                     if mode == .tag {
                         Image(systemName: "tag.fill")
                             .foregroundStyle(COLOR_TAG)
+                    } else {
+                        Image(systemName: "square.stack")
+                            .symbolRenderingMode(.hierarchical)
                     }
                     Text(mode.localizedKey)
                 }
@@ -322,7 +347,7 @@ struct PackEditView: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
         .background(
-            RoundedRectangle(cornerRadius: 14)
+            RoundedRectangle(cornerRadius: EditStyle.cornerRadius, style: .continuous)
                 .fill(Color(.secondarySystemGroupedBackground))
         )
         .zIndex(isClassifyModeExpanded ? 65 : 0)
@@ -344,7 +369,7 @@ struct PackEditView: View {
         }
         .padding(10)
         .background(
-            RoundedRectangle(cornerRadius: 16)
+            RoundedRectangle(cornerRadius: EditStyle.cornerRadius, style: .continuous)
                 .fill(Color(.secondarySystemGroupedBackground))
         )
         .buttonStyle(.borderless)
@@ -440,8 +465,6 @@ struct PackEditView: View {
                                      action: @escaping () -> Void) -> some View {
         compactActionButton(title: title, tint: tint, action: action) {
             Image(systemName: systemImage)
-                .imageScale(.large)
-                .symbolRenderingMode(.hierarchical)
         }
     }
 
@@ -451,9 +474,14 @@ struct PackEditView: View {
                                                  tint: Color,
                                                  action: @escaping () -> Void,
                                                  @ViewBuilder icon: () -> Icon) -> some View {
-        Button(action: action) {
+        // icon はこの関数の中でしか使えない（あとで呼ぶ形で渡せない）ので、先に作っておく
+        let iconView = icon()
+        return Button(action: action) {
             VStack(spacing: 4) {
-                icon()
+                // アイコンは同じ大きさ・太さにそろえ、ボタンの色を淡く敷いた丸に載せる
+                EditActionIcon(tint: tint) {
+                    iconView
+                }
                 if let twoLineTitle {
                     VStack(spacing: 0) {
                         Text(twoLineTitle.0)
@@ -498,20 +526,27 @@ struct PackEditView: View {
 
     private func editCard<Content: View>(title: LocalizedStringKey,
                                          minHeight: CGFloat = 0,
+                                         isFocused: Bool = false,
                                          @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(title)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.secondary)
+            EditSectionTitle(title)
 
             content()
                 .frame(minHeight: minHeight)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 6)
                 .background(
-                    RoundedRectangle(cornerRadius: 14)
+                    RoundedRectangle(cornerRadius: EditStyle.cornerRadius, style: .continuous)
                         .fill(Color(.secondarySystemGroupedBackground))
                 )
+                // 入力中のカードだけ青い枠で囲む
+                .overlay(
+                    RoundedRectangle(cornerRadius: EditStyle.cornerRadius, style: .continuous)
+                        .strokeBorder(Color.accentColor,
+                                      lineWidth: isFocused ? EditStyle.focusBorderWidth : 0)
+                        .allowsHitTesting(false)
+                )
+                .animation(.easeOut(duration: 0.15), value: isFocused)
         }
     }
 
@@ -562,7 +597,7 @@ struct PackEditView: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
         .background(
-            RoundedRectangle(cornerRadius: 14)
+            RoundedRectangle(cornerRadius: EditStyle.cornerRadius, style: .continuous)
                 .fill(Color(.secondarySystemGroupedBackground))
         )
         .sheet(isPresented: $showPublishHelp) {

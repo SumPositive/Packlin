@@ -7,7 +7,7 @@ struct PacklinMemoEditor: View {
     var minHeight: CGFloat = 36
     var maxLength: Int?
     var backgroundColor: Color?
-    var cornerRadius: CGFloat = 12
+    var cornerRadius: CGFloat = EditStyle.cornerRadius
 
     @FocusState private var editorIsFocused: Bool
 
@@ -45,6 +45,15 @@ struct PacklinMemoEditor: View {
         .padding(.horizontal, 8)
         .background(editorBackground)
         .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+        // 入力中の欄だけ青い枠で囲み、どこを入力しているかを分かるようにする
+        // 背景を持たないとき（外側のカードに載せるとき）は、外側のカードが枠を描く
+        .overlay(
+            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                .strokeBorder(Color.accentColor,
+                              lineWidth: editorIsFocused && backgroundColor != nil ? EditStyle.focusBorderWidth : 0)
+                .allowsHitTesting(false)
+        )
+        .animation(.easeOut(duration: 0.15), value: editorIsFocused)
         .onAppear {
             editorIsFocused = isFocused
             refocusEditorIfNeeded()

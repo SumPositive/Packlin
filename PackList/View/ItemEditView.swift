@@ -82,7 +82,7 @@ struct ItemEditView: View {
     @AppStorage(PacklinDialSettings.styleKey) private var dialStyleID = DialStyle.shape.id
     @AppStorage(PacklinDialSettings.tuningKey) private var dialTuningData = Data()
 
-    private let sectionCornerRadius: CGFloat = 12
+    private let sectionCornerRadius: CGFloat = EditStyle.cornerRadius
     /// タグの編集シート（タグ欄の「編集」から開く）
     @State private var isShowingTagManager = false
     /// タグの編集シートで行った名前の変更・削除（タグ欄は作り直さず、これだけを反映する）
@@ -115,14 +115,9 @@ struct ItemEditView: View {
             // (-1) 1つ前のアイテムを編集対象に切り替える
             selectAdjacentItem(by: -1)
         } label: {
-            actionButtonContent("back", systemImage: "arrow.up.circle")
-                .frame(width: buttonWidth, height: 44)
-                .background(COLOR_BACK_INPUT)
-                .clipShape(RoundedRectangle(cornerRadius: sectionCornerRadius, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: sectionCornerRadius, style: .continuous)
-                        .strokeBorder(COLOR_BACK_POPUP, lineWidth: 1)
-                )
+            actionButtonFrame(actionButtonContent("back", systemImage: "arrow.up.circle"),
+                              width: buttonWidth,
+                              tint: .accentColor)
         }
         .accessibilityLabel(Text("back"))
         .disabled(!canSelectPreviousItem)
@@ -133,14 +128,9 @@ struct ItemEditView: View {
             // (+1) 1つ次のアイテムを編集対象に切り替える
             selectAdjacentItem(by: 1)
         } label: {
-            actionButtonContent("next", systemImage: "arrow.down.circle")
-                .frame(width: buttonWidth, height: 44)
-                .background(COLOR_BACK_INPUT)
-                .clipShape(RoundedRectangle(cornerRadius: sectionCornerRadius, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: sectionCornerRadius, style: .continuous)
-                        .strokeBorder(COLOR_BACK_POPUP, lineWidth: 1)
-                )
+            actionButtonFrame(actionButtonContent("next", systemImage: "arrow.down.circle"),
+                              width: buttonWidth,
+                              tint: .accentColor)
         }
         .accessibilityLabel(Text("next"))
         .disabled(!canSelectNextItem)
@@ -158,14 +148,9 @@ struct ItemEditView: View {
             }
             onDismiss()
         } label: {
-            actionButtonContent("copy", systemImage: "plus.square.on.square")
-                .frame(width: buttonWidth, height: 44)
-                .background(COLOR_BACK_INPUT)
-                .clipShape(RoundedRectangle(cornerRadius: sectionCornerRadius, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: sectionCornerRadius, style: .continuous)
-                        .strokeBorder(COLOR_BACK_POPUP, lineWidth: 1)
-                )
+            actionButtonFrame(actionButtonContent("copy", systemImage: "plus.square.on.square"),
+                              width: buttonWidth,
+                              tint: .accentColor)
         }
         .disabled(!pack.canAddItems())
         .accessibilityLabel(Text("copy"))
@@ -179,27 +164,23 @@ struct ItemEditView: View {
             onDismiss()
             ToastCenter.shared.show(.deleted(name: name, placeholder: "new.item"))
         } label: {
-            actionButtonContent("delete", systemImage: "trash")
-                .frame(width: buttonWidth, height: 44)
-                .background(COLOR_BACK_INPUT)
-                .clipShape(RoundedRectangle(cornerRadius: sectionCornerRadius, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: sectionCornerRadius, style: .continuous)
-                        .strokeBorder(COLOR_BACK_POPUP, lineWidth: 1)
-                )
+            actionButtonFrame(actionButtonContent("delete", systemImage: "trash"),
+                              width: buttonWidth,
+                              tint: .red)
         }
         .accessibilityLabel(Text("delete"))
     }
 
-    /// 枠付きの操作ボタンの見た目（幅・高さ・背景・枠線）
-    private func actionButtonFrame<Content: View>(_ content: Content, width buttonWidth: CGFloat) -> some View {
+    /// 操作ボタンの見た目（幅・高さ・下地）
+    /// 枠線は付けず、ボタンの色を淡く敷いて塗りだけで見せる（削除は赤、追加は追加の色）
+    private func actionButtonFrame<Content: View>(_ content: Content,
+                                                  width buttonWidth: CGFloat,
+                                                  tint: Color = .accentColor) -> some View {
         content
             .frame(width: buttonWidth, height: 44)
-            .background(COLOR_BACK_INPUT)
-            .clipShape(RoundedRectangle(cornerRadius: sectionCornerRadius, style: .continuous))
-            .overlay(
+            .background(
                 RoundedRectangle(cornerRadius: sectionCornerRadius, style: .continuous)
-                    .strokeBorder(COLOR_BACK_POPUP, lineWidth: 1)
+                    .fill(tint.opacity(EditStyle.actionFillOpacity))
             )
     }
 
@@ -210,7 +191,8 @@ struct ItemEditView: View {
         } label: {
             actionButtonFrame(actionButtonContent("top", systemImage: "plus.circle")
                                 .foregroundStyle(COLOR_ADD_ACTION),
-                              width: buttonWidth)
+                              width: buttonWidth,
+                              tint: COLOR_ADD_ACTION)
         }
         .accessibilityLabel(Text("top"))
         .disabled(!pack.canAddItems())
@@ -223,7 +205,8 @@ struct ItemEditView: View {
         } label: {
             actionButtonFrame(actionButtonContent("bottom", systemImage: "plus.circle")
                                 .foregroundStyle(COLOR_ADD_ACTION),
-                              width: buttonWidth)
+                              width: buttonWidth,
+                              tint: COLOR_ADD_ACTION)
         }
         .accessibilityLabel(Text("bottom"))
         .disabled(!pack.canAddItems())
@@ -247,7 +230,8 @@ struct ItemEditView: View {
             resetItemToInitialState()
         } label: {
             actionButtonFrame(actionButtonContent(title, systemImage: "eraser"),
-                              width: buttonWidth)
+                              width: buttonWidth,
+                              tint: Color(.systemPink))
         }
         .accentColor(Color(.systemPink))
         .accessibilityLabel(Text(title))
@@ -386,7 +370,7 @@ struct ItemEditView: View {
     var body: some View {
         ScrollViewReader { scrollProxy in
             ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: EditStyle.cardSpacing) {
                     //    // 見出し
                     //    VStack(alignment: .leading, spacing: 4) {
                     //        // パック名 表示
@@ -754,10 +738,7 @@ struct ItemEditView: View {
         EditorSection {
             HStack(spacing: 8) {
                 // 数量
-                Text("quantity")
-                    .font(.footnote)
-                    .fontWeight(.semibold)
-                    .foregroundStyle(.secondary)
+                EditSectionTitle("quantity")
                 // 新しい画面では、チェックは下の行の大きなボタンにする
                 if !usesNewEditLayout {
                     quantityCheckButton
@@ -793,6 +774,9 @@ struct ItemEditView: View {
                 checkStatusRow
             }
             ItemQuantityEditor(item: item)
+                // 在庫・必要数を増減したときの手応え（ダイアルでは1目盛りごと）
+                .sensoryFeedback(.selection, trigger: item.stock)
+                .sensoryFeedback(.selection, trigger: item.need)
         }
         // ダイアル操作中は右スワイプで閉じないよう、数量欄でのドラッグを記録する
         // minimumDistance を 0 にするとタップまで奪い、ステッパ（UIKit）が反応しなくなるので 1 にする
@@ -903,9 +887,13 @@ struct ItemEditView: View {
                       systemImage: item.check ? "checkmark.circle.fill" : "circle")
                     .font(.body.weight(.semibold))
             }
-            .buttonStyle(.bordered)
-            .tint(item.check ? Color.accentColor : Color.secondary)
+            // チェック済みは青で塗りつぶし、未チェックは枠だけにして、状態の違いをはっきりさせる
+            .buttonStyle(CheckStateButtonStyle(isOn: item.check))
             .accessibilityAddTraits(item.check ? .isSelected : [])
+            // 押したときの手応え（チェックを入れたときは少し強め）
+            .sensoryFeedback(trigger: item.check) { _, checked in
+                checked ? .impact(weight: .medium) : .impact(weight: .light)
+            }
 
             Spacer(minLength: 8)
 
@@ -918,8 +906,13 @@ struct ItemEditView: View {
         let state: QuantityCapsuleState = item.need == 0 ? .over
             : item.stock < item.need ? .under
             : .just
-        return quantityStatusText
+        return HStack(spacing: 4) {
+            Image(systemName: quantityStatusSymbol)
+                .symbolRenderingMode(.hierarchical)
+            quantityStatusText
+        }
             .font(.callout.weight(.semibold))
+            .monospacedDigit()
             .foregroundStyle(state.foregroundStyle)
             .lineLimit(1)
             .minimumScaleFactor(0.7)
@@ -929,6 +922,14 @@ struct ItemEditView: View {
                 Capsule()
                     .fill(state.backgroundStyle(defaultColor: COLOR_BACK_INPUT))
             )
+    }
+
+    /// 状態のバッジの印（不足は !、充足は ✓、多いは +、不要は −）
+    private var quantityStatusSymbol: String {
+        if item.need == 0 { return "minus.circle" }
+        if item.stock < item.need { return "exclamationmark.circle" }
+        if item.stock == item.need { return "checkmark.circle" }
+        return "plus.circle"
     }
 
     private var quantityStatusText: Text {
@@ -968,6 +969,12 @@ struct ItemEditView: View {
         .padding(.horizontal, contentHorizontalPadding)
         .padding(.vertical, 8)
         .background(.thinMaterial)
+        // すりガラスの上端に細い線を引き、中身との境目を見せる
+        .overlay(alignment: .top) {
+            Rectangle()
+                .fill(Color(.separator))
+                .frame(height: 0.5)
+        }
         // ボタンの文字が大きくなりすぎないよう「大」までで頭打ち
         .cappedAtLargeFontSize()
     }
@@ -1476,8 +1483,9 @@ struct ItemQuantityEditor: View {
         usesCompactMetrics ? 6 : 10
     }
 
+    /// 数量の数字。この画面でいちばん触る所なので、一段大きく太くする
     private var numberFont: Font {
-        usesCompactMetrics ? .title3 : .title2
+        usesCompactMetrics ? .title2.weight(.semibold) : .title.weight(.semibold)
     }
 
     private var dialStyle: DialStyle {
@@ -1532,6 +1540,12 @@ struct ItemQuantityEditor: View {
                                 .padding(.horizontal, valueHorizontalPadding)
                                 .background(COLOR_BACK_INPUT)
                                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                // テンキーで入力中の欄は青い枠で囲む
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                        .strokeBorder(Color.accentColor,
+                                                      lineWidth: activeFieldIndex == index ? EditStyle.focusBorderWidth : 0)
+                                )
                         }
                         .buttonStyle(.plain)
                         .foregroundStyle(.primary)
@@ -1570,8 +1584,10 @@ struct ItemQuantityEditor: View {
                         }
                         .frame(maxWidth: .infinity, minHeight: 44, maxHeight: 44)
                     } else {
-                        Stepper("", value: field.binding, in: 0...field.maxValue, step: field.step)
-                            .labelsHidden()
+                        // 増減は丸い淡色のボタン（長押しで連続して増減する）
+                        QuantityStepButtons(value: field.binding,
+                                            range: 0...field.maxValue,
+                                            step: field.step)
                             .frame(maxWidth: .infinity)
                     }
                 }
@@ -1779,10 +1795,7 @@ private struct EditorSection<Content: View>: View {
         VStack(alignment: .leading, spacing: 4) {
             if let title {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(title)
-                        .font(.footnote)
-                        .fontWeight(.semibold)
-                        .foregroundStyle(.secondary)
+                    EditSectionTitle(title)
                     if helpText != nil {
                         HelpQuestionButton(accessibilityLabel: title) {
                             showHelp = true
@@ -1823,5 +1836,128 @@ private extension View {
         } else {
             self
         }
+    }
+}
+
+/// チェックの切り替えボタン（アイテム編集）
+/// チェック済み：青で塗りつぶし、白い文字　未チェック：枠だけ、灰色の文字
+private struct CheckStateButtonStyle: ButtonStyle {
+    let isOn: Bool
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
+        configuration.label
+            .foregroundStyle(isOn ? Color.white : Color.secondary)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 7)
+            .background(shape.fill(isOn ? Color.accentColor : Color.clear))
+            .overlay(shape.strokeBorder(isOn ? Color.clear : Color(.separator), lineWidth: 1))
+            .contentShape(shape)
+            .opacity(configuration.isPressed ? 0.6 : (isEnabled ? 1 : 0.4))
+            .animation(.easeOut(duration: 0.15), value: isOn)
+    }
+}
+
+/// 数量の増減ボタン（− と ＋ の丸い淡色ボタン）
+/// 押すと1つ増減し、押したままにすると早めに（約0.3秒で）続けて増減を始め、だんだん速くなる
+/// （標準の長押し連続は始まるまでが長いので、自前で数える）
+/// 端の値では押せなくする
+private struct QuantityStepButtons: View {
+    @Binding var value: Int
+    let range: ClosedRange<Int>
+    let step: Int
+
+    @ScaledMetric(relativeTo: .body) private var diameter: CGFloat = 32
+    @State private var repeatTask: Task<Void, Never>?
+
+    /// 押したままにしてから、続けて増減を始めるまでの時間
+    private let repeatDelay: Duration = .milliseconds(300)
+
+    /// 丸の下地。ダークでは淡すぎて見えないので濃くする
+    private let circleFill = Color(UIColor { traitCollection in
+        traitCollection.userInterfaceStyle == .dark
+            ? UIColor.systemBlue.withAlphaComponent(0.32)
+            : UIColor.systemBlue.withAlphaComponent(0.12)
+    })
+
+    var body: some View {
+        HStack(spacing: 12) {
+            stepButton(systemImage: "minus",
+                       isEnabled: range.lowerBound < value,
+                       action: decrement)
+            stepButton(systemImage: "plus",
+                       isEnabled: value < range.upperBound,
+                       action: increment)
+        }
+        // VoiceOver では標準のステッパと同じく、上下スワイプで増減する1つの部品として読ませる
+        .accessibilityElement(children: .ignore)
+        .accessibilityValue(Text(verbatim: "\(value)"))
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: increment()
+            case .decrement: decrement()
+            @unknown default: break
+            }
+        }
+        .onDisappear { stopRepeat() }
+    }
+
+    private func increment() {
+        value = min(range.upperBound, value + step)
+    }
+
+    private func decrement() {
+        value = max(range.lowerBound, value - step)
+    }
+
+    private func stepButton(systemImage: String,
+                            isEnabled: Bool,
+                            action: @escaping () -> Void) -> some View {
+        Image(systemName: systemImage)
+            .font(.body.weight(.semibold))
+            .foregroundStyle(isEnabled ? Color.accentColor : Color.secondary)
+            .frame(width: diameter, height: diameter)
+            .background(Circle().fill(circleFill))
+            .opacity(isEnabled ? 1 : 0.45)
+            .contentShape(Circle())
+            // 軽く押して離したら1つだけ増減する
+            .onTapGesture {
+                guard isEnabled else { return }
+                action()
+            }
+            // 押したままなら、少し待ってから続けて増減する（離すか指がずれたら止める）
+            .onLongPressGesture(minimumDuration: 0.3, maximumDistance: 30) {
+                // 続けて増減は onPressingChanged 側で行う
+            } onPressingChanged: { pressing in
+                if pressing {
+                    guard isEnabled else { return }
+                    startRepeat(action)
+                } else {
+                    stopRepeat()
+                }
+            }
+    }
+
+    private func startRepeat(_ action: @escaping () -> Void) {
+        stopRepeat()
+        repeatTask = Task { @MainActor in
+            try? await Task.sleep(for: repeatDelay)
+            var count = 0
+            while !Task.isCancelled {
+                action()
+                count += 1
+                // 最初はゆっくり、続けるほど速くする
+                let interval: Duration = count < 5 ? .milliseconds(120)
+                    : count < 15 ? .milliseconds(70)
+                    : .milliseconds(40)
+                try? await Task.sleep(for: interval)
+            }
+        }
+    }
+
+    private func stopRepeat() {
+        repeatTask?.cancel()
+        repeatTask = nil
     }
 }
