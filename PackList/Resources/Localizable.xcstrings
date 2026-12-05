@@ -5038,7 +5038,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "充足（必要数を満たしている、十分な在庫あり）"
+            "value" : "充足（必要数を満たしている）"
           }
         },
         "ko" : {
@@ -7878,49 +7878,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**Manuelle Reihenfolge**\nZeigt Objekte in der Reihenfolge, die du festlegst\n\nHalte eine Zeile gedrückt und ziehe sie nach oben oder unten, um sie zu verschieben\n\nBeim Filtern nach Tag ordnest du nur die angezeigten Zeilen. Hebst du den Filter auf, steht ein verschobenes Objekt direkt unter der Zeile, die zuvor darüber angezeigt wurde\n\nNeue Objekte werden nach dem letzten Objekt eingefügt, das zum Filter passt\n\nWenn du zu „Gruppen“ wechselst, bleibt diese Reihenfolge erhalten\n\n**Nicht abgehakt zuerst**\nStellt Objekte, die du noch nicht abgehakt hast, nach oben\n\nPraktisch für die Endkontrolle vor der Abreise\n\n**Fehlende Anzahl**\nZeigt Objekte, deren Bestand unter der benötigten Menge liegt, mit dem größten Fehlbestand zuerst\n\n**Fehlendes Gewicht**\nSortiert nach dem fehlenden Gewicht (fehlende Anzahl × Gewicht pro Objekt), das schwerste zuerst\n\n**Bestandsgewicht**\nSortiert nach dem aktuellen Bestandsgewicht (Bestand × Gewicht pro Objekt), das schwerste zuerst\n\nPraktisch, wenn du über dem Gewicht liegst\n\n**Andere Sortierungen**\nMit der runden Taste rechts wechselst du zwischen auf- und absteigend\n\nWenn du Checks oder Mengen änderst, bewegen sich die Zeilen nicht sofort\n\nIst die Reihenfolge veraltet, wird die Sortierung grau. Tippe darauf, um neu zu sortieren\n\nDurch Ziehen kannst du nicht umordnen"
+            "value" : "**Manuelle Reihenfolge**\nZeigt Objekte in der Reihenfolge, die du festlegst\n\nHalte eine Zeile gedrückt und ziehe sie nach oben oder unten, um sie zu verschieben\n\nBeim Filtern nach Tag ordnest du nur die angezeigten Zeilen. Hebst du den Filter auf, steht ein verschobenes Objekt direkt unter der Zeile, die zuvor darüber angezeigt wurde\n\nNeue Objekte werden nach dem letzten Objekt eingefügt, das zum Filter passt\n\nWenn du zu „Gruppen“ wechselst, bleibt diese Reihenfolge erhalten\n\n**Nicht abgehakt zuerst**\nStellt Objekte, die du noch nicht abgehakt hast, nach oben\n\nPraktisch für die Endkontrolle vor der Abreise\n\n**Fehlende Anzahl**\nZeigt Objekte, bei denen „%1$@“ unter der benötigten Menge liegt, mit dem größten Fehlbestand zuerst\n\n**Fehlendes Gewicht**\nSortiert nach dem fehlenden Gewicht (fehlende Anzahl × Gewicht pro Objekt), das schwerste zuerst\n\n**%2$@**\nSortiert nach dem aktuellen Gewicht (%1$@ × Gewicht pro Objekt), das schwerste zuerst\n\nPraktisch, wenn du über dem Gewicht liegst\n\n**Andere Sortierungen**\nMit der runden Taste rechts wechselst du zwischen auf- und absteigend\n\nWenn du Checks oder Mengen änderst, bewegen sich die Zeilen nicht sofort\n\nIst die Reihenfolge veraltet, wird die Sortierung grau. Tippe darauf, um neu zu sortieren\n\nDurch Ziehen kannst du nicht umordnen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**Manual order**\nLists items in the order you choose\n\nTouch and hold a row, then drag it up or down to reorder\n\nWhile filtering by tag, you reorder among the rows shown. When you clear the filter, a moved item sits right below the row that was shown just above it\n\nNew items are added after the last item that matches the filter\n\nIf you switch to “Groups”, items keep this order\n\n**Unchecked first**\nPuts items you haven’t checked at the top\n\nHandy for a final check before you leave\n\n**Short count**\nLists items whose stock is below the required count, biggest shortfall first\n\n**Short weight**\nLists items by the weight still missing (short count × weight per item), heaviest first\n\n**Stock weight**\nLists items by the weight you have now (stock × weight per item), heaviest first\n\nHandy for cutting down when you’re over weight\n\n**Other sort options**\nUse the round button on the right to switch between ascending and descending\n\nRows don’t move right away when you change checks or counts\n\nWhen the order is out of date, the sort option turns gray. Tap it to re-sort\n\nYou can’t reorder by dragging"
+            "value" : "**Manual order**\nLists items in the order you choose\n\nTouch and hold a row, then drag it up or down to reorder\n\nWhile filtering by tag, you reorder among the rows shown. When you clear the filter, a moved item sits right below the row that was shown just above it\n\nNew items are added after the last item that matches the filter\n\nIf you switch to “Groups”, items keep this order\n\n**Unchecked first**\nPuts items you haven’t checked at the top\n\nHandy for a final check before you leave\n\n**Short count**\nLists items whose “%1$@” is below the required count, biggest shortfall first\n\n**Short weight**\nLists items by the weight still missing (short count × weight per item), heaviest first\n\n**%2$@**\nLists items by the weight you have now (%1$@ × weight per item), heaviest first\n\nHandy for cutting down when you’re over weight\n\n**Other sort options**\nUse the round button on the right to switch between ascending and descending\n\nRows don’t move right away when you change checks or counts\n\nWhen the order is out of date, the sort option turns gray. Tap it to re-sort\n\nYou can’t reorder by dragging"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**Orden manual**\nMuestra los ítems en el orden que tú elijas\n\nMantén pulsada una fila y arrástrala hacia arriba o hacia abajo para reordenarla\n\nAl filtrar por etiqueta, reordenas entre las filas visibles. Al quitar el filtro, el ítem movido queda justo debajo de la fila que se veía encima\n\nLos ítems nuevos se añaden después del último ítem que coincide con el filtro\n\nSi cambias a «Grupos», los ítems mantienen este orden\n\n**Sin marcar primero**\nPone arriba los ítems que aún no has marcado\n\nÚtil para la revisión final antes de salir\n\n**Cantidad faltante**\nMuestra los ítems cuyo stock no llega a la cantidad necesaria, primero los que más faltan\n\n**Peso faltante**\nOrdena por el peso que falta (cantidad faltante × peso por ítem), primero el mayor\n\n**Peso en stock**\nOrdena por el peso que tienes ahora (stock × peso por ítem), primero el mayor\n\nÚtil para revisar cuando te pasas de peso\n\n**Otras opciones de orden**\nCon el botón redondo de la derecha cambias entre ascendente y descendente\n\nLas filas no se mueven al momento cuando cambias marcas o cantidades\n\nCuando el orden queda desactualizado, la opción se vuelve gris. Tócala para reordenar\n\nNo se puede reordenar arrastrando"
+            "value" : "**Orden manual**\nMuestra los ítems en el orden que tú elijas\n\nMantén pulsada una fila y arrástrala hacia arriba o hacia abajo para reordenarla\n\nAl filtrar por etiqueta, reordenas entre las filas visibles. Al quitar el filtro, el ítem movido queda justo debajo de la fila que se veía encima\n\nLos ítems nuevos se añaden después del último ítem que coincide con el filtro\n\nSi cambias a «Grupos», los ítems mantienen este orden\n\n**Sin marcar primero**\nPone arriba los ítems que aún no has marcado\n\nÚtil para la revisión final antes de salir\n\n**Cantidad faltante**\nMuestra los ítems en los que «%1$@» no llega a la cantidad necesaria, primero los que más faltan\n\n**Peso faltante**\nOrdena por el peso que falta (cantidad faltante × peso por ítem), primero el mayor\n\n**%2$@**\nOrdena por el peso que tienes ahora (%1$@ × peso por ítem), primero el mayor\n\nÚtil para revisar cuando te pasas de peso\n\n**Otras opciones de orden**\nCon el botón redondo de la derecha cambias entre ascendente y descendente\n\nLas filas no se mueven al momento cuando cambias marcas o cantidades\n\nCuando el orden queda desactualizado, la opción se vuelve gris. Tócala para reordenar\n\nNo se puede reordenar arrastrando"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**Ordre manuel**\nAffiche les éléments dans l’ordre que vous choisissez\n\nMaintenez une ligne enfoncée, puis faites-la glisser vers le haut ou le bas pour la déplacer\n\nLorsque vous filtrez par tag, vous réorganisez les lignes affichées. Quand vous retirez le filtre, l’élément déplacé se place juste sous la ligne qui était affichée au-dessus\n\nLes nouveaux éléments sont ajoutés après le dernier élément correspondant au filtre\n\nSi vous passez à « Groupes », les éléments gardent cet ordre\n\n**Non cochés d’abord**\nPlace en haut les éléments que vous n’avez pas encore cochés\n\nPratique pour la vérification finale avant le départ\n\n**Nombre manquant**\nAffiche les éléments dont le stock n’atteint pas la quantité nécessaire, du plus grand manque au plus petit\n\n**Poids manquant**\nTrie selon le poids manquant (nombre manquant × poids unitaire), du plus lourd au plus léger\n\n**Poids en stock**\nTrie selon le poids actuel en stock (stock × poids unitaire), du plus lourd au plus léger\n\nPratique pour alléger en cas de dépassement de poids\n\n**Autres tris**\nLe bouton rond à droite bascule entre ordre croissant et décroissant\n\nLes lignes ne bougent pas tout de suite quand vous changez une coche ou une quantité\n\nQuand l’ordre n’est plus à jour, le tri devient gris. Touchez-le pour retrier\n\nVous ne pouvez pas réorganiser par glissement"
+            "value" : "**Ordre manuel**\nAffiche les éléments dans l’ordre que vous choisissez\n\nMaintenez une ligne enfoncée, puis faites-la glisser vers le haut ou le bas pour la déplacer\n\nLorsque vous filtrez par tag, vous réorganisez les lignes affichées. Quand vous retirez le filtre, l’élément déplacé se place juste sous la ligne qui était affichée au-dessus\n\nLes nouveaux éléments sont ajoutés après le dernier élément correspondant au filtre\n\nSi vous passez à « Groupes », les éléments gardent cet ordre\n\n**Non cochés d’abord**\nPlace en haut les éléments que vous n’avez pas encore cochés\n\nPratique pour la vérification finale avant le départ\n\n**Nombre manquant**\nAffiche les éléments dont « %1$@ » n’atteint pas la quantité nécessaire, du plus grand manque au plus petit\n\n**Poids manquant**\nTrie selon le poids manquant (nombre manquant × poids unitaire), du plus lourd au plus léger\n\n**%2$@**\nTrie selon le poids actuel (%1$@ × poids unitaire), du plus lourd au plus léger\n\nPratique pour alléger en cas de dépassement de poids\n\n**Autres tris**\nLe bouton rond à droite bascule entre ordre croissant et décroissant\n\nLes lignes ne bougent pas tout de suite quand vous changez une coche ou une quantité\n\nQuand l’ordre n’est plus à jour, le tri devient gris. Touchez-le pour retrier\n\nVous ne pouvez pas réorganiser par glissement"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**Ordine manuale**\nMostra gli elementi nell’ordine che scegli tu\n\nTieni premuta una riga e trascinala in alto o in basso per spostarla\n\nQuando filtri per tag, riordini tra le righe visibili. Rimuovendo il filtro, l’elemento spostato si trova subito sotto la riga che era visibile sopra\n\nI nuovi elementi vengono aggiunti dopo l’ultimo elemento che corrisponde al filtro\n\nSe passi a «Gruppi», gli elementi mantengono questo ordine\n\n**Non selezionati prima**\nMette in cima gli elementi non ancora selezionati\n\nUtile per il controllo finale prima di partire\n\n**Quantità mancante**\nMostra gli elementi con scorte sotto la quantità necessaria, prima quelli con la mancanza maggiore\n\n**Peso mancante**\nOrdina per peso mancante (quantità mancante × peso unitario), prima il più pesante\n\n**Peso scorte**\nOrdina per peso attuale delle scorte (scorte × peso unitario), prima il più pesante\n\nUtile per alleggerire quando superi il peso\n\n**Altri ordinamenti**\nCon il pulsante rotondo a destra passi da crescente a decrescente\n\nLe righe non si spostano subito quando cambi selezioni o quantità\n\nQuando l’ordine non è aggiornato, l’ordinamento diventa grigio. Toccalo per riordinare\n\nNon puoi riordinare trascinando"
+            "value" : "**Ordine manuale**\nMostra gli elementi nell’ordine che scegli tu\n\nTieni premuta una riga e trascinala in alto o in basso per spostarla\n\nQuando filtri per tag, riordini tra le righe visibili. Rimuovendo il filtro, l’elemento spostato si trova subito sotto la riga che era visibile sopra\n\nI nuovi elementi vengono aggiunti dopo l’ultimo elemento che corrisponde al filtro\n\nSe passi a «Gruppi», gli elementi mantengono questo ordine\n\n**Non selezionati prima**\nMette in cima gli elementi non ancora selezionati\n\nUtile per il controllo finale prima di partire\n\n**Quantità mancante**\nMostra gli elementi in cui «%1$@» è sotto la quantità necessaria, prima quelli con la mancanza maggiore\n\n**Peso mancante**\nOrdina per peso mancante (quantità mancante × peso unitario), prima il più pesante\n\n**%2$@**\nOrdina per peso attuale (%1$@ × peso unitario), prima il più pesante\n\nUtile per alleggerire quando superi il peso\n\n**Altri ordinamenti**\nCon il pulsante rotondo a destra passi da crescente a decrescente\n\nLe righe non si spostano subito quando cambi selezioni o quantità\n\nQuando l’ordine non è aggiornato, l’ordinamento diventa grigio. Toccalo per riordinare\n\nNon puoi riordinare trascinando"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**指定順**\n自分で決めた順番でアイテムを並べます\n\n行を長押しして上下にドラッグすると、並べ替えられます\n\nタグで絞り込んでいるときは、見えている行の間で並べ替えます。絞り込みを解除すると、動かしたアイテムは直前に見えていた行のすぐ下に並びます\n\n新しいアイテムは、絞り込みに合うアイテムの最後に追加します\n\n「グループ式」に切り替えても、この順番のまま並びます\n\n**未 ✔︎ 順**\nチェックしていないアイテムを先頭にまとめます\n\n出発前の最終確認に使えます\n\n**不足個数**\n在庫数が必要数に届いていないアイテムを、不足の多い順に並べます\n\n**不足重量**\n不足分の重量（不足個数 × 個重量）が大きい順に並べます\n\n**在庫重量**\n今の在庫の重量（在庫数 × 個重量）が大きい順に並べます\n\n重量オーバーのときの見直しに使えます\n\n**指定順以外のとき**\n右の丸いボタンで、昇順と降順を切り替えられます\n\nチェックや数量を変えても、行はすぐには動きません\n\n並びが古くなると並べ替え条件がグレーになり、タップすると並べ直します\n\nドラッグでは並べ替えできません"
+            "value" : "**指定順**\n自分で決めた順番でアイテムを並べます\n\n行を長押しして上下にドラッグすると、並べ替えられます\n\nタグで絞り込んでいるときは、見えている行の間で並べ替えます。絞り込みを解除すると、動かしたアイテムは直前に見えていた行のすぐ下に並びます\n\n新しいアイテムは、絞り込みに合うアイテムの最後に追加します\n\n「グループ式」に切り替えても、この順番のまま並びます\n\n**未 ✔︎ 順**\nチェックしていないアイテムを先頭にまとめます\n\n出発前の最終確認に使えます\n\n**不足個数**\n%1$@が必要数に届いていないアイテムを、不足の多い順に並べます\n\n**不足重量**\n不足分の重量（不足個数 × 個重量）が大きい順に並べます\n\n**%2$@**\n今の重量（%1$@ × 個重量）が大きい順に並べます\n\n重量オーバーのときの見直しに使えます\n\n**指定順以外のとき**\n右の丸いボタンで、昇順と降順を切り替えられます\n\nチェックや数量を変えても、行はすぐには動きません\n\n並びが古くなると並べ替え条件がグレーになり、タップすると並べ直します\n\nドラッグでは並べ替えできません"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**지정 순서**\n내가 정한 순서대로 항목을 표시합니다\n\n행을 길게 누른 채 위아래로 드래그하면 순서를 바꿀 수 있습니다\n\n태그로 필터링 중에는 보이는 행 사이에서 순서를 바꿉니다. 필터를 해제하면 옮긴 항목은 바로 위에 보이던 행의 아래에 놓입니다\n\n새 항목은 필터에 맞는 마지막 항목 뒤에 추가됩니다\n\n「그룹」으로 바꿔도 이 순서대로 표시됩니다\n\n**미체크 우선**\n아직 체크하지 않은 항목을 맨 위로 모읍니다\n\n출발 전 최종 점검에 편리합니다\n\n**부족 개수**\n재고가 필요 수량에 못 미치는 항목을 부족이 많은 순으로 표시합니다\n\n**부족 중량**\n부족한 무게(부족 개수 × 개당 무게)가 큰 순으로 표시합니다\n\n**재고 중량**\n현재 재고 무게(재고 수 × 개당 무게)가 큰 순으로 표시합니다\n\n무게가 초과됐을 때 점검에 편리합니다\n\n**지정 순서 외의 정렬**\n오른쪽 둥근 버튼으로 오름차순과 내림차순을 바꿀 수 있습니다\n\n체크나 수량을 바꿔도 행은 바로 움직이지 않습니다\n\n순서가 오래되면 정렬 방식이 회색이 되고, 탭하면 다시 정렬합니다\n\n드래그로 순서를 바꿀 수 없습니다"
+            "value" : "**지정 순서**\n내가 정한 순서대로 항목을 표시합니다\n\n행을 길게 누른 채 위아래로 드래그하면 순서를 바꿀 수 있습니다\n\n태그로 필터링 중에는 보이는 행 사이에서 순서를 바꿉니다. 필터를 해제하면 옮긴 항목은 바로 위에 보이던 행의 아래에 놓입니다\n\n새 항목은 필터에 맞는 마지막 항목 뒤에 추가됩니다\n\n「그룹」으로 바꿔도 이 순서대로 표시됩니다\n\n**미체크 우선**\n아직 체크하지 않은 항목을 맨 위로 모읍니다\n\n출발 전 최종 점검에 편리합니다\n\n**부족 개수**\n%1$@가 필요 수량에 못 미치는 항목을 부족이 많은 순으로 표시합니다\n\n**부족 중량**\n부족한 무게(부족 개수 × 개당 무게)가 큰 순으로 표시합니다\n\n**%2$@**\n현재 무게(%1$@ × 개당 무게)가 큰 순으로 표시합니다\n\n무게가 초과됐을 때 점검에 편리합니다\n\n**지정 순서 외의 정렬**\n오른쪽 둥근 버튼으로 오름차순과 내림차순을 바꿀 수 있습니다\n\n체크나 수량을 바꿔도 행은 바로 움직이지 않습니다\n\n순서가 오래되면 정렬 방식이 회색이 되고, 탭하면 다시 정렬합니다\n\n드래그로 순서를 바꿀 수 없습니다"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**指定順序**\n依照你決定的順序排列物品\n\n長按一列並上下拖曳，即可重新排序\n\n以標籤篩選時，會在顯示的列之間排序。解除篩選後，移動的物品會排在原本顯示於其上方那一列的正下方\n\n新物品會加在符合篩選條件的最後一個物品之後\n\n切換為「群組」後，仍會依此順序排列\n\n**未勾選優先**\n把尚未勾選的物品集中在最上方\n\n適合出發前的最終檢查\n\n**不足個數**\n列出庫存未達需要數量的物品，不足越多越前面\n\n**不足重量**\n依不足的重量（不足個數 × 單件重量）由大到小排列\n\n**庫存重量**\n依目前庫存的重量（庫存數 × 單件重量）由大到小排列\n\n重量超標時適合用來檢查\n\n**指定順序以外的排序**\n用右側的圓形按鈕切換遞增與遞減\n\n變更勾選或數量時，列不會立刻移動\n\n順序過時時排序方式會變成灰色，點一下即可重新排序\n\n無法以拖曳重新排序"
+            "value" : "**指定順序**\n依照你決定的順序排列物品\n\n長按一列並上下拖曳，即可重新排序\n\n以標籤篩選時，會在顯示的列之間排序。解除篩選後，移動的物品會排在原本顯示於其上方那一列的正下方\n\n新物品會加在符合篩選條件的最後一個物品之後\n\n切換為「群組」後，仍會依此順序排列\n\n**未勾選優先**\n把尚未勾選的物品集中在最上方\n\n適合出發前的最終檢查\n\n**不足個數**\n列出%1$@未達需要數量的物品，不足越多越前面\n\n**不足重量**\n依不足的重量（不足個數 × 單件重量）由大到小排列\n\n**%2$@**\n依目前的重量（%1$@ × 單件重量）由大到小排列\n\n重量超標時適合用來檢查\n\n**指定順序以外的排序**\n用右側的圓形按鈕切換遞增與遞減\n\n變更勾選或數量時，列不會立刻移動\n\n順序過時時排序方式會變成灰色，點一下即可重新排序\n\n無法以拖曳重新排序"
           }
         }
       }
@@ -8273,7 +8273,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不足（必要数に満たない、在庫が足りない）"
+            "value" : "不足（必要数に満たない）"
           }
         },
         "ko" : {
@@ -15188,6 +15188,526 @@
         }
       }
     },
+    "stock.term.onHand.count" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorhanden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On-hand count"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disponibles"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disponibles"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disponibili"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所持数"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보유 수"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "持有數"
+          }
+        }
+      }
+    },
+    "stock.term.onHand.footerTitle" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gewicht\nvorhanden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On-hand\nWeight"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peso\ndisponible"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poids\ndisponible"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peso\ndisponibile"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所持\n重量"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보유\n중량"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "持有\n重量"
+          }
+        }
+      }
+    },
+    "stock.term.onHand.weight" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorhandenes Gewicht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On-hand weight"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peso disponible"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poids disponible"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peso disponibile"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所持重量"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보유 중량"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "持有重量"
+          }
+        }
+      }
+    },
+    "stock.term.prepared.count" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorbereitet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prepared count"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparados"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Préparés"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparati"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "準備数"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "준비 수"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "準備數"
+          }
+        }
+      }
+    },
+    "stock.term.prepared.footerTitle" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gewicht\nvorbereitet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prepared\nWeight"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peso\npreparado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poids\npréparé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peso\npreparato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "準備\n重量"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "준비\n중량"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "準備\n重量"
+          }
+        }
+      }
+    },
+    "stock.term.prepared.weight" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorbereitetes Gewicht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prepared weight"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peso preparado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poids préparé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peso preparato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "準備重量"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "준비 중량"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "準備重量"
+          }
+        }
+      }
+    },
+    "stock.term.ready.count" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereitgelegt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ready count"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prêts"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pronti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用意数"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "챙긴 수"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "備妥數"
+          }
+        }
+      }
+    },
+    "stock.term.ready.footerTitle" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gewicht\nbereit"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ready\nWeight"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peso\nlisto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poids\nprêt"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peso\npronto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用意\n重量"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "챙긴\n중량"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "備妥\n重量"
+          }
+        }
+      }
+    },
+    "stock.term.ready.weight" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereitgelegtes Gewicht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ready weight"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peso listo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poids prêt"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peso pronto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用意重量"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "챙긴 중량"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "備妥重量"
+          }
+        }
+      }
+    },
+    "stock.term.setting" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name für die vorhandene Anzahl"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name for the count you have"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre de la cantidad que tienes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom de la quantité que vous avez"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nome della quantità che hai"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手元の数の呼び方"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가진 수량의 이름"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手邊數量的名稱"
+          }
+        }
+      }
+    },
     "stock.weight" : {
       "localizations" : {
         "de" : {
@@ -17234,49 +17754,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Check aktivieren, um Bestand zu füllen."
+            "value" : "Check aktivieren, um „%1$@“ auf die benötigte Menge zu setzen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Turn check on to fill stock."
+            "value" : "Turn check on to set “%1$@” to the needed count."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activa check para llenar el stock."
+            "value" : "Activa check para poner «%1$@» en la cantidad necesaria."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cochez pour remplir le stock."
+            "value" : "Cochez pour mettre « %1$@ » à la quantité nécessaire."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Attiva check per riempire le scorte."
+            "value" : "Attiva check per portare «%1$@» alla quantità necessaria."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "チェックONで在庫を満たす"
+            "value" : "チェックONで%1$@を必要数にする"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "체크 ON으로 재고를 채웁니다."
+            "value" : "체크 ON으로 %1$@를 필요수로 맞춥니다."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "勾選 ON 會補足庫存"
+            "value" : "勾選 ON 會把%1$@補到需要數"
           }
         }
       }
@@ -17286,49 +17806,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Check deaktivieren, um Bestand auf 0 zu setzen."
+            "value" : "Check deaktivieren, um „%1$@“ auf 0 zu setzen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Turn check off to set stock to 0."
+            "value" : "Turn check off to set “%1$@” to 0."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desactiva check para poner stock en 0."
+            "value" : "Desactiva check para poner «%1$@» en 0."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Décochez pour mettre le stock à 0."
+            "value" : "Décochez pour mettre « %1$@ » à 0."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Disattiva check per portare le scorte a 0."
+            "value" : "Disattiva check per portare «%1$@» a 0."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "チェックOFFで在庫を0にする"
+            "value" : "チェックOFFで%1$@を0にする"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "체크 OFF로 재고를 0으로 합니다."
+            "value" : "체크 OFF로 %1$@를 0으로 합니다."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "勾選 OFF 會將庫存設為 0"
+            "value" : "勾選 OFF 會將%1$@設為 0"
           }
         }
       }
@@ -18965,49 +19485,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**Mehrere bearbeiten**\nWähle mehrere Objekte aus und bearbeite sie gemeinsam\n\nTippe darauf, um die Auswahl zu starten, und tippe dann auf die Zeilen\n\nDu kannst den ausgewählten Objekten Tags geben oder entfernen, sie duplizieren oder löschen\n\nTippe auf „Abbrechen“, um die Auswahl zu beenden\n\n**Am Ende hinzufügen**\nFügt ein neues Objekt am Ende hinzu und öffnet seine Details\n\nEs wird immer am Ende hinzugefügt, unabhängig von der Einstellung „Einfügeposition“\n\nBeim Filtern nach Tag bekommt das neue Objekt diesen Tag und wird hinter dem letzten passenden Objekt eingefügt\n\n**Gesamtgewicht**\nAddiert das Gewicht der angezeigten Objekte (Bestand × Gewicht pro Objekt)\n\nBeim Filtern zählen nur die angezeigten Objekte\n\nEs wird blau, wenn jedes Objekt die benötigte Anzahl erreicht"
+            "value" : "**Mehrere bearbeiten**\nWähle mehrere Objekte aus und bearbeite sie gemeinsam\n\nTippe darauf, um die Auswahl zu starten, und tippe dann auf die Zeilen\n\nDu kannst den ausgewählten Objekten Tags geben oder entfernen, sie duplizieren oder löschen\n\nTippe auf „Abbrechen“, um die Auswahl zu beenden\n\n**Am Ende hinzufügen**\nFügt ein neues Objekt am Ende hinzu und öffnet seine Details\n\nEs wird immer am Ende hinzugefügt, unabhängig von der Einstellung „Einfügeposition“\n\nBeim Filtern nach Tag bekommt das neue Objekt diesen Tag und wird hinter dem letzten passenden Objekt eingefügt\n\n**Gesamtgewicht**\nAddiert das Gewicht der angezeigten Objekte (%1$@ × Gewicht pro Objekt)\n\nBeim Filtern zählen nur die angezeigten Objekte\n\nEs wird blau, wenn jedes Objekt die benötigte Anzahl erreicht"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**Bulk edit**\nSelect several items and act on them at once\n\nTap it to start selecting, then tap rows to select them\n\nYou can add or remove tags, duplicate, or delete the selected items\n\nTap “Cancel” to stop selecting\n\n**Add to end**\nAdds a new item at the end and opens its details\n\nIt always adds to the end, whatever the “Insert position” setting\n\nWhile filtering by tag, the new item gets that tag and goes after the last matching item\n\n**Total weight**\nAdds up the weight of the items shown (stock × weight per item)\n\nWhile filtering, only the items shown are counted\n\nIt turns blue when every item reaches its required count"
+            "value" : "**Bulk edit**\nSelect several items and act on them at once\n\nTap it to start selecting, then tap rows to select them\n\nYou can add or remove tags, duplicate, or delete the selected items\n\nTap “Cancel” to stop selecting\n\n**Add to end**\nAdds a new item at the end and opens its details\n\nIt always adds to the end, whatever the “Insert position” setting\n\nWhile filtering by tag, the new item gets that tag and goes after the last matching item\n\n**Total weight**\nAdds up the weight of the items shown (%1$@ × weight per item)\n\nWhile filtering, only the items shown are counted\n\nIt turns blue when every item reaches its required count"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**Editar varios**\nSelecciona varios ítems y actúa sobre todos a la vez\n\nTócalo para empezar a seleccionar y luego toca las filas\n\nPuedes poner o quitar etiquetas, duplicar o eliminar los ítems seleccionados\n\nToca «Cancelar» para dejar de seleccionar\n\n**Añadir al final**\nAñade un ítem nuevo al final y abre sus detalles\n\nSiempre se añade al final, sea cual sea el ajuste «Posición de inserción»\n\nAl filtrar por etiqueta, el ítem nuevo lleva esa etiqueta y va después del último ítem que coincide\n\n**Peso total**\nSuma el peso de los ítems visibles (stock × peso por ítem)\n\nAl filtrar, solo cuenta los ítems visibles\n\nSe vuelve azul cuando todos los ítems llegan a la cantidad necesaria"
+            "value" : "**Editar varios**\nSelecciona varios ítems y actúa sobre todos a la vez\n\nTócalo para empezar a seleccionar y luego toca las filas\n\nPuedes poner o quitar etiquetas, duplicar o eliminar los ítems seleccionados\n\nToca «Cancelar» para dejar de seleccionar\n\n**Añadir al final**\nAñade un ítem nuevo al final y abre sus detalles\n\nSiempre se añade al final, sea cual sea el ajuste «Posición de inserción»\n\nAl filtrar por etiqueta, el ítem nuevo lleva esa etiqueta y va después del último ítem que coincide\n\n**Peso total**\nSuma el peso de los ítems visibles (%1$@ × peso por ítem)\n\nAl filtrar, solo cuenta los ítems visibles\n\nSe vuelve azul cuando todos los ítems llegan a la cantidad necesaria"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**Modifier plusieurs**\nSélectionnez plusieurs éléments et agissez sur tous en même temps\n\nTouchez-le pour commencer la sélection, puis touchez les lignes\n\nVous pouvez ajouter ou retirer des tags, dupliquer ou supprimer les éléments sélectionnés\n\nTouchez « Annuler » pour arrêter la sélection\n\n**Ajouter à la fin**\nAjoute un nouvel élément à la fin et ouvre ses détails\n\nIl est toujours ajouté à la fin, quel que soit le réglage « Position d’insertion »\n\nLorsque vous filtrez par tag, le nouvel élément reçoit ce tag et se place après le dernier élément correspondant\n\n**Poids total**\nAdditionne le poids des éléments affichés (stock × poids unitaire)\n\nLors d’un filtrage, seuls les éléments affichés sont comptés\n\nIl devient bleu quand chaque élément atteint la quantité nécessaire"
+            "value" : "**Modifier plusieurs**\nSélectionnez plusieurs éléments et agissez sur tous en même temps\n\nTouchez-le pour commencer la sélection, puis touchez les lignes\n\nVous pouvez ajouter ou retirer des tags, dupliquer ou supprimer les éléments sélectionnés\n\nTouchez « Annuler » pour arrêter la sélection\n\n**Ajouter à la fin**\nAjoute un nouvel élément à la fin et ouvre ses détails\n\nIl est toujours ajouté à la fin, quel que soit le réglage « Position d’insertion »\n\nLorsque vous filtrez par tag, le nouvel élément reçoit ce tag et se place après le dernier élément correspondant\n\n**Poids total**\nAdditionne le poids des éléments affichés (%1$@ × poids unitaire)\n\nLors d’un filtrage, seuls les éléments affichés sont comptés\n\nIl devient bleu quand chaque élément atteint la quantité nécessaire"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**Modifica multipla**\nSeleziona più elementi e agisci su tutti insieme\n\nToccalo per iniziare a selezionare, poi tocca le righe\n\nPuoi aggiungere o togliere tag, duplicare o eliminare gli elementi selezionati\n\nTocca «Annulla» per smettere di selezionare\n\n**Aggiungi in fondo**\nAggiunge un nuovo elemento in fondo e ne apre i dettagli\n\nViene sempre aggiunto in fondo, qualunque sia l’impostazione «Posizione di inserimento»\n\nQuando filtri per tag, il nuovo elemento riceve quel tag e va dopo l’ultimo elemento corrispondente\n\n**Peso totale**\nSomma il peso degli elementi visibili (scorte × peso unitario)\n\nQuando filtri, conta solo gli elementi visibili\n\nDiventa blu quando ogni elemento raggiunge la quantità necessaria"
+            "value" : "**Modifica multipla**\nSeleziona più elementi e agisci su tutti insieme\n\nToccalo per iniziare a selezionare, poi tocca le righe\n\nPuoi aggiungere o togliere tag, duplicare o eliminare gli elementi selezionati\n\nTocca «Annulla» per smettere di selezionare\n\n**Aggiungi in fondo**\nAggiunge un nuovo elemento in fondo e ne apre i dettagli\n\nViene sempre aggiunto in fondo, qualunque sia l’impostazione «Posizione di inserimento»\n\nQuando filtri per tag, il nuovo elemento riceve quel tag e va dopo l’ultimo elemento corrispondente\n\n**Peso totale**\nSomma il peso degli elementi visibili (%1$@ × peso unitario)\n\nQuando filtri, conta solo gli elementi visibili\n\nDiventa blu quando ogni elemento raggiunge la quantità necessaria"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**まとめて操作**\n複数のアイテムを選んで、まとめて操作します\n\n押すと選択モードになり、行をタップして選べます\n\n選んだアイテムに、タグを付ける・外す、複製、削除ができます\n\n「キャンセル」を押すと、選択モードを終わります\n\n**末尾に追加**\n新しいアイテムを末尾に追加して、詳細画面を開きます\n\n設定の「挿入位置」に関わらず、いつも末尾に追加します\n\nタグで絞り込み中は、そのタグを付けて、絞り込みに合うアイテムの最後に追加します\n\n**合計重量**\n表示中のアイテムの重量（在庫数 × 個重量）を合計します\n\n絞り込み中は、見えているアイテムだけを合計します\n\nすべてのアイテムが必要数に届くと、青くなります"
+            "value" : "**まとめて操作**\n複数のアイテムを選んで、まとめて操作します\n\n押すと選択モードになり、行をタップして選べます\n\n選んだアイテムに、タグを付ける・外す、複製、削除ができます\n\n「キャンセル」を押すと、選択モードを終わります\n\n**末尾に追加**\n新しいアイテムを末尾に追加して、詳細画面を開きます\n\n設定の「挿入位置」に関わらず、いつも末尾に追加します\n\nタグで絞り込み中は、そのタグを付けて、絞り込みに合うアイテムの最後に追加します\n\n**合計重量**\n表示中のアイテムの重量（%1$@ × 個重量）を合計します\n\n絞り込み中は、見えているアイテムだけを合計します\n\nすべてのアイテムが必要数に届くと、青くなります"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**한꺼번에 작업**\n여러 항목을 골라 한꺼번에 작업합니다\n\n누르면 선택 모드가 되고, 행을 탭해 고를 수 있습니다\n\n고른 항목에 태그 붙이기·떼기, 복제, 삭제를 할 수 있습니다\n\n‘취소’를 누르면 선택 모드를 끝냅니다\n\n**끝에 추가**\n새 항목을 끝에 추가하고 상세 화면을 엽니다\n\n설정의 ‘삽입 위치’와 관계없이 항상 끝에 추가합니다\n\n태그로 필터링 중에는 그 태그를 붙여, 필터에 맞는 마지막 항목 뒤에 추가합니다\n\n**합계 중량**\n표시된 항목의 무게(재고 수 × 개당 무게)를 합계합니다\n\n필터링 중에는 보이는 항목만 합계합니다\n\n모든 항목이 필요 수량에 도달하면 파란색이 됩니다"
+            "value" : "**한꺼번에 작업**\n여러 항목을 골라 한꺼번에 작업합니다\n\n누르면 선택 모드가 되고, 행을 탭해 고를 수 있습니다\n\n고른 항목에 태그 붙이기·떼기, 복제, 삭제를 할 수 있습니다\n\n‘취소’를 누르면 선택 모드를 끝냅니다\n\n**끝에 추가**\n새 항목을 끝에 추가하고 상세 화면을 엽니다\n\n설정의 ‘삽입 위치’와 관계없이 항상 끝에 추가합니다\n\n태그로 필터링 중에는 그 태그를 붙여, 필터에 맞는 마지막 항목 뒤에 추가합니다\n\n**합계 중량**\n표시된 항목의 무게(%1$@ × 개당 무게)를 합계합니다\n\n필터링 중에는 보이는 항목만 합계합니다\n\n모든 항목이 필요 수량에 도달하면 파란색이 됩니다"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**批次操作**\n選取多個物品，一次進行操作\n\n點按後進入選取模式，點按各列即可選取\n\n可為選取的物品加上或移除標籤、複製或刪除\n\n點按「取消」即可結束選取模式\n\n**加到末尾**\n在末尾新增物品並開啟詳細畫面\n\n無論「插入位置」設定為何，一律加到末尾\n\n以標籤篩選時，新物品會加上該標籤，並排在符合篩選的最後一個物品之後\n\n**總重量**\n加總顯示中物品的重量（庫存數 × 單件重量）\n\n篩選時只加總顯示的物品\n\n所有物品都達到需要數量時會變成藍色"
+            "value" : "**批次操作**\n選取多個物品，一次進行操作\n\n點按後進入選取模式，點按各列即可選取\n\n可為選取的物品加上或移除標籤、複製或刪除\n\n點按「取消」即可結束選取模式\n\n**加到末尾**\n在末尾新增物品並開啟詳細畫面\n\n無論「插入位置」設定為何，一律加到末尾\n\n以標籤篩選時，新物品會加上該標籤，並排在符合篩選的最後一個物品之後\n\n**總重量**\n加總顯示中物品的重量（%1$@ × 單件重量）\n\n篩選時只加總顯示的物品\n\n所有物品都達到需要數量時會變成藍色"
           }
         }
       }

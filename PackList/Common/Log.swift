@@ -139,6 +139,8 @@ struct AnalyticsSettingsSnapshot {
     let autoItemReorder: Bool
     let dialStyle: String
     let hasCustomDialTuning: Bool
+    let editLayout: String
+    let stockTerm: String
 
     static func current(userDefaults: UserDefaults = .standard) -> AnalyticsSettingsSnapshot {
         // AppStorageの初期値は未保存時にUserDefaultsへ存在しないため、Configの既定値で補完する
@@ -154,7 +156,9 @@ struct AnalyticsSettingsSnapshot {
             rowTextLines: userDefaults.string(forKey: AppStorageKey.rowTextLines) ?? RowTextLines.default.rawValue,
             autoItemReorder: userDefaults.boolValue(forKey: AppStorageKey.autoItemReorder, default: DEF_autoItemReorder),
             dialStyle: userDefaults.string(forKey: AppStorageKey.dialStyle) ?? "shape",
-            hasCustomDialTuning: userDefaults.data(forKey: AppStorageKey.dialTuning)?.isEmpty == false
+            hasCustomDialTuning: userDefaults.data(forKey: AppStorageKey.dialTuning)?.isEmpty == false,
+            editLayout: userDefaults.string(forKey: AppStorageKey.editLayout) ?? EditLayout.default.rawValue,
+            stockTerm: userDefaults.string(forKey: AppStorageKey.stockTerm) ?? StockTerm.default.rawValue
         )
     }
 }
@@ -197,8 +201,13 @@ struct GALogger {
                     "row_text_lines": settings.rowTextLines,
                     "auto_item_reorder": settings.autoItemReorder,
                     "dial_style": settings.dialStyle,
-                    "has_custom_dial_tuning": settings.hasCustomDialTuning
+                    "has_custom_dial_tuning": settings.hasCustomDialTuning,
+                    "edit_layout": settings.editLayout,
+                    "stock_term": settings.stockTerm
                 ])
+                // 選ぶ人の割合を見たい設定は、ユーザープロパティにも入れて人数で比べられるようにする
+                Analytics.setUserProperty(settings.editLayout, forName: "edit_layout")
+                Analytics.setUserProperty(settings.stockTerm, forName: "stock_term")
 
             case let .setting_changed(key, value):
                 // 設定変更の発生頻度と変更後の値だけを集計する
@@ -206,6 +215,10 @@ struct GALogger {
                     "setting_key": key,
                     "setting_value": value
                 ])
+                // ユーザープロパティに入れている設定は、変えたらすぐ更新する
+                if key == "edit_layout" || key == "stock_term" {
+                    Analytics.setUserProperty(value, forName: key)
+                }
 
             case let .feature_use(name, source, detail):
                 // 機能単位の利用頻度を比較し、削減候補や改善対象を見つける

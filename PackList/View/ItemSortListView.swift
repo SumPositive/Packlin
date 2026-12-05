@@ -21,6 +21,8 @@ struct ItemSortListView: View {
     @AppStorage(AppStorageKey.displayMode) private var displayMode: DisplayMode = .default
     @AppStorage(AppStorageKey.fontScale) private var fontScale: FontScale = .default
     @AppStorage(AppStorageKey.rowTextLines) private var rowTextLines: RowTextLines = .default
+    /// 手元にある数の呼び方（変えたら並べ替えの条件名・ヘルプを描き直す）
+    @AppStorage(AppStorageKey.stockTerm) private var stockTerm: StockTerm = .default
 
     @State private var canUndo = false
     @State private var canRedo = false
@@ -514,10 +516,12 @@ struct ItemSortListView: View {
         // 並べ替え条件の説明
         .helpTextSheet(isPresented: $isShowingManualOrderHelp,
                        sectionedText: "item.sort.manual.help",
+                       stockTerm: stockTerm,
                        fontScale: fontScale)
         // 末尾追加の行の説明
         .helpTextSheet(isPresented: $isShowingAppendRowHelp,
                        sectionedText: "item.append.row.help",
+                       stockTerm: stockTerm,
                        // まとめて操作・追加 (+)・合計重量の順
                        sectionIcons: ["checklist", "plus.circle", "scalemass"],
                        fontScale: fontScale)
@@ -1262,7 +1266,8 @@ enum ItemSortOption: String, CaseIterable, Identifiable, Codable {
             case .lackWeight:
                 return String(localized: "short.weight")
             case .stockWeight:
-                return String(localized: "stock.weight")
+                // 呼び方の設定（在庫重量／用意重量など）に合わせる
+                return StockTerm.current.weightLabel
         }
     }
 
@@ -1278,7 +1283,7 @@ enum ItemSortOption: String, CaseIterable, Identifiable, Codable {
             case .lackWeight:
                 return String(localized: "item.sort.lackWeight.footerTitle")
             case .stockWeight:
-                return String(localized: "item.sort.stockWeight.footerTitle")
+                return StockTerm.current.weightFooterLabel
         }
     }
 

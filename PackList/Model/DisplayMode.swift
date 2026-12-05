@@ -28,6 +28,75 @@ enum DisplayMode: String, CaseIterable, Identifiable, Codable {
     }
 }
 
+/// 手元にある数の呼び方（在庫数／用意数／準備数／所持数）
+/// 欄の名前・並べ替え・設定の説明・ヘルプの文中に、選んだ呼び方を入れる
+enum StockTerm: String, CaseIterable, Identifiable, Codable {
+    // 初期値はConfig.swiftで定義した定数を利用する
+    static let `default`: StockTerm = DEF_stockTerm
+
+    case stock     // 在庫数（V3.5までの呼び方）
+    case ready     // 用意数
+    case prepared  // 準備数
+    case onHand    // 所持数
+
+    var id: String { rawValue }
+
+    /// 今の設定の呼び方（View の外から文言を作るときに使う）
+    static var current: StockTerm {
+        UserDefaults.standard.string(forKey: AppStorageKey.stockTerm)
+            .flatMap(StockTerm.init(rawValue:)) ?? .default
+    }
+
+    /// 数の呼び方（アイテム編集の欄名・設定の選択肢）
+    var countKey: LocalizedStringKey {
+        LocalizedStringKey(countLocalizationKey)
+    }
+
+    /// 数の呼び方の文字列
+    var countLabel: String {
+        switch self {
+        case .stock:    return String(localized: "stock.count")
+        case .ready:    return String(localized: "stock.term.ready.count")
+        case .prepared: return String(localized: "stock.term.prepared.count")
+        case .onHand:   return String(localized: "stock.term.onHand.count")
+        }
+    }
+
+    /// 重量の呼び方（並べ替えの条件名）
+    var weightLabel: String {
+        switch self {
+        case .stock:    return String(localized: "stock.weight")
+        case .ready:    return String(localized: "stock.term.ready.weight")
+        case .prepared: return String(localized: "stock.term.prepared.weight")
+        case .onHand:   return String(localized: "stock.term.onHand.weight")
+        }
+    }
+
+    /// 重量の呼び方の短い2行（並べ替えのフッターボタン）
+    var weightFooterLabel: String {
+        switch self {
+        case .stock:    return String(localized: "item.sort.stockWeight.footerTitle")
+        case .ready:    return String(localized: "stock.term.ready.footerTitle")
+        case .prepared: return String(localized: "stock.term.prepared.footerTitle")
+        case .onHand:   return String(localized: "stock.term.onHand.footerTitle")
+        }
+    }
+
+    /// 訳文の %1$@ に数の呼び方、%2$@ に重量の呼び方を入れる
+    func filling(_ key: String.LocalizationValue) -> String {
+        String(format: String(localized: key), countLabel, weightLabel)
+    }
+
+    private var countLocalizationKey: String {
+        switch self {
+        case .stock:    return "stock.count"
+        case .ready:    return "stock.term.ready.count"
+        case .prepared: return "stock.term.prepared.count"
+        case .onHand:   return "stock.term.onHand.count"
+        }
+    }
+}
+
 /// 編集画面のデザイン（アイテム編集画面と、パック・グループ編集シート）
 enum EditLayout: String, CaseIterable, Identifiable, Codable {
     // 初期値はConfig.swiftで定義した定数を利用する

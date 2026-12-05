@@ -276,6 +276,8 @@ let DEF_rowTextLines: RowTextLines = .minimal
 let DEF_autoItemReorder = true
 // 編集画面のデザイン（旧デザイン／新デザイン V3.6）。アイテム編集とパック・グループ編集シートに効く
 let DEF_editLayout: EditLayout = .v36
+// 手元にある数の呼び方（在庫数／用意数／準備数／所持数）
+let DEF_stockTerm: StockTerm = .ready
 
 /// 不揮発保存する
 enum AppStorageKey {
@@ -329,6 +331,8 @@ enum AppStorageKey {
     static let editLayout = "setting.editLayout"
     /// アップデートで旧デザインのままにした人へ、新デザインを勧めるアラートをまだ出していない
     static let editLayoutRecommendPending = "setting.editLayout.recommendPending"
+    // 手元にある数の呼び方（在庫数／用意数／準備数／所持数）
+    static let stockTerm = "setting.stockTerm"
 }
 
 //-------------------------------------- 公開パック（モチメモ）

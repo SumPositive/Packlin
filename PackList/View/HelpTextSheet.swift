@@ -164,11 +164,13 @@ private struct HelpTextSheetModifier: ViewModifier {
 extension View {
     /// 「**見出し**」で区切った説明を、見出しごとのカードで出すヘルプシート
     /// - sectionIcons: 見出しの先頭に出すアイコンを見出しの順に並べる（言語によらず同じ順なので順番で対応させる）
+    /// - stockTerm: 訳文に %1$@（数）・%2$@（重量）がある説明では、手元にある数の呼び方を渡して埋める
     func helpTextSheet(isPresented: Binding<Bool>,
                        sectionedText key: String.LocalizationValue,
+                       stockTerm: StockTerm? = nil,
                        sectionIcons: [String] = [],
                        fontScale: FontScale) -> some View {
-        let text = String(localized: key)
+        let text = stockTerm.map { $0.filling(key) } ?? String(localized: key)
         var sections = HelpTextSection.parse(text)
         for index in sections.indices where index < sectionIcons.count {
             sections[index].systemImage = sectionIcons[index]

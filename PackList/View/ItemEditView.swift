@@ -1409,6 +1409,8 @@ struct ItemQuantityEditor: View {
     @AppStorage(PacklinDialSettings.tuningKey) private var dialTuningData = Data()
     /// ダイアルのみ／ステッパのみを切り替える（既定はステッパ）
     @AppStorage(AppStorageKey.itemQuantityUsesDial) private var usesDial = false
+    /// 手元にある数の呼び方（在庫数／用意数／準備数／所持数）
+    @AppStorage(AppStorageKey.stockTerm) private var stockTerm: StockTerm = .default
     /// ステッパ・ダイアルを出すか。画面遷移を速く始めるため、開いた直後は出さず、遷移が終わる頃に出す
     @State private var showsControls = false
 
@@ -1429,8 +1431,8 @@ struct ItemQuantityEditor: View {
             // 個重量
             FieldConfig(title: "weight.per.item", unit: "g",
                         maxValue: APP_MAX_WEIGHT_NUM, step: 1, binding: weightBinding),
-            // 在庫数
-            FieldConfig(title: "stock.count", unit: "pcs",
+            // 在庫数（呼び方は設定に合わせる）
+            FieldConfig(title: stockTerm.countKey, unit: "pcs",
                         maxValue: APP_MAX_STOCK_NUM, step: 1, binding: stockBinding),
             // 必要数
             FieldConfig(title: "needed", unit: "pcs",

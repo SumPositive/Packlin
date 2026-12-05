@@ -992,6 +992,7 @@ struct SettingView: View {
         @AppStorage(AppStorageKey.fontScale) private var fontScale: FontScale = .default
         @AppStorage(AppStorageKey.rowTextLines) private var rowTextLines: RowTextLines = .default
         @AppStorage(AppStorageKey.editLayout) private var editLayout: EditLayout = .default
+        @AppStorage(AppStorageKey.stockTerm) private var stockTerm: StockTerm = .default
 
         // プルダウンの展開状態（AZDropdownPicker 用）
         @State private var isDisplayModeExpanded = false
@@ -1000,6 +1001,7 @@ struct SettingView: View {
         @State private var isRowTextLinesExpanded = false
         @State private var isInsertionPositionExpanded = false
         @State private var isEditLayoutExpanded = false
+        @State private var isStockTermExpanded = false
         @State private var showFontScaleHelp = false  // 文字サイズのヘルプシート表示有無
 
         /// 以前「標準／大／特大」を選んだ人だけ、戻せるよう選択肢を残す（Deferin・Calclin と同じ方式）
@@ -1031,6 +1033,7 @@ struct SettingView: View {
         @State var ona_fontScale: FontScale?
         @State var ona_rowTextLines: RowTextLines?
         @State var ona_editLayout: EditLayout?
+        @State var ona_stockTerm: StockTerm?
 
         var body: some View {
 
@@ -1186,6 +1189,25 @@ struct SettingView: View {
                 }
                 .zIndex(isEditLayoutExpanded ? 60 : 0)
 
+                // 手元にある数の呼び方（在庫数／用意数／準備数／所持数）
+                AZAdaptiveControlRow {
+                    Label {
+                        Text("stock.term.setting")
+                            .font(.callout)
+                    } icon: {
+                        Image(systemName: "number.circle")
+                            .symbolRenderingMode(.hierarchical)
+                    }
+                } control: {
+                    AZDropdownPicker(options: StockTerm.allCases,
+                                     selection: $stockTerm,
+                                     isExpanded: $isStockTermExpanded,
+                                     minWidth: 150) { term in
+                        Text(term.countKey)
+                    }
+                }
+                .zIndex(isStockTermExpanded ? 59 : 0)
+
                 // 必要重量を表示
                 Toggle(isOn: $showNeedWeight) {
                     Label {
@@ -1209,7 +1231,7 @@ struct SettingView: View {
                 // チェックと在庫を連動
                 Toggle(isOn: $linkCheckWithStock) {
                     Label {
-                        Text("turn.check.fill.stock")
+                        Text(stockTerm.filling("turn.check.fill.stock"))
                             .font(.body)
                     } icon: {
                         ZStack{
@@ -1221,7 +1243,7 @@ struct SettingView: View {
                 // チェックOFF時の在庫リセット設定
                 Toggle(isOn: $linkCheckOffWithZero) {
                     Label {
-                        Text("turn.check.off.set.stock.0")
+                        Text(stockTerm.filling("turn.check.off.set.stock.0"))
                             .font(.body)
                     } icon: {
                         Image(systemName: "circle")
@@ -1241,6 +1263,7 @@ struct SettingView: View {
                 ona_fontScale          = fontScale
                 ona_rowTextLines       = rowTextLines
                 ona_editLayout         = editLayout
+                ona_stockTerm          = stockTerm
             }
             .onDisappear {
                 // 変更あればGALogger送信する
@@ -1283,6 +1306,10 @@ struct SettingView: View {
                 if let ona = ona_editLayout, ona != editLayout {
                     // 編集画面のデザインがどちらに切り替えられるかを集計する
                     GALogger.log(.setting_changed(key: "edit_layout", value: editLayout.rawValue))
+                }
+                if let ona = ona_stockTerm, ona != stockTerm {
+                    // 手元にある数の呼び方がどれに切り替えられるかを集計する
+                    GALogger.log(.setting_changed(key: "stock_term", value: stockTerm.rawValue))
                 }
             }
         }

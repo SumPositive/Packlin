@@ -94,8 +94,6 @@ struct AppMain: App {
             Analytics.setAnalyticsCollectionEnabled(true)
             Analytics.logEvent(AnalyticsEventAppOpen, parameters: nil)
             GALogger.log(.app_launch)
-            // 匿名の設定分布を集計し、今後のUI改善判断に使う
-            GALogger.log(.settings_snapshot(settings: .current()))
             if let containerError {
                 // DB初期化失敗をAnalyticsへ送り、リセット誘導の発生数を把握する
                 logError(containerError, domain: "app_model_container_init", message: "ModelContainer初期化失敗")
@@ -117,6 +115,10 @@ struct AppMain: App {
                 _showsLegacyMigrationFailedAlert = State(initialValue: true)
             }
         }
+
+        // 匿名の設定分布を集計し、今後のUI改善判断に使う
+        // 編集画面のデザインの初期値を決めた後に送る（アップデート直後の初回起動でも、旧デザインと正しく数える）
+        GALogger.log(.settings_snapshot(settings: .current()))
 
         // AdMob SDKを初期化する前に、テスト端末の設定を反映する
         // テスト端末のIDはアンインストールで変わることがあるため、環境変数で上書きできるようにする
