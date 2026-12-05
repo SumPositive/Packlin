@@ -365,8 +365,11 @@ struct PackListView: View {
                         ZStack {
                             Image(systemName: "case")
                                 .imageScale(.large)
+                            // 一覧の行と同じく、バッグの胴の中に収まる大きさにする
                             Image(systemName: "circle")
                                 .imageScale(.small)
+                                .fontWeight(.bold)
+                                .scaleEffect(0.7)
                                 .padding(.top, 4)
                         }
                         Text("enough")

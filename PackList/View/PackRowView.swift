@@ -272,9 +272,11 @@ private extension PackRowView {
                     .symbolRenderingMode(.hierarchical) // 奥行きや立体感のある見た目になる
                     .foregroundStyle(Color.accentColor)
                 if allSufficientStock {
+                    // バッグの胴の中に収まる大きさにする（小さめ・太めにして、バッグの線とぶつからないようにする）
                     Image(systemName: "circle")
                         .imageScale(.small)
-                        .symbolRenderingMode(.hierarchical)
+                        .fontWeight(.bold)
+                        .scaleEffect(0.7)
                         .foregroundStyle(Color.accentColor)
                         .padding(.top, 5)
                 }
