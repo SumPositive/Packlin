@@ -327,6 +327,8 @@ enum AppStorageKey {
     static let itemQuantityUsesDial = "itemEdit.quantityUsesDial"
     // 編集画面のデザイン（旧デザイン／新デザイン V3.6）。アイテム編集とパック・グループ編集シートに効く
     static let editLayout = "setting.editLayout"
+    /// アップデートで旧デザインのままにした人へ、新デザインを勧めるアラートをまだ出していない
+    static let editLayoutRecommendPending = "setting.editLayout.recommendPending"
 }
 
 //-------------------------------------- 公開パック（モチメモ）

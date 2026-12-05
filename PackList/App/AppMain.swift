@@ -37,6 +37,11 @@ struct AppMain: App {
     @State private var publicPackLinkAlert: PublicPackLinkAlert?
     /// 旧データ（V2）の移行に失敗したことを起動時に知らせる。次回起動で再試行する
     @State private var showsLegacyMigrationFailedAlert = false
+    /// 編集画面のデザイン（アップデートした人に新デザインを勧めるアラートから切り替える）
+    @AppStorage(AppStorageKey.editLayout) private var editLayout: EditLayout = .default
+    /// 新デザインを勧めるアラートをまだ出していない（アップデートした人だけ立つ）
+    @AppStorage(AppStorageKey.editLayoutRecommendPending) private var editLayoutRecommendPending = false
+    @State private var showsEditLayoutRecommendAlert = false
 
 //    /// UIテストやシミュレータ・プレビューではFirebase関連初期化を抑止するフラグ
 //    private let isFirebaseEnabled: Bool
@@ -100,6 +105,9 @@ struct AppMain: App {
         if let container = sharedModelContainer {
             // Migrate： V2-CoreData --> V3-SwiftData
             let migration = MigratingFromV2toV3().migrateIfNeeded(modelContainer: container)
+            // 編集画面のデザインの初期値を決める（サンプルを入れる前に、もともとデータがあったかで判断する）
+            Self.decideEditLayoutIfNeeded(container: container,
+                                          migrationFailed: !migration.allowsSampleLoading)
             // M1Packが空ならばサンプルを読み込む
             // 旧データの移行に失敗したときは入れない（サンプルを移行済みデータと取り違えて、次回の再試行が止まるため）
             if migration.allowsSampleLoading {
@@ -154,6 +162,25 @@ struct AppMain: App {
                         }
                     }
                     .modelContainer(container)
+                    // アップデートした人に、新しい編集画面を勧める（1回だけ）
+                    // 起動直後の画面が落ち着いてから出す。移行失敗のお知らせが出ているときは次の起動に回す
+                    .task {
+                        guard editLayoutRecommendPending, !showsLegacyMigrationFailedAlert else { return }
+                        try? await Task.sleep(for: .seconds(1))
+                        guard !showsLegacyMigrationFailedAlert else { return }
+                        editLayoutRecommendPending = false
+                        showsEditLayoutRecommendAlert = true
+                    }
+                    .alert(Text("editLayout.recommend.title"),
+                           isPresented: $showsEditLayoutRecommendAlert) {
+                        Button("editLayout.recommend.try") {
+                            editLayout = .v36
+                            GALogger.log(.setting_changed(key: "edit_layout", value: EditLayout.v36.rawValue))
+                        }
+                        Button("editLayout.recommend.later", role: .cancel) {}
+                    } message: {
+                        Text("editLayout.recommend.message")
+                    }
                     // 公開パックのアラートと同じビューに重ねないよう、ここに付ける
                     .alert(Text("legacy.migration.failed.title"),
                            isPresented: $showsLegacyMigrationFailedAlert) {
@@ -363,6 +390,24 @@ struct AppMain: App {
     }
 
     /// M1Packが空ならばサンプルを読み込む
+    /// 編集画面のデザインの初期値を、初めて起動したときに一度だけ決めて保存する
+    /// ・アップデートした人（もともとパックがある）：使い慣れた旧デザインのままにし、新デザインを勧めるアラートを出す
+    /// ・新しく入れた人：新デザイン
+    /// 一度保存したら、あとは設定で選んだものに従う
+    private static func decideEditLayoutIfNeeded(container: ModelContainer, migrationFailed: Bool) {
+        let defaults = UserDefaults.standard
+        guard defaults.object(forKey: AppStorageKey.editLayout) == nil else { return }
+        let packCount = (try? container.mainContext.fetchCount(FetchDescriptor<M1Pack>())) ?? 0
+        // 旧データの移行に失敗したときも、もともと使っていた人として扱う
+        let isExistingUser = 0 < packCount || migrationFailed
+        if isExistingUser {
+            defaults.set(EditLayout.legacy.rawValue, forKey: AppStorageKey.editLayout)
+            defaults.set(true, forKey: AppStorageKey.editLayoutRecommendPending)
+        } else {
+            defaults.set(EditLayout.v36.rawValue, forKey: AppStorageKey.editLayout)
+        }
+    }
+
     private func loadSamplePacksIfNeeded() {
         guard let container = sharedModelContainer else { return }
         let context = container.mainContext
