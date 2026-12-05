@@ -159,7 +159,8 @@ struct PackEditView: View {
                         // 「全部チェックする／全部外す」と進み具合は、下矢印の下（引き上げると見える所）に置く
                         BulkCheckRow(progress: RowProgress(items: allItems),
                                      allChecked: allItemsChecked,
-                                     canUncheck: allItems.contains { $0.check || 0 < $0.stock },
+                                     // 在庫は「チェックOFFで在庫を0にする」がオンのときだけ外す対象になる（オフなら押しても何も変わらない）
+                                     canUncheck: allItems.contains { $0.check || (linkCheckOffWithZero && 0 < $0.stock) },
                                      isBusy: isTogglingCheck,
                                      action: startUpdateChecks)
 

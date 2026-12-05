@@ -181,7 +181,8 @@ struct GroupEditView: View {
 
                         BulkCheckRow(progress: RowProgress(items: group.child),
                                      allChecked: allItemsChecked,
-                                     canUncheck: group.child.contains { $0.check || 0 < $0.stock },
+                                     // 在庫は「チェックOFFで在庫を0にする」がオンのときだけ外す対象になる（オフなら押しても何も変わらない）
+                                     canUncheck: group.child.contains { $0.check || (linkCheckOffWithZero && 0 < $0.stock) },
                                      action: updateChecks)
                     }
                 }
