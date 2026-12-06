@@ -916,38 +916,40 @@ struct ItemEditView: View {
 
     /// チェックの大きなボタンと、在庫と必要数の関係（あと何個・充足など）
     private var checkStatusRow: some View {
-        HStack(spacing: 8) {
-            Button {
-                toggleCheck()
-            } label: {
-                // 今の状態を出す。押すとチェックが切り替わる
-                //  充足：◎ 充足／不足：○ 不足 あとN個／チェック済み：✔︎ チェック済み
-                Label {
-                    Text(Self.tightKatakana(String(localized: checkStatusTitle)))
-                } icon: {
-                    Image(systemName: checkStatusSymbol)
-                        // 未チェックの丸は、数量カプセルと同じ色（充足は青、不足はオレンジ）
-                        .foregroundStyle(item.check ? Color.white
-                                         : (item.isStockFilled ? QuantityCapsuleState.just : QuantityCapsuleState.under).foregroundStyle)
-                        .contentTransition(.symbolEffect(.replace))
+        // 左右のボタンが並んで入らないときは、両方の文字を同じ大きさのまま一段ずつ縮める（欠けさせない・アイコンだけにしない）
+        ShrinkToFitRow {
+            HStack(spacing: 8) {
+                Button {
+                    toggleCheck()
+                } label: {
+                    // 今の状態を出す。押すとチェックが切り替わる
+                    //  充足：◎ 充足／不足：○ 不足 あとN個／チェック済み：✔︎ チェック済み
+                    Label {
+                        Text(Self.tightKatakana(String(localized: checkStatusTitle)))
+                            // 縮めるのは ShrinkToFitRow に任せ、ここでは縮めない・省略しない
+                            .fixedSize()
+                    } icon: {
+                        Image(systemName: checkStatusSymbol)
+                            // 未チェックの丸は、数量カプセルと同じ色（充足は青、不足はオレンジ）
+                            .foregroundStyle(item.check ? Color.white
+                                             : (item.isStockFilled ? QuantityCapsuleState.just : QuantityCapsuleState.under).foregroundStyle)
+                            .contentTransition(.symbolEffect(.replace))
+                    }
+                    .font(.body.weight(.semibold))
+                    .lineLimit(1)
                 }
-                .font(.body.weight(.semibold))
-                .lineLimit(1)
-            }
-            // チェック済みは青で塗りつぶし、未チェックは枠だけにして、状態の違いをはっきりさせる
-            .buttonStyle(CheckStateButtonStyle(isOn: item.check))
-            .accessibilityAddTraits(item.check ? .isSelected : [])
-            // 押したときの手応え（チェックを入れたときは少し強め）
-            .sensoryFeedback(trigger: item.check) { _, checked in
-                checked ? .impact(weight: .medium) : .impact(weight: .light)
-            }
+                // チェック済みは青で塗りつぶし、未チェックは枠だけにして、状態の違いをはっきりさせる
+                .buttonStyle(CheckStateButtonStyle(isOn: item.check))
+                .accessibilityAddTraits(item.check ? .isSelected : [])
+                // 押したときの手応え（チェックを入れたときは少し強め）
+                .sensoryFeedback(trigger: item.check) { _, checked in
+                    checked ? .impact(weight: .medium) : .impact(weight: .light)
+                }
 
-            Spacer(minLength: 8)
+                Spacer(minLength: 8)
 
-            // 用意数を必要数にそろえる「充足にする」／0に戻す「不足にする」（入らなければアイコンだけ）
-            ViewThatFits(in: .horizontal) {
+                // 用意数を必要数にそろえる「充足にする」／0に戻す「不足にする」
                 StockFillButton(item: item, font: .body.weight(.semibold))
-                StockFillButton(item: item, iconOnly: true, font: .body.weight(.semibold))
             }
         }
     }

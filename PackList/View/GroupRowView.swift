@@ -136,9 +136,6 @@ struct GroupRowView: View {
                 }
             }
 
-            // 進み具合のバー（名前のすぐ下、書き出しをそろえる）
-            progressBar
-
             if detailRowNeeded {
                 // メモ。書き出しは名前の左端にそろえる
                 HStack(spacing: 0) {
@@ -162,6 +159,9 @@ struct GroupRowView: View {
                 }
                 .padding(.leading, nameIndent)
             }
+            // 進み具合のバー（行の最後。下線のすぐ上に置き、グループの区切りを分かりやすくする。パックの行と同じ）
+            progressBar
+
             // DEBUG Line
             if DEBUG_SHOW_ORDER_ID {
                 Text("group (\(group.order)) [\(group.id)]")
@@ -231,7 +231,8 @@ private extension GroupRowView {
                 // 見出し行には下線が無いが、ふつうの行と同じ幅にする
                 .padding(.leading, LIST_SEPARATOR_INSET - rowLeadingPadding)
                 .padding(.trailing, LIST_SEPARATOR_INSET - rowTrailingPadding)
-                .padding(.bottom, 4)
+                // 名前・メモとの間を少し空ける（数値の文字の分だけ高さが増えるので、控えめにする）
+                .padding(.top, 4)
         }
     }
 

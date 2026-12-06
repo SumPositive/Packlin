@@ -104,9 +104,6 @@ struct PackRowView: View {
                 Spacer()
             }
 
-            // 進み具合のバー（名前のすぐ下、書き出しをそろえる）
-            progressBar
-
             // 文字サイズ「特大」のときだけ、重量とメモを上下に分離して欠落を防ぐ
             if fontScale == .xLarge {
                 // 「特大」: 2行目に重量（左寄せ）、3行目にメモ（左寄せ）
@@ -132,6 +129,9 @@ struct PackRowView: View {
                 }
                 .padding(.leading, nameIndent)
             }
+            // 進み具合のバー（行の最後。下線のすぐ上に置き、パックの区切りを分かりやすくする）
+            progressBar
+
             // DEBUG Line
             if DEBUG_SHOW_ORDER_ID {
                 Text("pack (\(pack.order)) [\(pack.id)]")
@@ -240,8 +240,8 @@ private extension PackRowView {
             RowProgressBar(progress: progress)
                 // 下線と同じ幅にそろえる（行の余白の内側にあるので、その分を差し引く）
                 .padding(.horizontal, LIST_SEPARATOR_INSET - rowHorizontalPadding)
-                // 数値の文字の分だけ高さが増えるので、上下の余白は控えめにする
-                .padding(.bottom, 4)
+                // 名前・重量・メモとの間を少し空ける（数値の文字の分だけ高さが増えるので、控えめにする）
+                .padding(.top, 4)
         }
     }
 
