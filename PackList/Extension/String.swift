@@ -42,6 +42,21 @@ extension String {
         isEmpty ? String(localized: placeholder) : self
     }
 
+    /// 改行を空白1つにつないで1行にする（各行の前後の空白は除き、空の行は捨てる）。改行がなければそのまま
+    var joinedIntoSingleLine: String {
+        guard contains(where: \.isNewline) else { return self }
+        return components(separatedBy: .newlines)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+            .joined(separator: " ")
+    }
+
+    /// 名前の欄に入れる形にする（1行にして、入力できる文字数 APP_MAX_NAME_INPUT_LEN までにする）
+    /// 名前の候補を選んだときなど、入力欄を通らずに名前を入れるときに使う
+    var asNameInput: String {
+        String(joinedIntoSingleLine.prefix(APP_MAX_NAME_INPUT_LEN))
+    }
+
     /// 指定行数までで文字列を切り、末尾の改行を取り除く
     /// - Parameter maxLines: 上限とする行数（0以下なら空文字を返す）
     /// - Returns: スペース区切りで上限行までを残した文字列

@@ -50,7 +50,8 @@ enum ItemNameCatalog {
         }
         return groups.map { key, members in
             ItemNameSuggestion(key: key,
-                               name: mostCommon(members.map { $0.name.trimmingCharacters(in: .whitespacesAndNewlines) }) ?? "",
+                               // 候補に出す名前も、入れるときと同じ形（1行・入力できる文字数まで）にそろえる
+                               name: (mostCommon(members.map { $0.name.trimmingCharacters(in: .whitespacesAndNewlines) }) ?? "").asNameInput,
                                weight: mostCommon(members.map(\.weight).filter { 0 < $0 }) ?? 0,
                                need: mostCommon(members.map(\.need)) ?? 1,
                                tags: mostCommon(members.map(\.tags).filter { !$0.isEmpty }) ?? [],

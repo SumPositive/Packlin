@@ -600,6 +600,11 @@ struct ItemEditView: View {
             // 二重 onAppear（戻り遷移時など）を考慮し、未開始のときだけ begin する
             beginUndoGroupingIfNeeded()
             // 名前が空でも自動でフォーカスしない（キーボードで画面が隠れるため。入力欄をタップしたときだけ出す）
+            // ただし追加したばかりのアイテムは、名前から入れるので名前の欄にフォーカスする
+            if navigationStore.pendingNameFocusItemID == item.id {
+                navigationStore.pendingNameFocusItemID = nil
+                focusedField = .name
+            }
         }
         .onDisappear {
             // === Fix 7: lifecycle 不均衡対策 ===
@@ -1093,7 +1098,9 @@ struct ItemEditView: View {
 
     /// 名前の候補を選んだ：名前と一緒に個重量・必要数・タグも入れる
     private func applyNameSuggestion(_ suggestion: ItemNameSuggestion) {
-        item.name = suggestion.name
+        // 入力欄を通らないので、ここで1行にして入力できる文字数（50文字）までにする
+        // （ほかのパックから取り込んだ長い名前や改行入りの名前でも、新しく入れる名前は上限を守る）
+        item.name = suggestion.name.asNameInput
         if 0 < suggestion.weight {
             item.weight = suggestion.weight
         }
@@ -1144,6 +1151,10 @@ struct ItemEditView: View {
             withAnimation {
                 onSelectItem(newItem)
             }
+        }
+        // 追加したアイテムは名前から入れるので、名前の欄にフォーカスする（続けて追加・先頭/末尾に追加の共通）
+        if addedItem != nil {
+            focusedField = .name
         }
         return addedItem
     }

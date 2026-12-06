@@ -749,6 +749,8 @@ struct ItemListView: View {
         if let newItem {
             scrollTargetItemAnchor = .bottom
             scrollTargetItemID = newItem.id
+            // 詳細を開いたら名前の欄にフォーカスする
+            navigationStore.pendingNameFocusItemID = newItem.id
             navigationStore.path.append(
                 AppDestination.itemEdit(
                     packID: pack.id,

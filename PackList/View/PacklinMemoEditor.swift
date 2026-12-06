@@ -14,6 +14,11 @@ struct PacklinMemoEditor: View {
     var refocusRequest: Int = 0
 
     @FocusState private var editorIsFocused: Bool
+    /// 入力欄に出している文字。nil のあいだは text をそのまま出す
+    /// 入力欄はこの下書きにつなぎ、打った文字だけを直して text へ渡す
+    /// （text が外から替わったとき＝「前へ／次へ」で編集するアイテムが替わったときは、入力とみなさない）
+    /// 上限で弾いたときも下書きを直すので、入力欄に弾いた文字が残らない
+    @State private var draft: String?
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -36,8 +41,8 @@ struct PacklinMemoEditor: View {
                     .allowsHitTesting(false)
             }
 
-            // 入力は inputText を通す（打った文字だけに改行の扱いと文字数の上限をかける）
-            TextEditor(text: inputText)
+            // 入力は下書きを通す（打った文字だけに改行の扱いと文字数の上限をかける）
+            TextEditor(text: editorText)
                 .font(FONT_EDIT)
                 .focused($editorIsFocused)
                 .scrollDisabled(true)
@@ -83,35 +88,46 @@ struct PacklinMemoEditor: View {
                 normalizeText()
             }
         }
+        .onChange(of: text) { _, newValue in
+            // 外から text が替わった（編集するアイテムの切り替え・候補の適用・空白の整理など）ら、下書きを捨てて text を出す
+            if let draft, draft != newValue {
+                self.draft = nil
+            }
+        }
     }
 
-    /// 入力欄に渡す文字。読むときはそのまま、書くとき（＝ユーザーが打った・貼り付けた・消した）だけ手を入れる
+    /// 入力欄につなぐ文字。読むときは下書き（なければ text）、書くとき（＝ユーザーが打った・貼り付けた・消した）だけ手を入れる
     /// onChange(of: text) で直すと、詳細の「前へ／次へ」で編集するアイテムが替わったときの名前まで
     /// 入力とみなして切ってしまうため、入力欄から来た変更だけをここで扱う
-    private var inputText: Binding<String> {
-        Binding(get: { text }, set: { applyInput($0) })
+    private var editorText: Binding<String> {
+        Binding(get: { draft ?? text }, set: { applyInput($0) })
     }
 
     private func applyInput(_ newValue: String) {
         let oldValue = text
+        var result = newValue
+        var typedReturn = false
         // 改行の代わりに onReturn を呼ぶ。貼り付けた改行は空白にする
-        if let onReturn, newValue.contains(where: \.isNewline) {
+        if onReturn != nil, newValue.contains(where: \.isNewline) {
             // 改行キーを押した（改行1文字だけ増えた）ときだけ呼ぶ。貼り付けでは呼ばない
-            let typedReturn = newValue.count == oldValue.count + 1
+            typedReturn = newValue.count == oldValue.count + 1
                 && newValue.filter(\.isNewline).count == 1
-            let joined = newValue
-                .components(separatedBy: .newlines)
-                .map { $0.trimmingCharacters(in: .whitespaces) }
-                .filter { !$0.isEmpty }
-                .joined(separator: " ")
-            text = limitedText(joined, previous: oldValue)
-            // 文字の更新が済んでから呼ぶ（呼んだ先で編集するアイテムが替わるため）
-            if typedReturn {
-                DispatchQueue.main.async { onReturn() }
-            }
-            return
+            result = newValue.joinedIntoSingleLine
         }
-        text = limitedText(newValue, previous: oldValue)
+        result = limitedText(result, previous: oldValue)
+        // いったん入力欄の文字を受け取り、直した結果が違えば入れ直す
+        // （直した結果が元の text と同じでも、下書きが変わるので入力欄の表示が直る）
+        draft = newValue
+        if result != newValue {
+            DispatchQueue.main.async { draft = result }
+        }
+        if result != text {
+            text = result
+        }
+        // 文字の更新が済んでから呼ぶ（呼んだ先で編集するアイテムが替わるため）
+        if typedReturn, let onReturn {
+            DispatchQueue.main.async { onReturn() }
+        }
     }
 
     @ViewBuilder
@@ -137,13 +153,24 @@ struct PacklinMemoEditor: View {
     }
 
     /// 上限を超える分を切る。ただし文字が増えたときだけ切る
+    /// 切るのは新しく入った文字の側だけ。途中に貼り付けても、元の文字の後ろは消さない
     /// 上限より長い既存の文字（上限を下げる前に入れたもの・取り込んだもの）は、開いたり消したりしただけでは切らない
     /// そこへさらに文字を足そうとしたときは、足す前の文字のままにする
     static func limited(_ newValue: String, previous oldValue: String, maxLength: Int?) -> String {
         guard let maxLength, maxLength < newValue.count, oldValue.count < newValue.count else {
             return newValue
         }
-        return maxLength < oldValue.count ? oldValue : String(newValue.prefix(maxLength))
+        if maxLength < oldValue.count { return oldValue }
+        // 前後で一致する部分を除いた残りが、新しく入った文字（選んで置き換えた分は old 側に残る）
+        let old = Array(oldValue), new = Array(newValue)
+        var head = 0
+        while head < old.count, head < new.count, old[head] == new[head] { head += 1 }
+        var tail = 0
+        while tail < old.count - head, tail < new.count - head,
+              old[old.count - 1 - tail] == new[new.count - 1 - tail] { tail += 1 }
+        let inserted = new[head..<(new.count - tail)]
+        let room = max(0, maxLength - head - tail)
+        return String(new[..<head]) + String(inserted.prefix(room)) + String(new[(new.count - tail)...])
     }
 
     private func limitedText(_ newValue: String, previous oldValue: String) -> String {

@@ -21,6 +21,7 @@ struct ItemRowView: View {
     let compactsName: Bool
 
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @AppStorage(AppStorageKey.linkCheckWithStock) private var linkCheckWithStock: Bool = DEF_linkCheckWithStock
     @AppStorage(AppStorageKey.linkCheckOffWithZero) private var linkCheckOffWithZero: Bool = DEF_linkCheckOffWithZero
@@ -36,9 +37,9 @@ struct ItemRowView: View {
     @State private var rowFrame: CGRect?
     /// 数量カプセルの位置（グローバル座標）。数量パネルの吹き出しの先をここへ向ける
     @State private var quantityFrame: CGRect?
-    /// 数量（重量・カプセル）ボタンの幅。どちらのレイアウトでも測る
+    /// 数量（重量・カプセル）ボタンの測った幅。どちらのレイアウトでも測る
     /// （回り込みのときだけ測ると、下段へ切り替わったあと桁が減っても古い広い幅のままになり、回り込みに戻れないため）
-    @State private var quantityWidth: CGFloat = 0
+    @State private var measuredQuantityWidth: CGFloat = 0
     /// 名前の書き出し位置（チェックボタンの幅）。2行目のタグ・3行目のメモをここへそろえる
     @State private var nameIndent: CGFloat = 30
 
@@ -62,6 +63,15 @@ struct ItemRowView: View {
     private var nameLineLimit: Int? { nil }
     /// 1行レイアウトで名前に最低限残す幅（これも取れないほど数量が幅を取るときは2行レイアウトにする）
     private let itemNameMinWidth: CGFloat = 80
+    /// 数量ボタンの幅。測った幅と、文字から見積もった幅の大きい方
+    /// 測るのは表示のあとなので、最初の表示や桁が増えた直後は測った幅が足りない。見積もりで補い、名前と数量が重ならないようにする
+    private var quantityWidth: CGFloat {
+        max(measuredQuantityWidth,
+            ItemRowQuantityMetrics.estimatedWidth(weight: weightLabelText,
+                                                  quantity: quantityLabelText,
+                                                  capsulePadding: quantityHorizontalPadding,
+                                                  dynamicTypeSize: dynamicTypeSize))
+    }
     /// 回り込みレイアウトで数量が取る幅（ボタンの幅＋左の余白）
     private var quantityReservedWidth: CGFloat { quantityWidth + quantityLeadingPadding }
     /// 名前の最終行と数量のあいだの最小の空き
@@ -346,6 +356,30 @@ struct ItemRowView: View {
 
 }
 
+/// 作り置きした透明な画像（幅 → 画像）
+@MainActor private var spacerCache: [Int: UIImage] = [:]
+
+/// 数量ボタンの幅の見積もり（quantityButton の作りに合わせる）
+/// 重量：callout の数字＋caption の単位、間 6pt、カプセル：body の数字（スラッシュ前後 1pt ずつ）＋左右の余白、ボタンの左右 4pt ずつ
+enum ItemRowQuantityMetrics {
+    static func estimatedWidth(weight: String?, quantity: String, capsulePadding: CGFloat,
+                               dynamicTypeSize: DynamicTypeSize) -> CGFloat {
+        let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(dynamicTypeSize))
+        func width(_ text: String, _ style: UIFont.TextStyle) -> CGFloat {
+            guard !text.isEmpty else { return 0 }
+            let size = UIFont.preferredFont(forTextStyle: style, compatibleWith: traits).pointSize
+            let font = UIFont.monospacedDigitSystemFont(ofSize: size, weight: .regular)
+            return ceil((text as NSString).size(withAttributes: [.font: font]).width)
+        }
+        var total = width(quantity, .body) + (quantity.contains("/") ? 2 : 0) + capsulePadding * 2
+        if let weight {
+            let (number, unit) = RowSlashText.splitUnit(weight)
+            total += width(number, .callout) + width(unit, .caption1) + 6
+        }
+        return total + 8
+    }
+}
+
 private extension ItemRowView {
     /// 選択モードではオレンジのチェックトグルに差し替える
     var itemIconName: String {
@@ -391,19 +425,23 @@ private extension ItemRowView {
     /// 名前テキスト（ViewThatFits の両レイアウトで共通利用するため切り出し）
     /// - Parameter reservedWidth: 最終行の末尾に空ける幅（数量を重ねる場所）。0 なら空けない
     func itemNameView(reserving reservedWidth: CGFloat = 0) -> some View {
-        let name = item.name.isEmpty
-            ? Text("new.item")
-            : Text(trackedName)
+        let name: Text
+        if item.name.isEmpty {
+            name = Text("new.item")
+        } else if nameTracking == 0 {
+            // 字間を詰めないときは、1文字ずつ組み立てずにそのまま出す
+            name = Text(verbatim: limitedName)
+        } else {
+            name = Text(trackedName)
+        }
         var label = name
         if 0 < reservedWidth {
             // 空白（ここで改行できる）＋透明な画像。画像は文字と同じく幅を持つので、行末でも必ず折り返しの判定に入る
             // （字間で幅を取る方法は、行末の字間が数えられず数量と重なったため使わない）
-            // 文字列の式展開で組むと翻訳表に拾われるので、実行時に組み立てる
-            var parts = LocalizedStringKey.StringInterpolation(literalCapacity: 1, interpolationCount: 2)
-            parts.appendInterpolation(name)
-            parts.appendLiteral(" ")
-            parts.appendInterpolation(Image(uiImage: Self.clearSpacer(width: reservedWidth)))
-            label = Text(LocalizedStringKey(stringInterpolation: parts))
+            // Text の連結で組む（文字列の式展開で組むと翻訳表を引くので、訳し方しだいで空きの位置が変わってしまう）
+            label = name
+                + Text(verbatim: " ")
+                + Text(Image(uiImage: Self.clearSpacer(width: reservedWidth)))
         }
         return label
         .font(nameFont)
@@ -417,13 +455,17 @@ private extension ItemRowView {
         .accessibilityLabel(item.name.isEmpty ? Text("new.item") : Text(verbatim: item.name))
     }
 
-    /// 名前の最終行に空きを作る透明な画像（幅だけを持つ）
+    /// 名前の最終行に空きを作る透明な画像（幅だけを持つ）。幅ごとに作り置きして使い回す
     static func clearSpacer(width: CGFloat) -> UIImage {
+        let points = Int(max(1, width.rounded(.up)))
+        if let cached = spacerCache[points] { return cached }
         let format = UIGraphicsImageRendererFormat()
         format.opaque = false
         format.scale = 1
-        return UIGraphicsImageRenderer(size: CGSize(width: max(1, width.rounded(.up)), height: 1), format: format)
+        let image = UIGraphicsImageRenderer(size: CGSize(width: points, height: 1), format: format)
             .image { _ in }
+        spacerCache[points] = image
+        return image
     }
 
     /// 数量カプセルを1か所にまとめる
@@ -463,7 +505,7 @@ private extension ItemRowView {
         .buttonStyle(BorderlessButtonStyle())
         // 数量の幅は、回り込み・下段のどちらで出ていても測る
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
-            quantityWidth = width
+            measuredQuantityWidth = width
         }
         // スクショ撮影用: 数量部分（UIテストでタップして数量パネルを開く）
         .accessibilityIdentifier("itemRow_quantity")

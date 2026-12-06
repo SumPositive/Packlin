@@ -623,8 +623,9 @@ struct ItemSortListView: View {
             newItem = item
         }
 
-        // 新しいアイテムは名称から入力するので、詳細編集へ画面遷移する
+        // 新しいアイテムは名称から入力するので、詳細編集へ画面遷移し、名前の欄にフォーカスする
         if let newItem {
+            navigationStore.pendingNameFocusItemID = newItem.id
             openItemDetail(newItem)
         }
     }
