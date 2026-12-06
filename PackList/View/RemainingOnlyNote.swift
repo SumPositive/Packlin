@@ -34,45 +34,6 @@ struct RemainingOnlyNote: View {
     }
 }
 
-/// 絞り込みの切り替えボタン（グループ式のアイテム一覧の上に置く）
-/// 押すたびに 全部 → 未チェックだけ → 不足だけ と回る（目印は RemainingOnlyIcon）
-struct RemainingOnlyToggle: View {
-    @Binding var filter: RemainingFilter
-
-    var body: some View {
-        Button {
-            withAnimation(.snappy(duration: 0.25)) {
-                filter = filter.next
-            }
-        } label: {
-            Label {
-                Text(filter.title)
-            } icon: {
-                RemainingOnlyIcon(filter: filter, size: 20)
-            }
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(filter.tint)
-                .lineLimit(1)
-                .fixedSize()
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background(
-                    Capsule(style: .continuous)
-                        .fill(filter.isActive ? filter.tint.opacity(EditStyle.actionFillOpacity) : Color.clear)
-                )
-                .overlay(
-                    Capsule(style: .continuous)
-                        .strokeBorder(filter.tint.opacity(0.5), lineWidth: 1)
-                )
-                .contentShape(Capsule())
-        }
-        .buttonStyle(.borderless)
-        .accessibilityHint(Text("remaining.filter.hint"))
-        .sensoryFeedback(.selection, trigger: filter)
-        .cappedAtLargeFontSize()
-    }
-}
-
 /// 絞り込みの目印。一覧の行の左に出る記号（✔︎ ◎ ○）を三角形に並べ、表示する記号だけを濃く出す
 ///  上：✔︎（チェック済み）／左下：◎（充足）／右下：○（不足）
 ///  すべて表示：3つとも青／未チェックだけ：✔︎ を薄く／不足だけ：○ だけオレンジ、ほかを薄く

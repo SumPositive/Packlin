@@ -17,7 +17,7 @@ Pack- und Gruppenzeilen zeigen den Fortschritt als schmalen Balken.
 Gewicht und Anzahl stehen in Kapseln: blau, wenn alles da ist, orange, wenn etwas fehlt.
 
 ■ Nur nicht abgehakte oder fehlende anzeigen
-In der Objektliste wechselt eine Taste zwischen „Alle anzeigen“, „Nur nicht abgehakte“ und „Nur fehlende“.
+In der Objektübersicht wechselt eine Taste zwischen „Alle anzeigen“, „Nur nicht abgehakte“ und „Nur fehlende“.
 
 ■ Name für den Bestand wählbar
 In den Einstellungen unter „Name für die vorhandene Anzahl“ wählst du Bereitgelegt, Vorbereitet, Vorhanden oder Bestand. Standard ist Bereitgelegt.

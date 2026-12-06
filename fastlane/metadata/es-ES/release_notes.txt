@@ -17,7 +17,7 @@ Las filas de packs y grupos muestran el avance con una barra fina.
 El peso y las cantidades aparecen en cápsulas: azul si está completo, naranja si falta algo.
 
 ■ Ver solo sin marcar o lo que falta
-En la lista de ítems, un botón cambia entre «Mostrar todo», «Solo sin marcar» y «Solo lo que falta».
+En la vista de ítems, un botón cambia entre «Mostrar todo», «Solo sin marcar» y «Solo lo que falta».
 
 ■ Elige cómo llamar al stock
 En Ajustes, en «Nombre de la cantidad que tienes», elige Listos, Preparados, Disponibles o Stock. Por defecto es Listos.

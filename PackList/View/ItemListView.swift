@@ -20,8 +20,6 @@ struct ItemListView: View {
     @AppStorage(AppStorageKey.displayMode) private var displayMode: DisplayMode = .default
     @AppStorage(AppStorageKey.fontScale) private var fontScale: FontScale = .default
     @AppStorage(AppStorageKey.rowTextLines) private var rowTextLines: RowTextLines = .default
-    /// 残り（未チェックで必要数のあるもの）だけを表示する。アイテム縦覧と共通
-    @AppStorage(AppStorageKey.itemListRemainingFilter) private var remainingFilter: RemainingFilter = .all
     // 不揮発保存：単体移動とまとめて移動で前回の移動先を共有する
     @AppStorage("itemEdit.move.lastPackID") private var lastMovePackID: String = ""
     @AppStorage("itemEdit.move.lastGroupID") private var lastMoveGroupID: String = ""
@@ -46,15 +44,6 @@ struct ItemListView: View {
     /// DBからソートして取得する（group.child は.order昇順）
     private var sortedItems: [M3Item] {
         group.child.sorted { $0.order < $1.order }
-    }
-
-    /// 一覧に出すアイテム（残りだけ表示中は、チェック済みと必要数0を隠す）
-    private var visibleItems: [M3Item] {
-        remainingFilter.isActive ? sortedItems.filter(remainingFilter.matches) : sortedItems
-    }
-    /// 残りだけ表示で隠れているアイテムの数
-    private var hiddenItemCount: Int {
-        remainingFilter.isActive ? sortedItems.count - visibleItems.count : 0
     }
 
     private var rowHeight: CGFloat { appRowHeight(fontScale) }
@@ -105,22 +94,7 @@ struct ItemListView: View {
             ScrollViewReader { scrollProxy in
                 List {
                     Section {
-                        // 残りだけ表示の切り替え（アイテムがあるときだけ）
-                        if !sortedItems.isEmpty {
-                            HStack {
-                                Spacer()
-                                RemainingOnlyToggle(filter: $remainingFilter)
-                            }
-                            .padding(.vertical, 6)
-                            .padding(.trailing, 4)
-                            .disabled(isBulkMoveMode)
-                            .listRowSeparator(.hidden)
-                            .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
-                            .listRowBackground(COLOR_ROW_BACK)
-                            .moveDisabled(true)
-                        }
-
-                        ForEach(visibleItems) { item in
+                        ForEach(sortedItems) { item in
                             NavigationLink(
                                 value: AppDestination.itemEdit(
                                     packID: pack.id,
@@ -145,17 +119,7 @@ struct ItemListView: View {
                             .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
                             .listRowBackground(COLOR_ROW_BACK)
                         }
-                        // 残りだけ表示中は並びの一部しか見えないので、ドラッグで並べ替えない
-                        .onMove(perform: remainingFilter.isActive ? nil : moveItem)
-
-                        // 残りだけ表示中：「未チェックだけを表示」（全部隠れたら「未チェックはありません」も）
-                        if 0 < hiddenItemCount {
-                            RemainingOnlyNote(filter: remainingFilter, hasRemaining: !visibleItems.isEmpty)
-                                .listRowSeparator(.hidden)
-                                .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
-                                .listRowBackground(COLOR_ROW_BACK)
-                                .moveDisabled(true)
-                        }
+                        .onMove(perform: moveItem)
 
                         AppendAtEndRowView(systemImage: "plus.circle",
                                            fontScale: fontScale,

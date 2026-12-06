@@ -17,7 +17,7 @@ Le righe di pack e gruppi mostrano l'avanzamento con una barra sottile.
 Peso e quantità compaiono in capsule: blu quando è completo, arancione quando manca qualcosa.
 
 ■ Mostra solo non spuntati o mancanti
-Nella lista degli elementi, un pulsante passa da «Mostra tutto» a «Solo non spuntati» e a «Solo mancanti».
+Nella vista elementi, un pulsante passa da «Mostra tutto» a «Solo non spuntati» e a «Solo mancanti».
 
 ■ Scegli come chiamare le scorte
 In Impostazioni, alla voce «Nome della quantità che hai», scegli Pronti, Preparati, Disponibili o Scorte. L'impostazione predefinita è Pronti.

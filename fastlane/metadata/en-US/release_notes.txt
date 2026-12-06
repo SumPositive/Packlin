@@ -17,7 +17,7 @@ Pack and group rows show your progress as a thin bar.
 Weight and counts appear in capsules: blue when ready, orange when short.
 
 ■ Show only unchecked or short items
-In the item list, a button switches between "Show all", "Unchecked only", and "Short only".
+In Item Browse, a button switches between "Show all", "Unchecked only", and "Short only".
 
 ■ Choose a name for "Stock count"
 Under "Name for the count you have" in Settings, choose Ready, Prepared, On-hand, or Stock count. Ready count is the default.
