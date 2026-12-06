@@ -1,9 +1,28 @@
-Korrekturen in 3.5.1
+Neu in 3.6.0
 
-■ Backups behalten die Reihenfolge der Packs
-Beim Wiederherstellen eines Backups konnte sich die Reihenfolge der Packs umkehren.
-Jetzt kommen die Packs unabhängig von der Einstellung „Hinzufügeposition“ in der Reihenfolge zurück, in der sie exportiert wurden.
+■ Weiter hinzufügen
+Gib einen Objektnamen ein und drücke Return, um direkt ein neues Objekt anzulegen. Die Tastatur bleibt offen, sodass du alles eintippen kannst, was dir einfällt.
 
-■ Zuverlässigere Übernahme aus früheren Versionen
-Konnten Listen aus einer früheren Version nicht ins neue Format übernommen werden, galten sie manchmal als erledigt und wurden nie wieder geladen.
-Jetzt weist die App beim Start darauf hin. Deine alten Daten bleiben erhalten, und die App versucht es erneut, wenn du sie ganz beendest und wieder öffnest.
+■ Namensvorschläge
+Beim Tippen erscheinen Objektnamen aus deinen anderen Packs als Vorschläge. Wählst du einen, werden auch Gewicht pro Objekt, benötigte Anzahl und Tags übernommen.
+
+■ Neue Bearbeitungsansichten
+Die Bearbeitung von Pack, Gruppe und Objekt zeigt jetzt zuerst den Inhalt. „Zurück“ und „Weiter“ bei Objekten bleiben unten am Bildschirm.
+Bei einem Objekt setzt „Auffüllen“ die bereitgelegte Anzahl auf die benötigte Anzahl, „Leeren“ setzt sie auf 0 zurück.
+Bei Pack und Gruppe setzt oder entfernt „Alle abhaken“ bzw. „Alle abwählen“ die Häkchen aller enthaltenen Objekte auf einmal.
+In den Einstellungen unter „Design der Bearbeitung“ kannst du zum klassischen Design wechseln. Wer eine frühere Version genutzt hat, startet mit dem klassischen Design.
+
+■ Übersichtlichere Zeilen
+Pack- und Gruppenzeilen zeigen den Fortschritt als schmalen Balken.
+Gewicht und Anzahl stehen in Kapseln: blau, wenn alles da ist, orange, wenn etwas fehlt.
+
+■ Nur nicht abgehakte oder fehlende anzeigen
+In der Objektliste wechselt eine Taste zwischen „Alle anzeigen“, „Nur nicht abgehakte“ und „Nur fehlende“.
+
+■ Name für den Bestand wählbar
+In den Einstellungen unter „Name für die vorhandene Anzahl“ wählst du Bereitgelegt, Vorbereitet, Vorhanden oder Bestand. Standard ist Bereitgelegt.
+
+■ Weitere Verbesserungen
+Nach dem Kopieren oder Löschen erscheint das Ergebnis kurz oben am Bildschirm.
+VoiceOver liest bei den Mengentasten jetzt Feldname und Einheit vor.
+Kleine Anpassungen an der Darstellung.

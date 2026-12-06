@@ -1,9 +1,28 @@
-Fixes in 3.5.1
+New in 3.6.0
 
-■ Backups keep your pack order
-Restoring a backup could reverse the order of your packs.
-Packs now come back in the order they were exported, regardless of the "Add position" setting.
+■ Keep adding
+Type an item name and press Return to move straight to a new item. The keyboard stays up, so you can enter things as they come to mind.
 
-■ More reliable upgrade from earlier versions
-If lists from an earlier version couldn't be moved to the new format, they could be treated as done and never loaded again.
-The app now tells you at launch when this happens. Your old data is kept, and the app tries again after you fully quit and reopen it.
+■ Name suggestions
+While you type, item names from your other packs appear as suggestions. Pick one to bring over its weight per item, required count, and tags too.
+
+■ New edit screens
+The pack, group, and item edit screens now show the contents first. Back and Next for items stay at the bottom of the screen.
+For an item, "Fill" sets the ready count to the required count, and "Empty" sets it back to 0.
+For a pack or group, "Check all" and "Uncheck all" check the items inside at once.
+You can switch back to the classic design under "Edit screen design" in Settings. If you used an earlier version, you start with the classic design.
+
+■ Easier-to-read rows
+Pack and group rows show your progress as a thin bar.
+Weight and counts appear in capsules: blue when ready, orange when short.
+
+■ Show only unchecked or short items
+In the item list, a button switches between "Show all", "Unchecked only", and "Short only".
+
+■ Choose a name for "Stock count"
+Under "Name for the count you have" in Settings, choose Ready, Prepared, On-hand, or Stock count. Ready count is the default.
+
+■ Other improvements
+After you copy or delete something, the result appears briefly at the top of the screen.
+VoiceOver now reads the field name and unit for the count buttons.
+Small display adjustments.

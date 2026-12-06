@@ -6,14 +6,19 @@ Mit Gruppen ordnest du genau in drei Ebenen: Pack (Tasche), Gruppe (Beutel) und 
 Neue Packs beginnen mit Tags, und du kannst jederzeit wechseln. Beim Wechsel von Gruppen zu Tags wird jeder Gruppenname als Tag an seine Objekte gehängt.
 
 ■ Nach Tag filtern
-In der Objektübersicht wählst du einen Tag, um die Liste einzugrenzen, oder suchst nach Tag und Objektname. Sortiere nach nicht abgehakt, fehlender Anzahl, fehlendem Gewicht oder Bestandsgewicht, auf- oder absteigend. Das Gesamtgewicht der angezeigten Objekte siehst du auf einen Blick.
+In der Objektübersicht wählst du einen Tag, um die Liste einzugrenzen, oder suchst nach Tag und Objektname. Sortiere nach nicht abgehakt, fehlender Anzahl, fehlendem Gewicht oder bereitgelegtem Gewicht, auf- oder absteigend. Du kannst auch nur nicht abgehakte oder nur fehlende Objekte anzeigen. Das Gesamtgewicht der angezeigten Objekte siehst du auf einen Blick.
 
 ■ Mehrere bearbeiten
 Wähle Objekte aus und füge Tags hinzu oder entferne sie, kopiere sie in ein anderes Pack oder lösche sie, alles auf einmal.
 
 ■ Abhaken und Mengen verwalten
-Hake jedes Objekt ab und erfasse benötigte Anzahl und Bestand. Gib ein Einzelgewicht (g) ein, und die App summiert das Gewicht deines gesamten Gepäcks automatisch. Gewichte ab 1.000 g können in kg angezeigt werden.
+Hake jedes Objekt ab und erfasse benötigte und bereitgelegte Anzahl. Mit „Auffüllen“ setzt du die bereitgelegte Anzahl sofort auf die benötigte. Statt „Bereitgelegt“ kannst du auch „Vorbereitet“, „Vorhanden“ oder „Bestand“ wählen. Gib ein Einzelgewicht (g) ein, und die App summiert das Gewicht deines gesamten Gepäcks automatisch. Gewichte ab 1.000 g können in kg angezeigt werden.
 Ändere Mengen mit Stepper oder Drehregler, oder tippe auf eine Zahl, um sie auf einem Ziffernblock mit Rechner einzugeben.
+Pack- und Gruppenzeilen zeigen einen Fortschrittsbalken, damit du auf einen Blick siehst, wie weit du bist.
+
+■ Schnell eingeben
+Gib einen Objektnamen ein und drücke Return, um direkt ein neues Objekt anzulegen. Die Tastatur bleibt offen, sodass du alles eintippen kannst, was dir einfällt.
+Beim Tippen erscheinen Objektnamen aus deinen anderen Packs als Vorschläge. Wählst du einen, werden auch Gewicht pro Objekt, benötigte Anzahl und Tags übernommen.
 
 ■ Rückgängig / Wiederholen
 Keine Bestätigungsdialoge und keine Sichern-Taste, damit du zügig arbeiten kannst. Vertippt? Mache bis zu 10 Schritte rückgängig.

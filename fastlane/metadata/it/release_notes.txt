@@ -1,9 +1,28 @@
-Correzioni nella 3.5.1
+Novità della 3.6.0
 
-■ I backup mantengono l’ordine dei pack
-Il ripristino di un backup poteva invertire l’ordine dei pack.
-Ora i pack tornano nell’ordine in cui sono stati esportati, qualunque sia l’impostazione «Posizione di aggiunta».
+■ Aggiungi di seguito
+Scrivi il nome di un elemento e premi Invio per passare subito a un nuovo elemento. La tastiera resta aperta, così puoi annotare le cose man mano che ti vengono in mente.
 
-■ Passaggio più affidabile dalle versioni precedenti
-Se gli elenchi di una versione precedente non potevano essere convertiti nel nuovo formato, a volte venivano considerati già convertiti e non venivano più caricati.
-Ora l’app ti avvisa all’avvio. I vecchi dati restano conservati e l’app riprova quando la chiudi del tutto e la riapri.
+■ Nomi suggeriti
+Mentre scrivi, compaiono come suggerimenti i nomi degli elementi dei tuoi altri pack. Scegliendone uno si riprendono anche peso per elemento, quantità necessaria e tag.
+
+■ Nuove schermate di modifica
+Le schermate di modifica di pack, gruppo ed elemento mostrano prima il contenuto. «Indietro» e «Avanti» degli elementi restano fissi in basso.
+Per un elemento, «Completa» porta la quantità pronta a quella necessaria e «Svuota» la riporta a 0.
+Per un pack o un gruppo, «Spunta tutto» e «Deseleziona tutto» agiscono in una volta sugli elementi contenuti.
+Puoi tornare al design classico in Impostazioni, alla voce «Design di modifica». Se usavi una versione precedente, parti con il design classico.
+
+■ Righe più leggibili
+Le righe di pack e gruppi mostrano l'avanzamento con una barra sottile.
+Peso e quantità compaiono in capsule: blu quando è completo, arancione quando manca qualcosa.
+
+■ Mostra solo non spuntati o mancanti
+Nella lista degli elementi, un pulsante passa da «Mostra tutto» a «Solo non spuntati» e a «Solo mancanti».
+
+■ Scegli come chiamare le scorte
+In Impostazioni, alla voce «Nome della quantità che hai», scegli Pronti, Preparati, Disponibili o Scorte. L'impostazione predefinita è Pronti.
+
+■ Altri miglioramenti
+Dopo una copia o un'eliminazione, il risultato compare per un attimo in alto nello schermo.
+VoiceOver ora legge il nome del campo e l'unità per i pulsanti delle quantità.
+Piccoli ritocchi alla visualizzazione.

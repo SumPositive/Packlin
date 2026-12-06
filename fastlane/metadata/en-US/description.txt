@@ -6,14 +6,19 @@ With Groups, you sort strictly in three layers: Pack (bag), Group (pouch), and I
 New packs start with Tags, and you can switch at any time. When you switch from Groups to Tags, each group name is attached to its items as a tag.
 
 ■ Filter by tag
-In Item browse, choose a tag to narrow down the list, or search by tag and item name. Sort by unchecked, shortage count, shortage weight, or stock weight, in ascending or descending order. The total weight of the items shown is always at a glance.
+In Item browse, choose a tag to narrow down the list, or search by tag and item name. Sort by unchecked, shortage count, shortage weight, or ready weight, in ascending or descending order. You can also show only unchecked items or only short items. The total weight of the items shown is always at a glance.
 
 ■ Bulk edit
 Select items and add or remove tags, copy them to another pack, or delete them, all at once.
 
 ■ Checking and quantity management
-Check off each item and record required and stock counts. Add a per-item weight (g) and the app automatically totals the weight of your whole load. Weights of 1,000 g or more can be shown in kg.
+Check off each item and record required and ready counts. Tap "Fill" to bring the ready count up to the required count. You can also call the ready count Prepared, On-hand, or Stock count. Add a per-item weight (g) and the app automatically totals the weight of your whole load. Weights of 1,000 g or more can be shown in kg.
 Adjust counts with a stepper or a dial, or tap a number to type it on a keypad with a built-in calculator.
+Pack and group rows show a progress bar, so you can see at a glance how far along you are.
+
+■ Quick entry
+Type an item name and press Return to move straight to a new item. The keyboard stays up, so you can enter things as they come to mind.
+While you type, item names from your other packs appear as suggestions. Pick one to bring over its weight per item, required count, and tags too.
 
 ■ Undo / Redo
 No confirmation dialogs and no Save button, so you can work fast. Made a mistake? Undo up to 10 steps back.

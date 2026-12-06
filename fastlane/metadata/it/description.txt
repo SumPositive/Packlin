@@ -6,14 +6,19 @@ Con i Gruppi, ordini in modo rigoroso su tre livelli: Pack (borsa), Gruppo (poch
 I nuovi pack iniziano con i Tag e puoi cambiare in qualsiasi momento. Passando dai Gruppi ai Tag, il nome di ogni gruppo viene aggiunto come tag ai suoi elementi.
 
 ■ Filtra per tag
-Nella vista elementi, scegli un tag per restringere la lista, oppure cerca per tag e nome dell'elemento. Ordina per non spuntati, quantità mancante, peso mancante o peso disponibile, in ordine crescente o decrescente. Il peso totale degli elementi mostrati è sempre a colpo d'occhio.
+Nella vista elementi, scegli un tag per restringere la lista, oppure cerca per tag e nome dell'elemento. Ordina per non spuntati, quantità mancante, peso mancante o peso pronto, in ordine crescente o decrescente. Puoi anche mostrare solo gli elementi non spuntati o solo quelli mancanti. Il peso totale degli elementi mostrati è sempre a colpo d'occhio.
 
 ■ Modifica multipla
 Seleziona gli elementi e aggiungi o rimuovi tag, copiali in un altro pack o eliminali, tutto in una volta.
 
 ■ Spunta e gestione delle quantità
-Spunta ogni elemento e registra quantità necessaria e disponibile. Inserisci il peso unitario (g) e l'app calcola automaticamente il peso di tutto il bagaglio. I pesi da 1.000 g in su possono essere mostrati in kg.
+Spunta ogni elemento e registra quantità necessaria e pronta. Con «Completa» la quantità pronta passa subito a quella necessaria. Al posto di «Pronti» puoi scegliere «Preparati», «Disponibili» o «Scorte». Inserisci il peso unitario (g) e l'app calcola automaticamente il peso di tutto il bagaglio. I pesi da 1.000 g in su possono essere mostrati in kg.
 Regola le quantità con uno stepper o una ghiera, oppure tocca un numero per inserirlo su un tastierino con calcolatrice.
+Le righe di pack e gruppi mostrano una barra di avanzamento, per vedere a colpo d'occhio a che punto sei.
+
+■ Inserimento rapido
+Scrivi il nome di un elemento e premi Invio per passare subito a un nuovo elemento. La tastiera resta aperta, così puoi annotare le cose man mano che ti vengono in mente.
+Mentre scrivi, compaiono come suggerimenti i nomi degli elementi dei tuoi altri pack. Scegliendone uno si riprendono anche peso per elemento, quantità necessaria e tag.
 
 ■ Annulla / Ripeti
 Nessuna finestra di conferma e nessun pulsante Salva, così lavori in fretta. Hai sbagliato? Annulla fino a 10 passaggi.

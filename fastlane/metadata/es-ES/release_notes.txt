@@ -1,9 +1,28 @@
-Correcciones en 3.5.1
+Novedades de la 3.6.0
 
-■ Las copias de seguridad mantienen el orden de los packs
-Al restaurar una copia de seguridad, el orden de los packs podía invertirse.
-Ahora los packs vuelven en el orden en que se exportaron, sin importar el ajuste «Posición de inserción».
+■ Seguir añadiendo
+Escribe el nombre de un ítem y pulsa Intro para pasar directamente a uno nuevo. El teclado sigue abierto, así que puedes anotar las cosas según se te ocurren.
 
-■ Paso más fiable desde versiones anteriores
-Si las listas de una versión anterior no se podían pasar al nuevo formato, a veces se daban por pasadas y no se volvían a cargar.
-Ahora la app te avisa al abrirse. Tus datos antiguos se conservan y la app lo vuelve a intentar cuando la cierras del todo y la abres de nuevo.
+■ Sugerencias de nombres
+Mientras escribes, aparecen como sugerencias nombres de ítems de tus otros packs. Al elegir uno, también se copian el peso por ítem, la cantidad necesaria y las etiquetas.
+
+■ Nuevas pantallas de edición
+Las pantallas de edición de pack, grupo e ítem muestran primero el contenido. «Anterior» y «Siguiente» de los ítems quedan fijos abajo.
+En un ítem, «Completar» iguala la cantidad lista a la necesaria y «Vaciar» la vuelve a 0.
+En un pack o grupo, «Marcar todo» y «Desmarcar todo» marcan o desmarcan a la vez los ítems que contiene.
+Puedes volver al diseño clásico en Ajustes, en «Diseño de edición». Si usabas una versión anterior, empiezas con el diseño clásico.
+
+■ Filas más claras
+Las filas de packs y grupos muestran el avance con una barra fina.
+El peso y las cantidades aparecen en cápsulas: azul si está completo, naranja si falta algo.
+
+■ Ver solo sin marcar o lo que falta
+En la lista de ítems, un botón cambia entre «Mostrar todo», «Solo sin marcar» y «Solo lo que falta».
+
+■ Elige cómo llamar al stock
+En Ajustes, en «Nombre de la cantidad que tienes», elige Listos, Preparados, Disponibles o Stock. Por defecto es Listos.
+
+■ Otras mejoras
+Al duplicar o eliminar algo, el resultado aparece un momento en la parte superior de la pantalla.
+VoiceOver ahora lee el nombre del campo y la unidad en los botones de cantidad.
+Pequeños ajustes de visualización.

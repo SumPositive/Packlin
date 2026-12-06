@@ -6,14 +6,19 @@ Avec les Groupes, vous classez de façon stricte en trois niveaux : Pack (sac), 
 Les nouveaux packs commencent avec les Tags, et vous pouvez changer à tout moment. En passant des Groupes aux Tags, le nom de chaque groupe est ajouté comme tag à ses éléments.
 
 ■ Filtrer par tag
-Dans la vue des éléments, choisissez un tag pour affiner la liste, ou cherchez par tag et nom d'élément. Triez par non cochés, quantité manquante, poids manquant ou poids en stock, dans l'ordre croissant ou décroissant. Le poids total des éléments affichés se voit d'un coup d'œil.
+Dans la vue des éléments, choisissez un tag pour affiner la liste, ou cherchez par tag et nom d'élément. Triez par non cochés, quantité manquante, poids manquant ou poids prêt, dans l'ordre croissant ou décroissant. Vous pouvez aussi n'afficher que les éléments non cochés ou manquants. Le poids total des éléments affichés se voit d'un coup d'œil.
 
 ■ Modifier plusieurs
 Sélectionnez des éléments et ajoutez ou retirez des tags, copiez-les dans un autre pack ou supprimez-les, en une seule fois.
 
 ■ Cocher et gérer les quantités
-Cochez chaque élément et notez les quantités nécessaires et en stock. Ajoutez un poids unitaire (g) et l'app calcule automatiquement le poids de tous vos bagages. Les poids de 1 000 g ou plus peuvent s'afficher en kg.
+Cochez chaque élément et notez les quantités nécessaire et prête. « Compléter » aligne aussitôt la quantité prête sur la quantité nécessaire. Au lieu de « Prêts », vous pouvez choisir « Préparés », « Disponibles » ou « Stock ». Ajoutez un poids unitaire (g) et l'app calcule automatiquement le poids de tous vos bagages. Les poids de 1 000 g ou plus peuvent s'afficher en kg.
 Réglez les quantités avec un stepper ou une molette, ou touchez un nombre pour le saisir sur un pavé numérique avec calculatrice.
+Les lignes de pack et de groupe affichent une barre d'avancement pour voir d'un coup d'œil où vous en êtes.
+
+■ Saisie rapide
+Saisissez le nom d'un élément et appuyez sur Retour pour passer aussitôt à un nouvel élément. Le clavier reste ouvert : notez les choses au fil des idées.
+Pendant la saisie, des noms d'éléments de vos autres packs sont proposés. En choisir un reprend aussi le poids par élément, la quantité nécessaire et les tags.
 
 ■ Annuler / Rétablir
 Ni boîte de confirmation ni bouton Enregistrer : vous travaillez vite. Une erreur ? Annulez jusqu'à 10 étapes.
