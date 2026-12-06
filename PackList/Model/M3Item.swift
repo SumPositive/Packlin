@@ -165,3 +165,23 @@ final class M3Item {
         return result
     }
 }
+
+/// アイテムの中身の写し（名前とIDと並び順は除く）
+/// 続けて追加で作ったアイテムを、空欄のまま終えたときに消してよいか（作ったときから変えていないか）を比べる
+struct M3ItemContent: Equatable {
+    let memo: String
+    let weight: Int
+    let stock: Int
+    let need: Int
+    let check: Bool
+    let tags: [String]
+
+    init(_ item: M3Item) {
+        memo = item.memo
+        weight = item.weight
+        stock = item.stock
+        need = item.need
+        check = item.check
+        tags = item.tags
+    }
+}

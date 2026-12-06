@@ -45,7 +45,8 @@ struct ItemEditView: View {
     /// 増やすと名前の欄を入力中に戻す（候補を選んだあとも続けて入力できるように）
     @State private var nameRefocusRequest = 0
     /// 改行で続けて追加したアイテムと、その前のアイテム（空のまま改行したら追加をやめて前に戻る）
-    @State private var continuousAdd: (addedID: M3Item.ID, previousID: M3Item.ID)?
+    /// 続けて追加したアイテムと、その前のアイテム。initial は作ったときの中身（空欄のまま終えたかを比べる）
+    @State private var continuousAdd: (addedID: M3Item.ID, previousID: M3Item.ID, initial: M3ItemContent)?
     @AppStorage(AppStorageKey.weightDisplayInKg) private var weightDisplayInKg: Bool = DEF_weightDisplayInKg
     @Query(sort: [SortDescriptor(\M1Pack.order)]) private var packs: [M1Pack]
     // PackListViewと同じ表示モードを共有し、初心者向け説明の表示を切り替える
@@ -1069,7 +1070,7 @@ struct ItemEditView: View {
         guard let added = insertNewItem(at: { items in
             (items.firstIndex { $0.id == previousID } ?? (items.count - 1)) + 1
         }) else { return }
-        continuousAdd = (addedID: added.id, previousID: previousID)
+        continuousAdd = (addedID: added.id, previousID: previousID, initial: M3ItemContent(added))
         // 新しいアイテムの名前をそのまま入力できるようにする
         focusedField = .name
     }
@@ -1078,9 +1079,10 @@ struct ItemEditView: View {
     private func finishContinuousAdd() {
         focusedField = nil
         defer { continuousAdd = nil }
-        // 続けて追加したばかりで、何も入れていないアイテムだけを消す
+        // 続けて追加したばかりで、作ったときから何も変えていないアイテムだけを消す
+        // （名前のほか、メモ・個重量・用意数・必要数・チェック・タグのどれかを変えていたら残す）
         guard let continuousAdd, continuousAdd.addedID == item.id,
-              item.memo.isEmpty, item.weight == 0, item.stock == 0, !item.check,
+              M3ItemContent(item) == continuousAdd.initial,
               let previous = group.child.first(where: { $0.id == continuousAdd.previousID }) else { return }
         let emptyItem = item
         history.perform(context: modelContext) {
