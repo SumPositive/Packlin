@@ -1101,9 +1101,12 @@ struct ItemEditView: View {
             item.need = suggestion.need
         }
         // タグは、このパックにあるものだけを足す（ほかのパックのタグを持ち込まない）
+        // 既存のタグ追加と同じく sanitizedTags に通し、1アイテムのタグ数の上限・重複・文字数を守る
         let packTags = Set(pack.allTags)
-        for tag in suggestion.tags where packTags.contains(tag) && !item.tags.contains(tag) {
-            item.tags.append(tag)
+        let addedTags = suggestion.tags.filter { packTags.contains($0) }
+        let merged = M3Item.sanitizedTags(item.tags + addedTags)
+        if merged != item.tags {
+            item.tags = merged
         }
         // キーボードを閉じずに名前の欄のままにして、続けて入力（改行で次へ）できるようにする
         focusedField = .name

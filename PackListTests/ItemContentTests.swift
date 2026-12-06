@@ -87,4 +87,20 @@ struct ItemContentTests {
             #expect(M3ItemContent(item) != initial)
         }
     }
+
+    // MARK: - 名前の候補のタグ（sanitizedTags で上限を守る）
+
+    @Test("タグが上限まであるアイテムに候補のタグを足しても、上限を超えない")
+    func suggestionTagsRespectLimit() {
+        let full = (1...APP_MAX_ITEM_TAGS).map { "tag\($0)" }
+        let merged = M3Item.sanitizedTags(full + ["候補"])
+        #expect(merged.count == APP_MAX_ITEM_TAGS)
+        #expect(merged == full)
+    }
+
+    @Test("候補のタグがすでにあれば、重ねて足さない")
+    func suggestionTagsNoDuplicate() {
+        let merged = M3Item.sanitizedTags(["衣類"] + ["衣類", "洗面"])
+        #expect(merged == ["衣類", "洗面"])
+    }
 }
