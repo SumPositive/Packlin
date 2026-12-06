@@ -14,11 +14,14 @@ struct ItemBrowseFilter: Equatable {
     var tag: String?
     var isUntagged = false
     var keyword = ""
+    /// 全部／未チェックだけ／不足だけ
+    var remaining: RemainingFilter = .all
 
-    var isActive: Bool { tag != nil || isUntagged || !keyword.isEmpty }
+    var isActive: Bool { tag != nil || isUntagged || !keyword.isEmpty || remaining.isActive }
 
     /// アイテムが条件に合うか
     func matches(_ item: M3Item) -> Bool {
+        if !remaining.matches(item) { return false }
         if let tag, !item.tags.contains(tag) { return false }
         if isUntagged, !item.tags.isEmpty { return false }
         guard !keyword.isEmpty else { return true }

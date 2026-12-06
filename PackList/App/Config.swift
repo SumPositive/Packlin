@@ -333,6 +333,8 @@ enum AppStorageKey {
     static let editLayoutRecommendPending = "setting.editLayout.recommendPending"
     // 手元にある数の呼び方（在庫数／用意数／準備数／所持数）
     static let stockTerm = "setting.stockTerm"
+    // アイテム一覧・縦覧で、残り（未チェックで必要数のあるもの）だけを表示する
+    static let itemListRemainingFilter = "itemList.remainingFilter"
 }
 
 //-------------------------------------- 公開パック（モチメモ）

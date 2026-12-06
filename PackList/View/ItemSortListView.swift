@@ -23,6 +23,8 @@ struct ItemSortListView: View {
     @AppStorage(AppStorageKey.rowTextLines) private var rowTextLines: RowTextLines = .default
     /// 手元にある数の呼び方（変えたら並べ替えの条件名・ヘルプを描き直す）
     @AppStorage(AppStorageKey.stockTerm) private var stockTerm: StockTerm = .default
+    /// 残り（未チェックで必要数のあるもの）だけを表示する。グループ式のアイテム一覧と共通
+    @AppStorage(AppStorageKey.itemListRemainingFilter) private var remainingFilter: RemainingFilter = .all
 
     @State private var canUndo = false
     @State private var canRedo = false
@@ -106,7 +108,15 @@ struct ItemSortListView: View {
         ItemBrowseFilter(packID: pack.id,
                          tag: selectedTag,
                          isUntagged: isUntaggedSelected,
-                         keyword: trimmedSearchText)
+                         keyword: trimmedSearchText,
+                         remaining: remainingFilter)
+    }
+
+    /// 残りだけ表示で隠れているアイテムの数（ほかの絞り込みに合うものだけ数える）
+    private var hiddenByRemainingOnlyCount: Int {
+        var filter = currentFilter
+        filter.remaining = .all
+        return displayedItems.filter { filter.matches($0) && !remainingFilter.matches($0) }.count
     }
 
     private var filteredItems: [M3Item] {
@@ -270,6 +280,14 @@ struct ItemSortListView: View {
                         }
                         // 指定順だけドラッグで並べ替える（ほかの条件はソート結果なので動かせない）
                         .onMove(perform: canReorderByDrag ? moveItems : nil)
+
+                        // 残りだけ表示中：「未チェックだけを表示」（全部隠れたら「未チェックはありません」も）
+                        if remainingFilter.isActive, 0 < hiddenByRemainingOnlyCount {
+                            RemainingOnlyNote(filter: remainingFilter, hasRemaining: !filteredItems.isEmpty)
+                                .listRowSeparator(.hidden)
+                                .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 8))
+                                .listRowBackground(COLOR_ROW_BACK)
+                        }
 
                         // タグ式はグループ一覧が無いので、ここからアイテムを追加する
                         if isTagMode {
@@ -973,16 +991,17 @@ struct ItemSortListView: View {
     }
 
     /// 並べ替え条件の右の丸ボタン（昇順/降順、指定順の (?)）。プルダウンと同じ見た目の真円で囲む
-    private func sortSideCircle(_ icon: some View, color: Color) -> some View {
+    /// fill：丸の塗り（nil ならほかの丸ボタンと同じ白）
+    private func sortSideCircle(_ icon: some View, color: Color, fill: Color? = nil) -> some View {
         icon
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(color)
             .frame(width: 36, height: 36)
             .background(
-                Circle().fill(AZPickerStyle.form.panelBackground)
+                Circle().fill(fill ?? AZPickerStyle.form.panelBackground)
             )
             .overlay(
-                Circle().strokeBorder(Color.secondary.opacity(AZPickerStyle.form.borderOpacity), lineWidth: 1)
+                Circle().strokeBorder(Color.secondary.opacity(fill == nil ? AZPickerStyle.form.borderOpacity : 0), lineWidth: 1)
             )
             .shadow(color: Color.black.opacity(AZPickerStyle.form.shadowOpacity),
                     radius: AZPickerStyle.form.shadowRadius, x: 0, y: AZPickerStyle.form.shadowY)
@@ -1025,6 +1044,24 @@ struct ItemSortListView: View {
                     .accessibilityLabel(Text("sort.direction.toggle.a11y"))
                     .cappedAtLargeFontSize()
                 }
+
+                // 絞り込み（全部 → 未チェックだけ → 不足だけ）
+                Button {
+                    isSearchFocused = false
+                    withAnimation(.snappy(duration: 0.25)) {
+                        remainingFilter = remainingFilter.next
+                    }
+                } label: {
+                    // すべて表示はほかの丸ボタンと同じ白、未チェックだけは青、不足だけはオレンジで塗る
+                    sortSideCircle(RemainingOnlyIcon(filter: remainingFilter, onFilledBackground: true),
+                                   color: remainingFilter.tint,
+                                   fill: remainingFilter.isActive ? remainingFilter.tint : nil)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(remainingFilter.title))
+                .accessibilityHint(Text("remaining.filter.hint"))
+                .sensoryFeedback(.selection, trigger: remainingFilter)
+                .cappedAtLargeFontSize()
 
                 HStack(spacing: 8) {
                     Image(systemName: "magnifyingglass")

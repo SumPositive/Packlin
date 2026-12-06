@@ -804,7 +804,8 @@ struct ItemEditView: View {
             if usesNewEditLayout {
                 checkStatusRow
             }
-            ItemQuantityEditor(item: item)
+            // 新デザインはチェックの行の右端に置くので、旧デザインだけ用意数の列の上に出す
+            ItemQuantityEditor(item: item, showsStockFillButton: !usesNewEditLayout)
                 // 在庫・必要数を増減したときの手応え（ダイアルでは1目盛りごと）
                 .sensoryFeedback(.selection, trigger: item.stock)
                 .sensoryFeedback(.selection, trigger: item.need)
@@ -913,10 +914,19 @@ struct ItemEditView: View {
             Button {
                 toggleCheck()
             } label: {
-                // 今の状態を出す（未チェック／チェック済み）。押すと切り替わる
-                Label(item.check ? "item.edit.checked" : "item.edit.unchecked",
-                      systemImage: item.check ? "checkmark.circle.fill" : "circle")
-                    .font(.body.weight(.semibold))
+                // 今の状態を出す。押すとチェックが切り替わる
+                //  充足：◎ 充足／不足：○ 不足 あとN個／チェック済み：✔︎ チェック済み
+                Label {
+                    Text(Self.tightKatakana(String(localized: checkStatusTitle)))
+                } icon: {
+                    Image(systemName: checkStatusSymbol)
+                        // 未チェックの丸は、数量カプセルと同じ色（充足は青、不足はオレンジ）
+                        .foregroundStyle(item.check ? Color.white
+                                         : (item.isStockFilled ? QuantityCapsuleState.just : QuantityCapsuleState.under).foregroundStyle)
+                        .contentTransition(.symbolEffect(.replace))
+                }
+                .font(.body.weight(.semibold))
+                .lineLimit(1)
             }
             // チェック済みは青で塗りつぶし、未チェックは枠だけにして、状態の違いをはっきりさせる
             .buttonStyle(CheckStateButtonStyle(isOn: item.check))
@@ -928,52 +938,37 @@ struct ItemEditView: View {
 
             Spacer(minLength: 8)
 
-            quantityStatusBadge
+            // 用意数を必要数にそろえる「充足にする」／0に戻す「不足にする」（入らなければアイコンだけ）
+            ViewThatFits(in: .horizontal) {
+                StockFillButton(item: item, font: .body.weight(.semibold))
+                StockFillButton(item: item, iconOnly: true, font: .body.weight(.semibold))
+            }
         }
     }
 
-    /// 在庫と必要数の関係。色はアイテム行の数量カプセルとそろえる（不足はオレンジ、充足は青）
-    private var quantityStatusBadge: some View {
-        let state: QuantityCapsuleState = item.need == 0 ? .over
-            : item.stock < item.need ? .under
-            : .just
-        return HStack(spacing: 4) {
-            Image(systemName: quantityStatusSymbol)
-                .symbolRenderingMode(.hierarchical)
-            quantityStatusText
-        }
-            .font(.callout.weight(.semibold))
-            .monospacedDigit()
-            .foregroundStyle(state.foregroundStyle)
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .background(
-                Capsule()
-                    .fill(state.backgroundStyle(defaultColor: COLOR_BACK_INPUT))
-            )
+    private var checkStatusTitle: String.LocalizationValue {
+        if item.check { return "item.edit.checked" }
+        if item.isStockFilled { return "item.edit.unchecked.filled" }
+        return "item.edit.unchecked.short \(max(item.need - item.stock, 0))"
     }
 
-    /// 状態のバッジの印（不足は !、充足は ✓、多いは +、不要は −）
-    private var quantityStatusSymbol: String {
-        if item.need == 0 { return "minus.circle" }
-        if item.stock < item.need { return "exclamationmark.circle" }
-        if item.stock == item.need { return "checkmark.circle" }
-        return "plus.circle"
+    private var checkStatusSymbol: String {
+        if item.check { return "checkmark.circle.fill" }
+        return item.isStockFilled ? "circle.circle" : "circle"
     }
 
-    private var quantityStatusText: Text {
-        if item.need == 0 {
-            return Text("item.edit.status.notNeeded")
+    /// カタカナ（チェック など）の字間を詰める。全角のままでは小書きの ェ ッ の前後が空いて間延びするため
+    static func tightKatakana(_ text: String) -> AttributedString {
+        var attributed = AttributedString(text)
+        var index = attributed.characters.startIndex
+        while index < attributed.characters.endIndex {
+            let next = attributed.characters.index(after: index)
+            if attributed.characters[index].unicodeScalars.allSatisfy({ (0x30A0...0x30FF).contains($0.value) }) {
+                attributed[index..<next].tracking = -1.5
+            }
+            index = next
         }
-        if item.stock < item.need {
-            return Text("item.edit.status.short \(item.need - item.stock)")
-        }
-        if item.stock == item.need {
-            return Text("item.edit.status.enough")
-        }
-        return Text("item.edit.status.extra \(item.stock - item.need)")
+        return attributed
     }
 
     /// 画面下に固定する前へ・次へ。どのパックでも同じ場所に出す
@@ -1419,17 +1414,36 @@ struct ItemQuickEditView: View {
         self._item = Bindable(item)
     }
 
+    /// アイテム名称
+    private var nameText: some View {
+        item.name.placeholderText("new.item")
+            .font(FONT_NAME)
+            .foregroundStyle(item.name.isEmpty ? COLOR_NAME_EMPTY : COLOR_NAME)
+            .multilineTextAlignment(.leading)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            // アイテム名称表示
-            item.name.placeholderText("new.item")
-                .font(FONT_NAME)
-                .foregroundStyle(item.name.isEmpty ? COLOR_NAME_EMPTY : COLOR_NAME)
-                .lineLimit(3)
-                .minimumScaleFactor(0.7)
-                .allowsTightening(true)
-                .multilineTextAlignment(.leading)
-                .padding(.horizontal, 8)
+            // 名称と、右上のボタン（用意数を必要数にそろえる「充足にする」／0に戻す「不足にする」）
+            // 名称が1行で並べきれないほど長いときは、名称を優先してボタンをアイコン（◎ ○）だけにする
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .top, spacing: 8) {
+                    nameText
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
+                    Spacer(minLength: 0)
+                    StockFillButton(item: item, iconOnly: false)
+                }
+                HStack(alignment: .top, spacing: 8) {
+                    nameText
+                        .lineLimit(3)
+                        .minimumScaleFactor(0.7)
+                        .allowsTightening(true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    StockFillButton(item: item, iconOnly: true)
+                }
+            }
+            .padding(.horizontal, 8)
             // メモ（あれば名称の下に表示のみ）
             if !item.memo.isEmpty {
                 Text(item.memo)
@@ -1512,9 +1526,12 @@ struct ItemQuantityEditor: View {
     @AppStorage(AppStorageKey.stockTerm) private var stockTerm: StockTerm = .default
     /// ステッパ・ダイアルを出すか。画面遷移を速く始めるため、開いた直後は出さず、遷移が終わる頃に出す
     @State private var showsControls = false
+    /// 用意数の列の上に「充足にする／不足にする」ボタンを出す（アイテム編集画面。吹き出しは名前の横に出すので出さない）
+    private let showsStockFillButton: Bool
 
-    init(item: M3Item) {
+    init(item: M3Item, showsStockFillButton: Bool = false) {
         self._item = Bindable(item)
+        self.showsStockFillButton = showsStockFillButton
     }
 
     private struct FieldConfig {
@@ -1584,6 +1601,17 @@ struct ItemQuantityEditor: View {
         usesCompactMetrics ? 6 : 10
     }
 
+    /// 用意数の列（fields の並び：個重量・用意数・必要数）
+    private let stockFieldIndex = 1
+
+    /// 用意数の列を囲む枠線の色
+    /// 増減ボタンの青を沈ませないよう、下地は敷かずに線だけで囲む（ダークでは淡すぎて見えないので少し濃くする）
+    private let stockColumnHighlight = Color(UIColor { traitCollection in
+        traitCollection.userInterfaceStyle == .dark
+            ? UIColor.systemBlue.withAlphaComponent(0.55)
+            : UIColor.systemBlue.withAlphaComponent(0.35)
+    })
+
     /// 数量の数字。この画面でいちばん触る所なので、一段大きく太くする
     private var numberFont: Font {
         usesCompactMetrics ? .title2.weight(.semibold) : .title.weight(.semibold)
@@ -1601,19 +1629,40 @@ struct ItemQuantityEditor: View {
         // 個重量・在庫数・必要数を均等幅の3列に並べ、各列は 見出し → 入力欄 → ダイアル の縦積みにする
         // Grid の行で揃えるので、見出しが2行に折り返す言語でも入力欄とダイアルの高さが列間で揃う
         Grid(horizontalSpacing: 8, verticalSpacing: 6) {
+            // 用意数の列の上：「充足にする／不足にする」（列の幅に入らなければアイコンだけにする）
+            if showsStockFillButton {
+                GridRow {
+                    ForEach(Array(fields.indices), id: \.self) { index in
+                        if index == stockFieldIndex {
+                            ViewThatFits(in: .horizontal) {
+                                StockFillButton(item: item, iconOnly: false)
+                                StockFillButton(item: item, iconOnly: true)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.bottom, 4)
+                        } else {
+                            Color.clear
+                                .frame(maxWidth: .infinity, maxHeight: 0)
+                        }
+                    }
+                }
+            }
             // 見出し（個重量・在庫数・必要数 / Weight per item など）
             // 「大」までで頭打ちにし、長い名前（英語の "Weight per item"）は2行で折り返して欠落を防ぐ
             GridRow(alignment: .bottom) {
-                ForEach(Array(fields.enumerated()), id: \.offset) { _, field in
+                ForEach(Array(fields.enumerated()), id: \.offset) { index, field in
+                    let isStock = index == stockFieldIndex
                     Text(field.title)
-                        .font(usesCompactMetrics ? .caption2 : .caption)
-                        .foregroundStyle(.secondary)
+                        // 用意数の見出しは青の太字にして、囲みと合わせて目立たせる
+                        .font((usesCompactMetrics ? Font.caption2 : Font.caption).weight(isStock ? .semibold : .regular))
+                        .foregroundStyle(isStock ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.secondary))
                         .lineLimit(2)
                         .minimumScaleFactor(0.7)
                         .allowsTightening(true)
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
                         .cappedAtLargeFontSize()
+                        .markStockColumn(index == stockFieldIndex)
                 }
             }
 
@@ -1641,12 +1690,19 @@ struct ItemQuantityEditor: View {
                                 .padding(.horizontal, valueHorizontalPadding)
                                 .background(COLOR_BACK_INPUT)
                                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                // 細い縁取りで、白い欄の輪郭をはっきりさせる
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                        .strokeBorder(Color.primary.opacity(0.06), lineWidth: 0.5)
+                                )
                                 // テンキーで入力中の欄は青い枠で囲む
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 10, style: .continuous)
                                         .strokeBorder(Color.accentColor,
                                                       lineWidth: activeFieldIndex == index ? EditStyle.focusBorderWidth : 0)
                                 )
+                                // ほんの少し浮かせる
+                                .shadow(color: .black.opacity(0.06), radius: 3, y: 1)
                         }
                         .buttonStyle(.plain)
                         .foregroundStyle(.primary)
@@ -1659,17 +1715,19 @@ struct ItemQuantityEditor: View {
                             .cappedAtLargeFontSize()
                     }
                     .frame(maxWidth: .infinity)
+                    .markStockColumn(index == stockFieldIndex)
                 }
             }
 
             // 入力欄の下に、ダイアルのみ／ステッパのみのどちらかを列幅いっぱいで置く
             GridRow {
-                ForEach(Array(fields.enumerated()), id: \.offset) { _, field in
+                ForEach(Array(fields.enumerated()), id: \.offset) { index, field in
                     if !showsControls {
                         // 出るまでの間は同じ高さだけ空けて、下の欄が跳ねないようにする
                         Color.clear
                             .frame(maxWidth: .infinity)
                             .frame(height: usesDial ? 44 : 32)
+                            .markStockColumn(index == stockFieldIndex)
                     } else if usesDial {
                         GeometryReader { geo in
                             AZDialView(
@@ -1684,6 +1742,7 @@ struct ItemQuantityEditor: View {
                             )
                         }
                         .frame(maxWidth: .infinity, minHeight: 44, maxHeight: 44)
+                        .markStockColumn(index == stockFieldIndex)
                     } else {
                         // 増減は丸い淡色のボタン（長押しで連続して増減する）
                         QuantityStepButtons(title: field.title,
@@ -1692,7 +1751,34 @@ struct ItemQuantityEditor: View {
                                             range: 0...field.maxValue,
                                             step: field.step)
                             .frame(maxWidth: .infinity)
+                            .markStockColumn(index == stockFieldIndex)
                     }
+                }
+            }
+        }
+        // 用意数の列（見出し・入力欄・増減ボタン）だけを、淡い青の枠線で囲んで僅かに目立たせる
+        // （いちばん触る欄なので。列は Grid の3行にまたがるので、各セルの位置を集めて1枚の下地にする）
+        .backgroundPreferenceValue(StockColumnBoundsKey.self) { anchors in
+            GeometryReader { geo in
+                if let first = anchors.first {
+                    let rect = anchors.dropFirst().reduce(geo[first]) { $0.union(geo[$1]) }
+                        .insetBy(dx: -4, dy: -5)
+                    let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    shape
+                        // 上だけ淡く青を差し、下（増減ボタンのあたり）は透かしてボタンを沈ませない
+                        .fill(LinearGradient(colors: [stockColumnHighlight.opacity(0.22), .clear],
+                                             startPoint: .top, endPoint: .center))
+                        // 枠線も上を濃く、下へ向かって淡くする
+                        .overlay(
+                            shape.strokeBorder(LinearGradient(colors: [stockColumnHighlight,
+                                                                       stockColumnHighlight.opacity(0.35)],
+                                                              startPoint: .top, endPoint: .bottom),
+                                               lineWidth: 1.2)
+                        )
+                        // 少しだけ浮かせる
+                        .shadow(color: stockColumnHighlight.opacity(0.35), radius: 6, y: 2)
+                        .frame(width: rect.width, height: rect.height)
+                        .offset(x: rect.minX, y: rect.minY)
                 }
             }
         }
@@ -1987,6 +2073,12 @@ private struct QuantityStepButtons: View {
             ? UIColor.systemBlue.withAlphaComponent(0.32)
             : UIColor.systemBlue.withAlphaComponent(0.12)
     })
+    /// 丸の上側（少し明るく濃くして、ふくらみを出す）
+    private let circleFillTop = Color(UIColor { traitCollection in
+        traitCollection.userInterfaceStyle == .dark
+            ? UIColor.systemBlue.withAlphaComponent(0.42)
+            : UIColor.systemBlue.withAlphaComponent(0.20)
+    })
 
     var body: some View {
         HStack(spacing: 12) {
@@ -2026,7 +2118,19 @@ private struct QuantityStepButtons: View {
             .font(.body.weight(.semibold))
             .foregroundStyle(isEnabled ? Color.accentColor : Color.secondary)
             .frame(width: diameter, height: diameter)
-            .background(Circle().fill(circleFill))
+            // 上から下へ淡くなる丸に、上の縁だけ白い光を入れて、ふっくらした押しボタンに見せる
+            .background(
+                Circle()
+                    .fill(LinearGradient(colors: [circleFillTop, circleFill],
+                                         startPoint: .top, endPoint: .bottom))
+                    .overlay(
+                        Circle()
+                            .strokeBorder(LinearGradient(colors: [.white.opacity(0.55), .white.opacity(0)],
+                                                         startPoint: .top, endPoint: .center),
+                                          lineWidth: 1)
+                    )
+                    .shadow(color: .black.opacity(isEnabled ? 0.10 : 0), radius: 2, y: 1)
+            )
             .opacity(isEnabled ? 1 : 0.45)
             .contentShape(Circle())
             // 軽く押して離したら1つだけ増減する
@@ -2067,5 +2171,78 @@ private struct QuantityStepButtons: View {
     private func stopRepeat() {
         repeatTask?.cancel()
         repeatTask = nil
+    }
+}
+
+/// 数量の吹き出しの右上のボタン
+/// 用意数が必要数に足りなければ「◎ 充足」：押すと用意数を必要数にそろえる
+/// 届いていれば「○ 不足」：押すと用意数を0にする
+/// （アイコンはアイテム行の ◎（そろった）○（足りない）と同じ。押した後になる状態を出す）
+private struct StockFillButton: View {
+    @Bindable var item: M3Item
+    /// アイコン（◎ ○）だけにする（名称が長いとき）。文字は VoiceOver には読まれる
+    var iconOnly = false
+    /// 文字の大きさ（アイテム編集では隣のチェックのボタンにそろえる）
+    var font: Font = .subheadline.weight(.semibold)
+
+    /// そろえた回数・0にした回数（手応えを返すため）
+    @State private var fillCount = 0
+    @State private var clearCount = 0
+
+    private var isFilled: Bool { item.isStockFilled }
+    /// ボタンの色は、押した後になる状態の数量カプセルと同じにする（充足は青、不足はオレンジ）
+    private var colorState: QuantityCapsuleState { isFilled ? .under : .just }
+
+    var body: some View {
+        Button {
+            withAnimation(.snappy(duration: 0.2)) {
+                if isFilled {
+                    item.clearStock()
+                    clearCount += 1
+                } else {
+                    item.fillStockToNeed()
+                    fillCount += 1
+                }
+            }
+        } label: {
+            Label(isFilled ? "quantity.empty" : "quantity.fill",
+                  systemImage: isFilled ? "circle" : "circle.circle")
+                .iconOnlyLabel(iconOnly)
+                .font(font)
+                .foregroundStyle(colorState.foregroundStyle)
+                .contentTransition(.symbolEffect(.replace))
+                .lineLimit(1)
+                .fixedSize()
+                .padding(.horizontal, iconOnly ? 8 : 12)
+                .padding(.vertical, 7)
+                .background(
+                    Capsule(style: .continuous)
+                        .fill(colorState.backgroundStyle(defaultColor: .clear))
+                )
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        // 必要数0で用意数も0のときは、どちらにしても変わらないので押せなくする
+        .disabled(isFilled && item.stock == 0)
+        .opacity(isFilled && item.stock == 0 ? 0.4 : 1)
+        .sensoryFeedback(.success, trigger: fillCount)
+        .sensoryFeedback(.impact(weight: .light), trigger: clearCount)
+        .accessibilityHint(Text(isFilled ? "quantity.empty.hint" : "quantity.fill.hint"))
+        .cappedAtLargeFontSize()
+    }
+}
+
+/// 用意数の列のセルの位置を集める（ItemQuantityEditor で列全体に下地を敷くため）
+private struct StockColumnBoundsKey: PreferenceKey {
+    static var defaultValue: [Anchor<CGRect>] = []
+    static func reduce(value: inout [Anchor<CGRect>], nextValue: () -> [Anchor<CGRect>]) {
+        value.append(contentsOf: nextValue())
+    }
+}
+
+private extension View {
+    /// 用意数の列のセルなら、位置を StockColumnBoundsKey に出す
+    func markStockColumn(_ isStock: Bool) -> some View {
+        anchorPreference(key: StockColumnBoundsKey.self, value: .bounds) { isStock ? [$0] : [] }
     }
 }

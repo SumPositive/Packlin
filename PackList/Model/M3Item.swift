@@ -27,6 +27,25 @@ final class M3Item {
     @Relationship(inverse: \M2Group.child) var parent: M2Group?
 
     var lack: Int { max(need - stock, 0) }
+    /// 残り（まだチェックしていない、今回持っていくもの）。「残りだけ表示」で使う
+    var isRemaining: Bool { !check && 0 < need }
+    /// 不足（未チェックで、用意数が必要数に届いていない）
+    var isShort: Bool { !check && stock < need }
+    /// 用意数が必要数に届いているか（数量の吹き出しの「充足」「不足」ボタンの切り替えに使う）
+    var isStockFilled: Bool { need <= stock }
+
+    /// 用意数を必要数にそろえる（足りないときだけ増やす。多いときは減らさない）
+    /// チェックは付けない（そろったら ○ になり、確かめてから ✔︎ を付けてもらう）
+    func fillStockToNeed() {
+        guard stock < need else { return }
+        stock = min(need, APP_MAX_STOCK_NUM)
+    }
+
+    /// 用意数を0にして、チェックも外す（不足にしたのにチェック済みのままだと食い違うため）
+    func clearStock() {
+        stock = 0
+        check = false
+    }
 
     init(id: ID = shortUUID(),
          name: String,
