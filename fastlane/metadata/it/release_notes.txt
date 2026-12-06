@@ -15,6 +15,7 @@ Puoi tornare al design classico in Impostazioni, alla voce «Design di modifica�
 ■ Righe più leggibili
 Le righe di pack e gruppi mostrano l'avanzamento con una barra sottile.
 Peso e quantità compaiono in capsule: blu quando è completo, arancione quando manca qualcosa.
+I nomi lunghi degli elementi non vengono più troncati: vanno a capo e si leggono per intero, con le quantità a destra dell'ultima riga.
 
 ■ Mostra solo non spuntati o mancanti
 Nella vista elementi, un pulsante passa da «Mostra tutto» a «Solo non spuntati» e a «Solo mancanti».
@@ -24,5 +25,6 @@ In Impostazioni, alla voce «Nome della quantità che hai», scegli Pronti, Prep
 
 ■ Altri miglioramenti
 Dopo una copia o un'eliminazione, il risultato compare per un attimo in alto nello schermo.
+I nomi ora arrivano al massimo a 50 caratteri. I dettagli si scrivono nel memo. I nomi più lunghi già presenti restano invariati.
 VoiceOver ora legge il nome del campo e l'unità per i pulsanti delle quantità.
 Piccoli ritocchi alla visualizzazione.

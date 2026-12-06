@@ -15,6 +15,7 @@ Puedes volver al diseño clásico en Ajustes, en «Diseño de edición». Si usa
 ■ Filas más claras
 Las filas de packs y grupos muestran el avance con una barra fina.
 El peso y las cantidades aparecen en cápsulas: azul si está completo, naranja si falta algo.
+Los nombres largos de ítems ya no se cortan: se muestran completos en varias líneas, con las cantidades a la derecha de la última.
 
 ■ Ver solo sin marcar o lo que falta
 En la vista de ítems, un botón cambia entre «Mostrar todo», «Solo sin marcar» y «Solo lo que falta».
@@ -24,5 +25,6 @@ En Ajustes, en «Nombre de la cantidad que tienes», elige Listos, Preparados, D
 
 ■ Otras mejoras
 Al duplicar o eliminar algo, el resultado aparece un momento en la parte superior de la pantalla.
+Los nombres admiten ahora hasta 50 caracteres. Los detalles van en la memo. Los nombres más largos que ya tenías se conservan.
 VoiceOver ahora lee el nombre del campo y la unidad en los botones de cantidad.
 Pequeños ajustes de visualización.

@@ -15,6 +15,7 @@ Vous pouvez revenir au design classique dans Réglages, sous « Design d'éditio
 ■ Des lignes plus lisibles
 Les lignes de pack et de groupe affichent l'avancement par une fine barre.
 Le poids et les quantités s'affichent dans des capsules : bleu quand c'est complet, orange quand il manque quelque chose.
+Les noms d'éléments longs ne sont plus coupés : ils s'affichent en entier sur plusieurs lignes, avec les quantités à droite de la dernière.
 
 ■ Afficher seulement les non cochés ou les manquants
 Dans la vue des éléments, un bouton passe de « Tout afficher » à « Non cochés seulement » puis à « Manquants seulement ».
@@ -24,5 +25,6 @@ Dans Réglages, sous « Nom de la quantité que vous avez », choisissez Prêts,
 
 ■ Autres améliorations
 Après une copie ou une suppression, le résultat s'affiche brièvement en haut de l'écran.
+Les noms sont désormais limités à 50 caractères. Les détails trouvent leur place dans le mémo. Les noms plus longs existants sont conservés.
 VoiceOver lit désormais le nom du champ et l'unité pour les boutons de quantité.
 Petits ajustements d'affichage.

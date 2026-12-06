@@ -15,6 +15,7 @@ You can switch back to the classic design under "Edit screen design" in Settings
 ■ Easier-to-read rows
 Pack and group rows show your progress as a thin bar.
 Weight and counts appear in capsules: blue when ready, orange when short.
+Long item names are no longer cut off. They wrap to show in full, with the counts to the right of the last line.
 
 ■ Show only unchecked or short items
 In Item Browse, a button switches between "Show all", "Unchecked only", and "Short only".
@@ -24,5 +25,6 @@ Under "Name for the count you have" in Settings, choose Ready, Prepared, On-hand
 
 ■ Other improvements
 After you copy or delete something, the result appears briefly at the top of the screen.
+Names can now be up to 50 characters. Put details in the memo. Existing longer names are kept as they are.
 VoiceOver now reads the field name and unit for the count buttons.
 Small display adjustments.

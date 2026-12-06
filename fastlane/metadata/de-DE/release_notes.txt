@@ -15,6 +15,7 @@ In den Einstellungen unter „Design der Bearbeitung“ kannst du zum klassische
 ■ Übersichtlichere Zeilen
 Pack- und Gruppenzeilen zeigen den Fortschritt als schmalen Balken.
 Gewicht und Anzahl stehen in Kapseln: blau, wenn alles da ist, orange, wenn etwas fehlt.
+Lange Objektnamen werden nicht mehr abgeschnitten, sondern vollständig umbrochen. Die Anzahl steht rechts neben der letzten Zeile.
 
 ■ Nur nicht abgehakte oder fehlende anzeigen
 In der Objektübersicht wechselt eine Taste zwischen „Alle anzeigen“, „Nur nicht abgehakte“ und „Nur fehlende“.
@@ -24,5 +25,6 @@ In den Einstellungen unter „Name für die vorhandene Anzahl“ wählst du Bere
 
 ■ Weitere Verbesserungen
 Nach dem Kopieren oder Löschen erscheint das Ergebnis kurz oben am Bildschirm.
+Namen haben jetzt höchstens 50 Zeichen. Details gehören ins Memo. Bestehende längere Namen bleiben erhalten.
 VoiceOver liest bei den Mengentasten jetzt Feldname und Einheit vor.
 Kleine Anpassungen an der Darstellung.
