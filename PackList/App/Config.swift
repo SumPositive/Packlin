@@ -123,7 +123,8 @@ let APP_MAX_PACK_ROWS : Int = 30
 let APP_MAX_PART_ROWS : Int = 30
 let APP_MAX_PACK_ITEMS : Int = 3000
 
-let APP_MAX_NAME_LEN : Int = 200     // .name 文字数
+let APP_MAX_NAME_LEN : Int = 200     // .name 文字数（取り込み・復元で残す上限。サーバーの公開名称と同じ）
+let APP_MAX_NAME_INPUT_LEN : Int = 50 // 編集画面で入力できる .name 文字数（詳しい内容はメモへ。これより長い既存の名前は切らずに残す）
 let APP_MAX_MEMO_LEN : Int = 200     // .memo 文字数
 let APP_MAX_TAG_LEN : Int = 16       // タグ1つの文字数
 let APP_MAX_ITEM_TAGS : Int = 20     // アイテム1つに付けられるタグ数

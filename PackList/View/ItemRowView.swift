@@ -36,6 +36,9 @@ struct ItemRowView: View {
     @State private var rowFrame: CGRect?
     /// 数量カプセルの位置（グローバル座標）。数量パネルの吹き出しの先をここへ向ける
     @State private var quantityFrame: CGRect?
+    /// 数量（重量・カプセル）ボタンの幅。どちらのレイアウトでも測る
+    /// （回り込みのときだけ測ると、下段へ切り替わったあと桁が減っても古い広い幅のままになり、回り込みに戻れないため）
+    @State private var quantityWidth: CGFloat = 0
     /// 名前の書き出し位置（チェックボタンの幅）。2行目のタグ・3行目のメモをここへそろえる
     @State private var nameIndent: CGFloat = 30
 
@@ -55,9 +58,14 @@ struct ItemRowView: View {
     private var isBeginnerMode: Bool { displayMode == .beginner }
     // 行数設定をまとめた補助値
     // アイテム行は「1行目：名称・重量・数量」を基本にし、2行の設定で2行目にタグ、3行の設定で3行目にメモを足す
-    private var nameLineLimit: Int { 1 }
+    // 名前はどの設定でも折り返して全部出す（nil＝制限なし。数量は名前の高さの中央にそろう）
+    private var nameLineLimit: Int? { nil }
     /// 1行レイアウトで名前に最低限残す幅（これも取れないほど数量が幅を取るときは2行レイアウトにする）
     private let itemNameMinWidth: CGFloat = 80
+    /// 回り込みレイアウトで数量が取る幅（ボタンの幅＋左の余白）
+    private var quantityReservedWidth: CGFloat { quantityWidth + quantityLeadingPadding }
+    /// 名前の最終行と数量のあいだの最小の空き
+    private let nameQuantityGap: CGFloat = 8
     private var memoLineLimit: Int { 1 }
     private var showTagLine: Bool { rowTextLines.itemShowsTagLine && !item.tags.isEmpty }
     private var showMemo: Bool {
@@ -117,8 +125,9 @@ struct ItemRowView: View {
     }
     private var quantityFont: Font { FONT_WEIGHT }
     private var limitedName: String {
-        // 改行数で切ってから標準の末尾トランケートに任せる
-        item.name.limitedByNewlines(maxLines: nameLineLimit)
+        // 行数の制限があるときは、改行数で切ってから標準の末尾トランケートに任せる
+        guard let nameLineLimit else { return item.name }
+        return item.name.limitedByNewlines(maxLines: nameLineLimit)
     }
     private var limitedMemo: String {
         item.memo.limitedByNewlines(maxLines: memoLineLimit)
@@ -210,15 +219,18 @@ struct ItemRowView: View {
                         nameIndent = width
                     }
 
-                    // 名前 + 数量バッジ：1行に収め、長い名前は末尾を切る
+                    // 名前 + 数量バッジ：長い名前は数量の左で折り返して全部出す
                     // 文字サイズが大きく、名前を少しも出せないほど数量が幅を取るときだけ2行レイアウトに切り替える
                     ViewThatFits(in: .horizontal) {
-                        // Layout 1: 1行レイアウト — 名前は数量の残りの幅で末尾を切る
-                        HStack(spacing: 0) {
-                            itemNameView
-                                // 理想幅を小さく見せて、長い名前でも1行レイアウトを選ばせる（実際は残りの幅いっぱいに出す）
-                                .frame(minWidth: 0, idealWidth: itemNameMinWidth, maxWidth: .infinity, alignment: .leading)
-                            Spacer(minLength: 8)
+                        // Layout 1: 回り込みレイアウト — 名前は右端まで使って折り返し、数量は名前の最終行の右に重ねる
+                        // 名前の最後に数量の幅だけ見えない空きを足し、最終行だけ数量を避けて折り返させる
+                        // （最終行に空きが入らなければ、空きごと次の行へ送られ、数量はその行の右に出る）
+                        // ZStack は重ねた両方を包む大きさになるので、カプセルが文字より背が高くても行からはみ出ない
+                        ZStack(alignment: Alignment(horizontal: .trailing, vertical: .lastTextBaseline)) {
+                            itemNameView(reserving: quantityReservedWidth + nameQuantityGap)
+                                // 理想幅を小さく見せて、長い名前でも回り込みレイアウトを選ばせる（実際は行の幅いっぱいに出す）
+                                .frame(minWidth: 0, idealWidth: itemNameMinWidth + quantityReservedWidth,
+                                       maxWidth: .infinity, alignment: .leading)
                             quantityButton()
                                 .padding(.leading, quantityLeadingPadding)
                         }
@@ -227,7 +239,7 @@ struct ItemRowView: View {
                         // 名前は1行目左寄せ、重量と数量カプセルは2行目右寄せ
                         VStack(alignment: .leading, spacing: 2) {
                             HStack(spacing: 0) {
-                                itemNameView
+                                itemNameView()
                                 Spacer(minLength: 0)
                             }
                             HStack(spacing: 0) {
@@ -377,22 +389,41 @@ private extension ItemRowView {
     }
 
     /// 名前テキスト（ViewThatFits の両レイアウトで共通利用するため切り出し）
-    @ViewBuilder
-    var itemNameView: some View {
-        Group {
-            if item.name.isEmpty {
-                Text("new.item")
-            } else if nameTracking == 0 {
-                Text(verbatim: limitedName)
-            } else {
-                Text(trackedName)
-            }
+    /// - Parameter reservedWidth: 最終行の末尾に空ける幅（数量を重ねる場所）。0 なら空けない
+    func itemNameView(reserving reservedWidth: CGFloat = 0) -> some View {
+        let name = item.name.isEmpty
+            ? Text("new.item")
+            : Text(trackedName)
+        var label = name
+        if 0 < reservedWidth {
+            // 空白（ここで改行できる）＋透明な画像。画像は文字と同じく幅を持つので、行末でも必ず折り返しの判定に入る
+            // （字間で幅を取る方法は、行末の字間が数えられず数量と重なったため使わない）
+            // 文字列の式展開で組むと翻訳表に拾われるので、実行時に組み立てる
+            var parts = LocalizedStringKey.StringInterpolation(literalCapacity: 1, interpolationCount: 2)
+            parts.appendInterpolation(name)
+            parts.appendLiteral(" ")
+            parts.appendInterpolation(Image(uiImage: Self.clearSpacer(width: reservedWidth)))
+            label = Text(LocalizedStringKey(stringInterpolation: parts))
         }
+        return label
         .font(nameFont)
         .multilineTextAlignment(.leading)
-        // 指定行数まで折り返し、それ以上は末尾トランケートに任せる
-        .lineLimit(nameLineLimit, reservesSpace: false)
+        // 制限なしなら全部折り返す。制限ありなら指定行数まで折り返し、それ以上は末尾トランケートに任せる
+        .lineLimit(nameLineLimit)
+        // 1行レイアウトの中でも縦に伸びて、折り返した行を全部出す
+        .fixedSize(horizontal: false, vertical: true)
         .foregroundStyle(isNameDimmed ? .secondary : COLOR_NAME)
+        // 見えない空きは読み上げない
+        .accessibilityLabel(item.name.isEmpty ? Text("new.item") : Text(verbatim: item.name))
+    }
+
+    /// 名前の最終行に空きを作る透明な画像（幅だけを持つ）
+    static func clearSpacer(width: CGFloat) -> UIImage {
+        let format = UIGraphicsImageRendererFormat()
+        format.opaque = false
+        format.scale = 1
+        return UIGraphicsImageRenderer(size: CGSize(width: max(1, width.rounded(.up)), height: 1), format: format)
+            .image { _ in }
     }
 
     /// 数量カプセルを1か所にまとめる
@@ -430,6 +461,10 @@ private extension ItemRowView {
             .contentShape(Rectangle())
         }
         .buttonStyle(BorderlessButtonStyle())
+        // 数量の幅は、回り込み・下段のどちらで出ていても測る
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
+            quantityWidth = width
+        }
         // スクショ撮影用: 数量部分（UIテストでタップして数量パネルを開く）
         .accessibilityIdentifier("itemRow_quantity")
     }

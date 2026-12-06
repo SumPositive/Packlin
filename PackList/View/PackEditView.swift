@@ -120,7 +120,7 @@ struct PackEditView: View {
                             placeholder: "enter.name.new.pack",
                             text: $pack.name,
                             isFocused: nameFocusBinding,
-                            maxLength: APP_MAX_NAME_LEN
+                            maxLength: APP_MAX_NAME_INPUT_LEN
                         )
                     }
 

@@ -36,7 +36,8 @@ struct PacklinMemoEditor: View {
                     .allowsHitTesting(false)
             }
 
-            TextEditor(text: $text)
+            // 入力は inputText を通す（打った文字だけに改行の扱いと文字数の上限をかける）
+            TextEditor(text: inputText)
                 .font(FONT_EDIT)
                 .focused($editorIsFocused)
                 .scrollDisabled(true)
@@ -82,27 +83,35 @@ struct PacklinMemoEditor: View {
                 normalizeText()
             }
         }
-        .onChange(of: text) { oldValue, newValue in
-            // 改行の代わりに onReturn を呼ぶ。貼り付けた改行は空白にする
-            if let onReturn, newValue.contains(where: \.isNewline) {
-                // 改行キーを押した（改行1文字だけ増えた）ときだけ呼ぶ。貼り付けでは呼ばない
-                let typedReturn = newValue.count == oldValue.count + 1
-                    && newValue.filter(\.isNewline).count == 1
-                let joined = newValue
-                    .components(separatedBy: .newlines)
-                    .map { $0.trimmingCharacters(in: .whitespaces) }
-                    .filter { !$0.isEmpty }
-                    .joined(separator: " ")
-                text = maxLength.map { String(joined.prefix($0)) } ?? joined
-                // 文字の更新が済んでから呼ぶ（呼んだ先で編集するアイテムが替わるため）
-                if typedReturn {
-                    DispatchQueue.main.async { onReturn() }
-                }
-                return
+    }
+
+    /// 入力欄に渡す文字。読むときはそのまま、書くとき（＝ユーザーが打った・貼り付けた・消した）だけ手を入れる
+    /// onChange(of: text) で直すと、詳細の「前へ／次へ」で編集するアイテムが替わったときの名前まで
+    /// 入力とみなして切ってしまうため、入力欄から来た変更だけをここで扱う
+    private var inputText: Binding<String> {
+        Binding(get: { text }, set: { applyInput($0) })
+    }
+
+    private func applyInput(_ newValue: String) {
+        let oldValue = text
+        // 改行の代わりに onReturn を呼ぶ。貼り付けた改行は空白にする
+        if let onReturn, newValue.contains(where: \.isNewline) {
+            // 改行キーを押した（改行1文字だけ増えた）ときだけ呼ぶ。貼り付けでは呼ばない
+            let typedReturn = newValue.count == oldValue.count + 1
+                && newValue.filter(\.isNewline).count == 1
+            let joined = newValue
+                .components(separatedBy: .newlines)
+                .map { $0.trimmingCharacters(in: .whitespaces) }
+                .filter { !$0.isEmpty }
+                .joined(separator: " ")
+            text = limitedText(joined, previous: oldValue)
+            // 文字の更新が済んでから呼ぶ（呼んだ先で編集するアイテムが替わるため）
+            if typedReturn {
+                DispatchQueue.main.async { onReturn() }
             }
-            guard let maxLength, maxLength < newValue.count else { return }
-            text = String(newValue.prefix(maxLength))
+            return
         }
+        text = limitedText(newValue, previous: oldValue)
     }
 
     @ViewBuilder
@@ -125,6 +134,20 @@ struct PacklinMemoEditor: View {
                 }
             }
         }
+    }
+
+    /// 上限を超える分を切る。ただし文字が増えたときだけ切る
+    /// 上限より長い既存の文字（上限を下げる前に入れたもの・取り込んだもの）は、開いたり消したりしただけでは切らない
+    /// そこへさらに文字を足そうとしたときは、足す前の文字のままにする
+    static func limited(_ newValue: String, previous oldValue: String, maxLength: Int?) -> String {
+        guard let maxLength, maxLength < newValue.count, oldValue.count < newValue.count else {
+            return newValue
+        }
+        return maxLength < oldValue.count ? oldValue : String(newValue.prefix(maxLength))
+    }
+
+    private func limitedText(_ newValue: String, previous oldValue: String) -> String {
+        Self.limited(newValue, previous: oldValue, maxLength: maxLength)
     }
 
     private func normalizeText() {

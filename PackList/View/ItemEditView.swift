@@ -733,7 +733,7 @@ struct ItemEditView: View {
                 placeholder: "new.item",
                 text: $item.name,
                 isFocused: focusBinding(for: .name),
-                maxLength: APP_MAX_NAME_LEN,
+                maxLength: APP_MAX_NAME_INPUT_LEN,
                 backgroundColor: COLOR_BACK_INPUT,
                 cornerRadius: sectionCornerRadius,
                 // 改行で次のアイテムを追加する（空のまま改行で終える）

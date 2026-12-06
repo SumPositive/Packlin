@@ -125,7 +125,7 @@ struct GroupEditView: View {
                                 placeholder: nil,
                                 text: $group.name,
                                 isFocused: nameFocusBinding,
-                                maxLength: APP_MAX_NAME_LEN
+                                maxLength: APP_MAX_NAME_INPUT_LEN
                             )
                         } else {
                             PacklinMemoEditor(
@@ -133,7 +133,7 @@ struct GroupEditView: View {
                                 text: $group.name,
                                 isFocused: nameFocusBinding,
                                 minHeight: 58,
-                                maxLength: APP_MAX_NAME_LEN
+                                maxLength: APP_MAX_NAME_INPUT_LEN
                             )
                         }
                     }
