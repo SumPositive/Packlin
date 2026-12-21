@@ -52,7 +52,6 @@ extension PackJsonDTO {
 @Observable
 final class UsagePlanStore {
     static let shared = UsagePlanStore()
-    var pending = PendingGeneration.load()
     static let productID = "com.azukid.packlin.plus"
     private static let choiceKey = "usagePlan.freeChoice"
     private enum Entitlement { case checking, none, plus, unverified }
@@ -199,35 +198,5 @@ final class UsagePlanStore {
         } catch {
             return String(localized: "plan.restore.failed")
         }
-    }
-}
-
-// 生成後に件数超過が分かった場合も、利用券を再消費せずに取り込めるよう端末に保管する
-struct PendingGeneration: Identifiable {
-    let id: URL
-    let dto: PackJsonDTO
-
-    static var directory: URL {
-        URL.applicationSupportDirectory.appending(path: "PendingGenerations", directoryHint: .isDirectory)
-    }
-
-    static func load() -> [Self] {
-        let files = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
-        return files.filter { $0.pathExtension == "json" }.compactMap { url in
-            guard let data = try? Data(contentsOf: url),
-                  let dto = try? JSONDecoder().decode(PackJsonDTO.self, from: data) else { return nil }
-            return Self(id: url, dto: dto)
-        }
-    }
-
-    init(id: URL, dto: PackJsonDTO) {
-        self.id = id
-        self.dto = dto
-    }
-
-    init(saving dto: PackJsonDTO) throws {
-        try FileManager.default.createDirectory(at: Self.directory, withIntermediateDirectories: true)
-        self.init(id: Self.directory.appending(path: UUID().uuidString + ".json"), dto: dto)
-        try JSONEncoder().encode(dto).write(to: id, options: .atomic)
     }
 }

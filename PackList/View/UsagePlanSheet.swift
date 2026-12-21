@@ -120,7 +120,6 @@ private struct UsagePlanSheet: View {
 
     @Query private var packs: [M1Pack]
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.modelContext) private var context
     @AppStorage(AppStorageKey.appearanceMode) private var appearanceMode: AppearanceMode = .default
     @State private var message: String?
     private let store = UsagePlanStore.shared
@@ -177,21 +176,6 @@ private struct UsagePlanSheet: View {
                         )
                     }
                 }
-                if !store.pending.isEmpty {
-                    Section("plan.pending") {
-                        ForEach(store.pending) { result in
-                            VStack(alignment: .leading) {
-                                Text(result.dto.name)
-                                Button("plan.pending.add") { resolve(result, save: true) }
-                                    .buttonStyle(.borderless)
-                                    .disabled(!store.plan.allows(usage, packs: 1, items: result.dto.importedItemCount))
-                            }
-                            .swipeActions(allowsFullSwipe: false) {
-                                Button("delete", role: .destructive) { resolve(result, save: false) }
-                            }
-                        }
-                    }
-                }
                 Section {
                     if store.needsVerification { Text("plan.unverified").foregroundStyle(.orange) }
                     Button("plan.restore") { Task { message = await store.restore() } }
@@ -212,25 +196,6 @@ private struct UsagePlanSheet: View {
             .onAppear { if store.plan != .plus { store.loadProduct() } }
         }
         .modifier(PacklinAppearance(mode: appearanceMode))
-    }
-
-    // 保留中に元のパックが編集されても上書きしないよう、新規パックとして保存する
-    private func resolve(_ result: PendingGeneration, save: Bool) {
-        do {
-            if save {
-                guard store.allow(context, importing: result.dto) else { return }
-                try context.save()
-                PackImporter.insertPack(from: result.dto, into: context, order: M1Pack.nextPackOrder(packs))
-                do { try context.save() } catch {
-                    context.rollback()
-                    throw error
-                }
-            }
-            try FileManager.default.removeItem(at: result.id)
-            store.pending.removeAll { $0.id == result.id }
-        } catch {
-            message = error.localizedDescription
-        }
     }
 
     // 買い切り価格はストアから取得した現地通貨で表示する

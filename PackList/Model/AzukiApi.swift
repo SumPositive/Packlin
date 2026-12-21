@@ -1,9 +1,8 @@
 //  Azuki API通信サービス
-//  認証、AI生成、購入検証、広告報酬反映をまとめる
+//  認証と公開パックの通信をまとめる
 //
 
 import Foundation
-import FirebaseAnalytics
 
 /// azuki-api へ問い合わせる際に発生するエラーをまとめる列挙
 /// 日本語のLocalizedDescriptionを返してUIでそのまま表示できるようにする
@@ -14,15 +13,10 @@ enum AzukiAPIError: LocalizedError {
     case serverError(message: String)
     case decoding
     case encoding
-    case insufficientCredits
     case missingAuthToken
     case unauthorized
     case forbiddenUser
-    case duplicateTransaction
-    case unknownProduct
-    case purchaseMismatch
     case tokenExpired
-    case receiptBelongsToOtherUser
     case deviceSecurityUnavailable
     case deviceSignatureFailed
     case notFound
@@ -46,24 +40,14 @@ enum AzukiAPIError: LocalizedError {
                 return errorMsg("decoding")
             case .encoding: // 送信データの準備に失敗しました
                 return errorMsg("400-encoding")
-            case .insufficientCredits: // クレジットが不足しています
-                return errorMsg("402-insufficientCredits")
             case .missingAuthToken: // アクセストークンが見つかりません
                 return errorMsg("401-missingAuthToken")
             case .unauthorized: // 認証に失敗しました
                 return errorMsg("401-unauthorized")
             case .forbiddenUser: // ユーザー情報の検証に失敗しました
                 return errorMsg("401-forbiddenUser")
-            case .duplicateTransaction: // この購入はすでに処理済みです
-                return errorMsg("409-duplicateTransaction")
-            case .unknownProduct: // サーバー側の商品の登録と一致しません
-                return errorMsg("406-unknownProduct")
-            case .purchaseMismatch: // 購入情報の整合性を確認できません
-                return errorMsg("400-purchaseMismatch")
             case .tokenExpired: // アクセストークンの有効期限が切れました
                 return errorMsg("401-tokenExpired")
-            case .receiptBelongsToOtherUser: // この購入情報は別のユーザーに紐づいています
-                return errorMsg("400-receiptBelongsToOtherUser")
             case .deviceSecurityUnavailable: // 端末のセキュリティ機能を利用できません
                 return errorMsg("400-deviceSecurityUnavailable")
             case .deviceSignatureFailed: // 端末認証に失敗しました
@@ -96,15 +80,9 @@ enum AzukiAPIError: LocalizedError {
 }
 
 /// azuki-api との通信を担うクライアント
-/// - Note: iOS側では決済処理そのものはStoreKit任せとし、azuki-apiはレシート検証とOpenAI代理実行を提供する想定
+/// - Note: 利用プランの購入は StoreKit だけで完結し、ここでは扱わない
 final class AzukiApi {
     static let shared = AzukiApi()
-
-    /// /api/credit/check が返すクレジット状況
-    struct CreditStatus {
-        let balance: Int
-        let adRewardBalance: Int
-    }
 
     private let session: URLSession
     private let encoder: JSONEncoder
@@ -113,12 +91,10 @@ final class AzukiApi {
     private let accessTokenStore: AzukiAccessTokenStore
     /// サーバー発行のリフレッシュトークンをKeychain経由で管理するストア
     private let refreshTokenStore: AzukiRefreshTokenStore
-    /// ビュー層などから注入されるトークン復旧ハンドラをスレッドセーフに保持するためのボックス
-    private let tokenRecoveryHandlerBox = TokenRecoveryHandlerBox()
     /// リフレッシュ API への同時アクセスを直列化する調整役
     private let refreshCoordinator = RefreshCoordinator()
-    /// 残高照会の同時実行を 1 本にまとめる調整役
-    private let creditCheckCoalescer = CreditCheckCoalescer()
+    /// トークン発行の同時実行を 1 本にまとめる調整役
+    private let authenticationCoalescer = AuthenticationCoalescer()
     /// App Attest を介した端末識別情報を管理するアクタ
     private let deviceAuthenticator: AzukiDeviceAuthenticator
     /// userId だけでトークンを発行させないための、復旧用の秘密情報
@@ -127,7 +103,7 @@ final class AzukiApi {
     private let deviceKeyStore = KeychainStorage()
 
     /// この端末（インストール）の識別子。初回に作って Keychain に保存する
-    /// 残高照会・秘密情報による復旧でサーバーへ送り、リフレッシュトークンを端末ごとに分けてもらう
+    /// トークンの発行・秘密情報による復旧でサーバーへ送り、リフレッシュトークンを端末ごとに分けてもらう
     private var logicalDeviceKey: String {
         let key = "com.azukid.azuki-api.logicalDeviceKey"
         if let existing = deviceKeyStore.loadString(forKey: key), existing.isEmpty == false {
@@ -174,111 +150,25 @@ final class AzukiApi {
         self.deviceAuthenticator = deviceAuthenticator
     }
 
-    /// OpenAI(azuki-api経由)にパック生成を依頼する
-    /// - Parameters:
-    ///   - userId: クレジット消費対象となるユーザーID
-    ///   - requirement: ユーザーが入力した要件
-    ///   - basePack: 修正時、元になるPack
-    ///   - isTrial: true=リワード広告視聴後の無料送信
-    ///   - requestId: 依頼ID。同じ依頼の再試行では同じIDを送り、サーバーは消費せずに保存済みの結果を返す
-    /// - Returns: PackListへそのまま取り込めるDTO
-    func generatePack(userId: String,
-                     requirement: String,
-                     basePack: PackJsonDTO?,
-                     isTrial: Bool = false,
-                     languageCode: String?,
-                     requestId: String) async throws -> PackJsonDTO {
-        struct GenerateRequest: Encodable {
-            let userId: String
-            let requirement: String
-            let basePack: PackJsonDTO?
-            // リワード視聴後のお試し送信かどうかを示すフラグ。サーバー側でモデルを選択する
-            let isTrial: Bool
-            /// ユーザーの端末言語コード（プロンプトに埋め込まずパラメータで渡す）
-            let languageCode: String?
-            /// 依頼ID（応答を受け取れずに再試行したとき、二重に消費しないため）
-            let requestId: String
-        }
-
-        guard let url = makeURL(path: "/api/openai") else {
-            throw AzukiAPIError.invalidURL
-        }
-        // リクエスト パラメータ
-        let requestBody = GenerateRequest(userId: userId,
-                                          requirement: requirement,
-                                          basePack: basePack,
-                                          isTrial: isTrial,
-                                          languageCode: languageCode,
-                                          requestId: requestId)
-        let requestTokens = tokenLength(for: requirement)
-        let data: Data
-        do {
-            data = try await sendGenerationRequest(url: url, body: requestBody)
-        } catch {
-            // チャッピー送信の失敗を記録する（送信元も含める）
-            logChappySendFailure(source: isTrial ? "ad_reward" : "credit",
-                                 requestTokens: requestTokens,
-                                 error: error)
-            throw error
-        }
-        do {
-            let response = try decoder.decode(PackJsonDTO.self, from: data)
-            // 成功時は入出力の文字数を記録して、送信元とあわせて可視化する
-            GALogger.log(
-                .chappy_send_result(
-                    source: isTrial ? "ad_reward" : "credit",
-                    isSuccess: true,
-                    requestTokens: requestTokens,
-                    responseTokens: tokenLength(for: response),
-                    errorDomain: nil,
-                    errorCode: nil,
-                    message: nil
-                )
-            )
-            return response
-        } catch {
-            // デコード失敗もチャッピー送信失敗として記録する
-            logChappySendFailure(source: isTrial ? "ad_reward" : "credit",
-                                 requestTokens: requestTokens,
-                                 error: AzukiAPIError.decoding)
-            throw AzukiAPIError.decoding
-        }
-    }
-
-    /// 生成の依頼を送る。同じ依頼IDの前の送信がまだサーバーで処理中なら、少し待って取り直す
-    /// （前の送信の応答を受け取れずに再試行したとき、終わるのを待てば消費せずに結果を受け取れる）
-    private func sendGenerationRequest<T: Encodable>(url: URL, body: T) async throws -> Data {
-        let deadline = Date().addingTimeInterval(90)
-        while true {
-            do {
-                return try await sendJSONRequest(url: url, body: body, authorization: .required)
-            } catch AzukiAPIError.serverError(let message) where message == "request_in_progress" && Date() < deadline {
-                try await Task.sleep(nanoseconds: 3_000_000_000)
-            }
-        }
-    }
-
-    /// サーバーに保存されている最新のクレジット残高や広告特典の状態を取得する
-    /// - Parameter userId: 照会対象のユーザーID
-    /// - Returns: クレジット残高と広告特典フラグ
-    func fetchCreditStatus(userId: String) async throws -> CreditStatus {
-        // 複数の画面から同時に呼ばれても、照会とトークン保存は 1 本にまとめる
+    /// 認証必須の API に使うトークンをサーバーから受け取る
+    /// - Note: トークンの発行は /api/credit/check が兼ねている（AI利用券は廃止したので、返ってくる残高は使わない）
+    /// - Parameter userId: トークンを受け取るユーザーID
+    func authenticate(userId: String) async throws {
+        // 複数の画面から同時に呼ばれても、発行とトークン保存は 1 本にまとめる
         // （重なると、サーバーが回転させた古いトークンを後から保存して失効させてしまうため）
-        try await creditCheckCoalescer.run(userId: userId) {
-            try await self.performCreditCheck(userId: userId)
+        try await authenticationCoalescer.run(userId: userId) {
+            try await self.performAuthentication(userId: userId)
         }
     }
 
-    private func performCreditCheck(userId: String) async throws -> CreditStatus {
+    private func performAuthentication(userId: String) async throws {
         // アクセストークンが切れていてもリフレッシュトークンがあれば、先に更新して本人のトークンで照会する
         // （トークンなしで照会すると、サーバーが端末のトークンを回転させ、進行中の更新と競合するため）
         if accessTokenStore.currentTokenIfValid() == nil, refreshTokenStore.currentTokenIfValid() != nil {
             _ = try? await refreshAccessTokenIfPossible()
         }
 
-        struct CreditCheckResponse: Decodable {
-            let balance: Int
-            let adRewardBalance: Int?
+        struct TokenResponse: Decodable {
             let accessToken: String?
             let accessTokenExpiresAt: Double?
             let refreshToken: String?
@@ -297,9 +187,9 @@ final class AzukiApi {
         // アクセストークン未取得のユーザーにも発行するため、認証ヘッダは任意付与とする
         let request = try await makeRequest(url: url, method: "GET", body: nil, authorization: .optional)
 
-        func decodeCreditStatus(from data: Data) throws -> CreditStatus {
+        func storeTokens(from data: Data) throws {
             do {
-                let response = try decoder.decode(CreditCheckResponse.self, from: data)
+                let response = try decoder.decode(TokenResponse.self, from: data)
                 // サーバーから返却されたトークン群をすべて保存し、後続のリクエストで即利用できるようにする
                 storeTokensIfProvided(
                     accessToken: response.accessToken,
@@ -308,7 +198,6 @@ final class AzukiApi {
                     refreshTokenExpiresAt: response.refreshTokenExpiresAt,
                     deviceId: response.deviceId
                 )
-                return CreditStatus(balance: response.balance, adRewardBalance: response.adRewardBalance ?? 0)
             } catch {
                 throw AzukiAPIError.decoding
             }
@@ -316,22 +205,21 @@ final class AzukiApi {
 
         // refresh API 経由での再送は不要なため、明示的にリフレッシュリトライを抑止する
         // 401 が返った場合だけ Authorization を外して再送する意図
-        func sendCheck() async throws -> CreditStatus {
+        func requestTokens() async throws {
             do {
                 let data = try await send(request: request, allowRetryAfterRefresh: false)
-                return try decodeCreditStatus(from: data)
+                try storeTokens(from: data)
             } catch AzukiAPIError.unauthorized {
                 // 期限切れや無効なAuthorizationヘッダを送ってしまった場合でも、ヘッダを外して再試行し新規発行を促す
                 var retryRequest = request
                 retryRequest.setValue(nil, forHTTPHeaderField: "Authorization")
                 let data = try await send(request: retryRequest, allowRetryAfterRefresh: false)
-                return try decodeCreditStatus(from: data)
+                try storeTokens(from: data)
             }
         }
 
-        let status: CreditStatus
         do {
-            status = try await sendCheck()
+            try await requestTokens()
         } catch AzukiAPIError.recoveryRequired {
             // 復旧用の秘密情報を登録済みのユーザーは、userId だけではトークンを受け取れない
             // リフレッシュトークンか、同期済みの秘密情報でトークンを取り直してから照会し直す
@@ -344,11 +232,10 @@ final class AzukiApi {
                 authorizedRequest.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
             }
             let data = try await send(request: authorizedRequest, allowRetryAfterRefresh: false)
-            status = try decodeCreditStatus(from: data)
+            try storeTokens(from: data)
         }
-        // 本人のトークンを持っている今のうちに、復旧用の秘密情報を登録しておく（失敗しても照会結果は返す）
+        // 本人のトークンを持っている今のうちに、復旧用の秘密情報を登録しておく（失敗しても認証は成功として扱う）
         await registerRecoverySecretIfNeeded(userId: userId)
-        return status
     }
 
     /// 復旧用の秘密情報でトークンを取り直す
@@ -428,195 +315,6 @@ final class AzukiApi {
             }
         } catch {
             log(.error, "recovery secret registration failed: \(error)")
-        }
-    }
-
-    struct VerifyPurchaseResult {
-        /// サーバーが返した最新残高
-        let balance: Int
-        /// サーバー側ですでに処理済みだったかどうか
-        let duplicate: Bool
-    }
-    /// StoreKitで購入したトランザクションをサーバーへ通知し、残高を更新してもらう
-    /// - Parameters:
-    ///   - userId: azuki-apiが管理するユーザー識別子
-    ///   - productId: 購入した商品のID
-    ///   - transactionId: StoreKitトランザクションのID（重複購入検出に利用）
-    ///   - receipt: StoreKitトランザクションのJWS等、サーバーでハッシュ化する生データ
-    ///   - grantCredits: 付与予定のクレジット数（サーバー側の定義と一致する必要がある）
-    /// - Returns: サーバーが更新した最新残高
-    /// デバイスがまだサーバーへ登録されていない場合に /api/device/register を呼び出す
-    /// - Parameter userId: 登録に紐づけるユーザー ID
-    private func registerDeviceIfNeeded(userId: String) async throws {
-        guard await deviceAuthenticator.isDeviceRegistered() == false else { return }
-
-        let identity: AzukiDeviceAuthenticator.DeviceIdentity
-        do {
-            identity = try await deviceAuthenticator.ensureIdentity()
-        } catch let error as AzukiDeviceAuthenticator.AuthenticatorError {
-            switch error {
-            case .unsupported:
-                throw AzukiAPIError.deviceSecurityUnavailable
-            default:
-                throw AzukiAPIError.deviceSignatureFailed
-            }
-        } catch {
-            throw AzukiAPIError.deviceSignatureFailed
-        }
-
-        struct RegisterRequest: Encodable {
-            let userId: String
-            let deviceId: String
-            let attestKeyId: String
-            let devicePublicKey: String
-            let attestation: String
-            let attestationChallenge: String
-        }
-        guard let url = makeURL(path: "/api/device/register") else {
-            throw AzukiAPIError.invalidURL
-        }
-        let body = RegisterRequest(
-            userId: userId,
-            deviceId: identity.deviceId,
-            attestKeyId: identity.attestKeyId,
-            devicePublicKey: identity.devicePublicKey,
-            attestation: identity.attestation,
-            attestationChallenge: identity.attestationChallenge
-        )
-        _ = try await sendJSONRequest(url: url, body: body, authorization: .optional)
-        await deviceAuthenticator.confirmDeviceRegistration()
-    }
-
-    func verifyPurchase(userId: String,
-                        productId: String,
-                        transactionId: String,
-                        receipt: String,
-                        storekitJws: String,
-                        grantCredits: Int) async throws -> VerifyPurchaseResult {
-        // 購入検証の開始を記録し、進行状況を確認できるようにする
-        GALogger.log(
-            .purchase_verify_result(
-                status: "started",
-                isSuccess: false,
-                productId: productId,
-                transactionId: transactionId,
-                balance: nil,
-                duplicate: nil,
-                errorDomain: nil,
-                errorCode: nil,
-                message: nil
-            )
-        )
-        struct VerifyRequest: Encodable {
-            let userId: String
-            let productId: String
-            let transactionId: String
-            let receipt: String
-            let storekitJws: String
-            let grantCredits: Int
-            let deviceId: String
-            let assertion: String
-        }
-
-        struct VerifyResponse: Decodable {
-            let balance: Int
-            let duplicate: Bool?
-            let accessToken: String?
-            let accessTokenExpiresAt: Double?
-            let refreshToken: String?
-            let refreshTokenExpiresAt: Double?
-        }
-
-        do {
-            guard let url = makeURL(path: "/api/iap/verify") else {
-                throw AzukiAPIError.invalidURL
-            }
-
-            // 初回のみ /api/device/register で端末公開鍵を登録する（以降は assertion のみ）
-            do {
-                try await registerDeviceIfNeeded(userId: userId)
-            } catch let error as AzukiDeviceAuthenticator.AuthenticatorError {
-                switch error {
-                case .unsupported:
-                    throw AzukiAPIError.deviceSecurityUnavailable
-                default:
-                    throw AzukiAPIError.deviceSignatureFailed
-                }
-            } catch let error as AzukiAPIError {
-                throw error
-            } catch {
-                throw AzukiAPIError.deviceSignatureFailed
-            }
-
-            // 購入トランザクション ID を署名して assertion を生成する
-            let assertionPayload: (deviceId: String, assertion: String)
-            do {
-                assertionPayload = try await deviceAuthenticator.generatePurchaseAssertion(transactionId: transactionId)
-            } catch {
-                // assertion 失敗は Keychain にキャッシュされた古い keyId が無効になった可能性がある
-                // (例: App Attest 環境が development → production に切り替わった場合)
-                // identity を破棄して再登録し、もう一度 assertion を試みる
-                await deviceAuthenticator.invalidateIdentity()
-                do {
-                    try await registerDeviceIfNeeded(userId: userId)
-                    assertionPayload = try await deviceAuthenticator.generatePurchaseAssertion(transactionId: transactionId)
-                } catch {
-                    throw AzukiAPIError.deviceSignatureFailed
-                }
-            }
-            let deviceId = assertionPayload.deviceId
-            let assertion = assertionPayload.assertion
-
-            // ログイン/ユーザー判明時や状態変化時に設定
-            Analytics.setUserID(userId)
-            Analytics.setUserProperty("ios", forName: "platform")
-
-            let body = VerifyRequest(
-                userId: userId,
-                productId: productId,
-                transactionId: transactionId,
-                receipt: receipt,
-                storekitJws: storekitJws,
-                grantCredits: grantCredits,
-                deviceId: deviceId,
-                assertion: assertion
-            )
-            let data = try await sendJSONRequest(url: url, body: body, authorization: .optional)
-            do {
-                let response = try decoder.decode(VerifyResponse.self, from: data)
-                // サーバーが返却するトークン群をまとめて保存し、後続の API リクエストに備える
-                // 購入検証のトークンは App Attest の端末に発行される
-                storeTokensIfProvided(
-                    accessToken: response.accessToken,
-                    accessTokenExpiresAt: response.accessTokenExpiresAt,
-                    refreshToken: response.refreshToken,
-                    refreshTokenExpiresAt: response.refreshTokenExpiresAt,
-                    deviceId: deviceId
-                )
-                let isDuplicate = response.duplicate ?? false
-                GALogger.log(
-                    .purchase_verify_result(
-                        status: isDuplicate ? "duplicate" : "success",
-                        isSuccess: true,
-                        productId: productId,
-                        transactionId: transactionId,
-                        balance: response.balance,
-                        duplicate: isDuplicate,
-                        errorDomain: nil,
-                        errorCode: nil,
-                        message: nil
-                    )
-                )
-                return VerifyPurchaseResult(balance: response.balance, duplicate: isDuplicate)
-            } catch {
-                throw AzukiAPIError.decoding
-            }
-        } catch {
-            // 購入検証の失敗を記録して原因追跡に役立てる
-            logPurchaseVerifyFailure(productId: productId,
-                                     transactionId: transactionId,
-                                     error: error)
-            throw error
         }
     }
 
@@ -723,21 +421,6 @@ final class AzukiApi {
         // アクセストークンが切れていてもリフレッシュトークンが残っていれば自動で更新を試みる
         if let refreshed = try await refreshAccessTokenIfPossible() {
             return refreshed
-        }
-
-        // ビュー層が登録した復旧ハンドラがあれば一度だけ呼び出してみる
-        if let handler = await tokenRecoveryHandlerBox.currentHandler() {
-            // 復旧ハンドラがtrueを返すかどうかに関係なく、Keychainへ再保存されたかを必ず確認する
-            // （古いバージョンのハンドラが常にfalseを返す既知の挙動に備えるため）
-            let didRecover = await handler()
-            // 復旧結果のフラグはデバッグ用に保持しておきつつ、実際にはKeychainの再確認を優先する
-            if let refreshed = accessTokenStore.currentTokenIfValid() {
-                return refreshed
-            }
-            // ハンドラがtrueを返したのにKeychainへ何も保存されていない場合は想定外なので、開発中に気付けるようアサーションを置いておく
-            if didRecover {
-                assertionFailure("Token recovery handler reported success but no token was stored.")
-            }
         }
 
         // ここまででトークンが得られなければ従来通りエラーを投げ、上位へリカバリを委ねる
@@ -864,7 +547,7 @@ final class AzukiApi {
                                    retryCount: 0)
                 if status == 401 || status == 400 {
                     if serverErrorCode == "refresh_token_superseded" {
-                        // 残高照会・復旧で新しいトークンに置き換えられていた（競合）
+                        // トークン発行・復旧で新しいトークンに置き換えられていた（競合）
                         // 送ったトークンがまだ保存されているときだけ消す（置き換えで受け取った新しいトークンは残す）
                         if self.refreshTokenStore.currentTokenIfValid() == refreshToken {
                             self.refreshTokenStore.clear()
@@ -978,21 +661,9 @@ final class AzukiApi {
         }
     }
 
-    /// トークン復旧ハンドラを登録する
-    /// - Parameter handler: Keychainへ新しいトークンを書き込むことを期待する非同期処理
-    func registerTokenRecoveryHandler(_ handler: @escaping () async -> Bool) async {
-        await tokenRecoveryHandlerBox.update(handler: handler)
-    }
-
-    /// 登録済みのトークン復旧ハンドラを破棄する
-    func clearTokenRecoveryHandler() async {
-        await tokenRecoveryHandlerBox.update(handler: nil)
-    }
-
     /// デバッグ操作などで userId をリセットした際に、古いユーザーに紐づく認証情報を捨てる
-    /// - Note: Keychain を手動削除したあとに再度購入テストを行うとき、旧トークンが残っていると `401-forbiddenUser` に繋がるため、明示的にリセットする
+    /// - Note: Keychain を手動削除したあとに旧トークンが残っていると `401-forbiddenUser` に繋がるため、明示的にリセットする
     func clearAuthenticationStateForUserReset() {
-        // 購入直前に userId が空から復旧した場合は、古いユーザー向けのトークンを持っていても再利用しない
         accessTokenStore.clear()
         refreshTokenStore.clear()
     }
@@ -1019,14 +690,6 @@ final class AzukiApi {
                 throw AzukiAPIError.invalidResponse
             }
             let status = httpResponse.statusCode
-            if status == 402 {
-                logApiFailure(request: request,
-                              statusCode: status,
-                              serverErrorCode: nil,
-                              error: AzukiAPIError.insufficientCredits,
-                              retryCount: retryCount)
-                throw AzukiAPIError.insufficientCredits
-            }
             if status == 401 {
                 let serverErrorCode = decodeServerErrorCode(from: data)
                 let authorization = request.value(forHTTPHeaderField: "Authorization") ?? ""
@@ -1075,14 +738,6 @@ final class AzukiApi {
             }
             if status == 403 {
                 let serverErrorCode = decodeServerErrorCode(from: data)
-                if serverErrorCode == "receipt_belongs_to_other_user" {
-                    logApiFailure(request: request,
-                                  statusCode: status,
-                                  serverErrorCode: serverErrorCode,
-                                  error: AzukiAPIError.receiptBelongsToOtherUser,
-                                  retryCount: retryCount)
-                    throw AzukiAPIError.receiptBelongsToOtherUser
-                }
                 if serverErrorCode == "publish_quota_exceeded" {
                     // 公開上限超過。forbiddenUser に丸めず専用エラーで案内する
                     logApiFailure(request: request,
@@ -1128,32 +783,6 @@ final class AzukiApi {
             }
 
             let serverErrorCode = decodeServerErrorCode(from: data)
-            if status == 409 && serverErrorCode == "duplicate_transaction" {
-                logApiFailure(request: request,
-                              statusCode: status,
-                              serverErrorCode: serverErrorCode,
-                              error: AzukiAPIError.duplicateTransaction,
-                              retryCount: retryCount)
-                throw AzukiAPIError.duplicateTransaction
-            }
-            if status == 400 {
-                if serverErrorCode == "unknown_product" {
-                    logApiFailure(request: request,
-                                  statusCode: status,
-                                  serverErrorCode: serverErrorCode,
-                                  error: AzukiAPIError.unknownProduct,
-                                  retryCount: retryCount)
-                    throw AzukiAPIError.unknownProduct
-                }
-                else if serverErrorCode == "mismatched_grant" {
-                    logApiFailure(request: request,
-                                  statusCode: status,
-                                  serverErrorCode: serverErrorCode,
-                                  error: AzukiAPIError.purchaseMismatch,
-                                  retryCount: retryCount)
-                    throw AzukiAPIError.purchaseMismatch
-                }
-            }
             if let msg = serverErrorCode {
                 logApiFailure(request: request,
                               statusCode: status,
@@ -1272,24 +901,14 @@ final class AzukiApi {
                 return ("AzukiAPIError", "decoding", apiError.localizedDescription)
             case .encoding:
                 return ("AzukiAPIError", "encoding", apiError.localizedDescription)
-            case .insufficientCredits:
-                return ("AzukiAPIError", "insufficient_credits", apiError.localizedDescription)
             case .missingAuthToken:
                 return ("AzukiAPIError", "missing_auth_token", apiError.localizedDescription)
             case .unauthorized:
                 return ("AzukiAPIError", "unauthorized", apiError.localizedDescription)
             case .forbiddenUser:
                 return ("AzukiAPIError", "forbidden_user", apiError.localizedDescription)
-            case .duplicateTransaction:
-                return ("AzukiAPIError", "duplicate_transaction", apiError.localizedDescription)
-            case .unknownProduct:
-                return ("AzukiAPIError", "unknown_product", apiError.localizedDescription)
-            case .purchaseMismatch:
-                return ("AzukiAPIError", "purchase_mismatch", apiError.localizedDescription)
             case .tokenExpired:
                 return ("AzukiAPIError", "token_expired", apiError.localizedDescription)
-            case .receiptBelongsToOtherUser:
-                return ("AzukiAPIError", "receipt_other_user", apiError.localizedDescription)
             case .deviceSecurityUnavailable:
                 return ("AzukiAPIError", "device_security_unavailable", apiError.localizedDescription)
             case .deviceSignatureFailed:
@@ -1308,53 +927,6 @@ final class AzukiApi {
             }
         }
         return ("Error", "unknown", String(describing: error))
-    }
-
-    /// チャッピー送信失敗のログを記録する
-    private func logChappySendFailure(source: String, requestTokens: Int, error: Error) {
-        let info = analyticsErrorInfo(from: error)
-        GALogger.log(
-            .chappy_send_result(
-                source: source,
-                isSuccess: false,
-                requestTokens: requestTokens,
-                responseTokens: nil,
-                errorDomain: info.domain,
-                errorCode: info.code,
-                message: info.message
-            )
-        )
-    }
-
-    /// 購入検証失敗のログを記録する
-    private func logPurchaseVerifyFailure(productId: String, transactionId: String, error: Error) {
-        let info = analyticsErrorInfo(from: error)
-        GALogger.log(
-            .purchase_verify_result(
-                status: "failed",
-                isSuccess: false,
-                productId: productId,
-                transactionId: transactionId,
-                balance: nil,
-                duplicate: nil,
-                errorDomain: info.domain,
-                errorCode: info.code,
-                message: info.message
-            )
-        )
-    }
-
-    /// 入出力文字数を簡易的にトークン長として扱う
-    private func tokenLength(for text: String) -> Int {
-        text.count
-    }
-
-    /// 生成結果のJSON文字数を概算のトークン長として返す
-    private func tokenLength(for dto: PackJsonDTO) -> Int? {
-        guard let data = try? encoder.encode(dto) else {
-            return nil
-        }
-        return String(data: data, encoding: .utf8)?.count
     }
 
     // MARK: - 公開パック（モチメモ）
@@ -1555,29 +1127,11 @@ final class AzukiApi {
     }
 }
 
-/// トークン復旧ハンドラを安全に保持・更新するためのアクタ
-private actor TokenRecoveryHandlerBox {
-    /// 現在登録されている復旧ハンドラ。nilなら復旧不能を意味する。
-    private var handler: (() async -> Bool)?
+/// 同じ userId のトークン発行が重なったら、進行中の処理の結果を共有する
+private actor AuthenticationCoalescer {
+    private var inFlight: [String: Task<Void, Error>] = [:]
 
-    /// 現在のハンドラを読み出す
-    func currentHandler() -> (() async -> Bool)? {
-        handler
-    }
-
-    /// 新しいハンドラを登録または破棄する
-    /// - Parameter handler: 代入したいハンドラ。nilを渡すと破棄。
-    func update(handler: (() async -> Bool)?) {
-        self.handler = handler
-    }
-}
-
-/// リフレッシュ API の多重実行を防ぎ、最新トークンを一貫して配布するためのアクタ
-/// 同じ userId の残高照会が重なったら、進行中の照会の結果を共有する
-private actor CreditCheckCoalescer {
-    private var inFlight: [String: Task<AzukiApi.CreditStatus, Error>] = [:]
-
-    func run(userId: String, operation: @escaping () async throws -> AzukiApi.CreditStatus) async throws -> AzukiApi.CreditStatus {
+    func run(userId: String, operation: @escaping () async throws -> Void) async throws {
         if let task = inFlight[userId] {
             return try await task.value
         }
@@ -1588,10 +1142,11 @@ private actor CreditCheckCoalescer {
         defer {
             inFlight[userId] = nil
         }
-        return try await task.value
+        try await task.value
     }
 }
 
+/// リフレッシュ API の多重実行を防ぎ、最新トークンを一貫して配布するためのアクタ
 private actor RefreshCoordinator {
     /// 進行中のリフレッシュ処理を共有するための Task
     private var currentTask: Task<String?, Error>?

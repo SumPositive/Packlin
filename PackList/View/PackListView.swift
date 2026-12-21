@@ -13,8 +13,6 @@ struct PackListView: View {
     @Environment(\.colorScheme) private var colorScheme
     @EnvironmentObject private var history: UndoStackService
     @EnvironmentObject private var navigationStore: NavigationStore
-    /// AI利用券の残り（チャッピーの項目を出すかの判断に使う）
-    @EnvironmentObject private var creditStore: CreditStore
 
     @AppStorage(AppStorageKey.insertionPosition) private var insertionPosition: InsertionPosition = .default
     @AppStorage(AppStorageKey.appearanceMode) private var appearanceMode: AppearanceMode = .default
@@ -24,7 +22,6 @@ struct PackListView: View {
     @State private var popupAnchor: CGPoint?
     @State private var isShowSetting: Bool = false
     @State private var showExternalAI = false
-    @State private var isShowAiCreateSheet: Bool = false
     @State private var isShowingPackAddPopover = false
     @State private var isShowPublicGallery = false
     @State private var scrollTargetPackID: M1Pack.ID?
@@ -206,14 +203,6 @@ struct PackListView: View {
                     ) {
                         PackAddPopoverView(
                             fontScale: fontScale,
-                            // チャッピー（AI作成）は今後廃止する方向。AI利用券が残っている人にだけ出す
-                            showsChappy: creditStore.canUseChappy,
-                            onChappy: {
-                                isShowingPackAddPopover = false
-                                // チャッピー(AI)に新しいパックを作ってもらうフローへ誘導
-                                GALogger.log(.feature_use(name: "ai_create", source: "pack_list_add_popover", detail: "pack"))
-                                isShowAiCreateSheet = true
-                            },
                             onExternalAI: {
                                 isShowingPackAddPopover = false
                                 showExternalAI = true
@@ -261,16 +250,9 @@ struct PackListView: View {
                 .presentationDetents([.height(SettingView_HEIGHT), .large])
                 .presentationDragIndicator(.visible)
         }
-        // 自分のAIを使う方法は利用券の残高を問わない
+        // 自分のAIで作るシート
         .sheet(isPresented: $showExternalAI) {
             ExternalPackSheet().appFontScale(fontScale)
-        }
-        // AI新規作成メニューから遷移するシート
-        .sheet(isPresented: $isShowAiCreateSheet) {
-            ChappySheetView()
-                .appFontScale(fontScale)
-                .presentationDetents([.height(ChappySheetView_HEIGHT), .large])
-                .presentationDragIndicator(.visible)
         }
         // 公開パックから取得するシート
         .sheet(isPresented: $isShowPublicGallery) {
@@ -406,24 +388,12 @@ struct PackListView: View {
 
 private struct PackAddPopoverView: View {
     let fontScale: FontScale
-    let showsChappy: Bool
-    let onChappy: () -> Void
     let onExternalAI: () -> Void
     let onManual: () -> Void
     let onPublicGallery: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            if showsChappy {
-                optionButton(
-                    title: "let.chappy.ai.make",
-                    systemImage: "sparkles",
-                    action: onChappy
-                )
-
-                Divider()
-            }
-
             optionButton(
                 title: "make.yourself",
                 systemImage: "hand.tap",

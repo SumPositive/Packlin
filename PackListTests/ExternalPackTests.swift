@@ -10,7 +10,8 @@ struct ExternalPackTests {
         let json = ExternalPack.exampleJSON
         let prompt = try ExternalPack.prompt(request: "旅行", source: nil)
         // 改行やインデントを含まない回答例にする
-        #expect(!json.contains(where: \.isNewline))
+        let hasNewline = json.contains { $0.isNewline }
+        #expect(!hasNewline)
         #expect(!json.contains(": "))
         #expect(prompt.contains(json))
         let result = try ExternalPack.preview(json)

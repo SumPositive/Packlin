@@ -8,7 +8,7 @@ enum ScreenHelpPage {
     case tags
     case fontSize
     case externalAI(editing: Bool)
-    case groups(showsChappy: Bool)
+    case groups
     case items
     case browse(isTagMode: Bool, options: [ItemSortOption])
     case edit(usesDial: Bool, usesNewLayout: Bool)
@@ -117,7 +117,6 @@ private struct ScreenHelpSheet: View {
                 // 追加メニュー（PackAddPopoverView）と同じ記号を使い、導入文の下にインデントして並べる
                 VStack(alignment: .leading, spacing: 0) {
                     row("hand.tap", "guide.pack.create.manual")
-                    // 外部AIは旧チャッピーの利用券なしでも使える
                     row("wand.and.stars", "guide.pack.create.ai")
                     row(sfSymbolName("square.and.arrow.down.on.square", fallback: "square.and.arrow.down"), "guide.pack.create.public")
                 }
@@ -144,7 +143,7 @@ private struct ScreenHelpSheet: View {
                 row("gearshape", "guide.settings")
                 row("square.and.arrow.up", "guide.export")
             }
-        case .groups(let showsChappy):
+        case .groups:
             topic("guide.group.what") {
                 row("square", "groups.split.gear.into.pouches.such")
             }
@@ -158,9 +157,6 @@ private struct ScreenHelpSheet: View {
             }
             topic("guide.find") {
                 row("list.bullet.rectangle", "guide.find.step")
-            }
-            if showsChappy {
-                topic("guide.ai") { row("sparkles", "ask.chappy.ai.tweak") }
             }
             mistakes
             topic("guide.group.delete") { deleteRow }

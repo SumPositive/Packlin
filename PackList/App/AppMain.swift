@@ -26,8 +26,8 @@ struct AppMain: App {
     // 外部AIから受け取ったファイルをプレビューへ渡す
     @StateObject private var externalInbox = ExternalPackInbox()
     @StateObject private var navigationStore = NavigationStore()
-    /// ChatGPT生成で利用するクレジット残高。アプリ全体で共有するためStateObject化
-    @StateObject private var creditStore: CreditStore
+    /// 公開パックで使うユーザーID。アプリ全体で共有するためStateObject化
+    @StateObject private var userIdStore: UserIdStore
     /// Undo/Redo を自前で管理する履歴サービス
     @StateObject private var historyService = UndoStackService()
     @AppStorage(AppStorageKey.appearanceMode) private var appearanceMode: AppearanceMode = .default
@@ -58,8 +58,8 @@ struct AppMain: App {
     private let storeURL: URL
 
     init() {
-        // CreditStoreはKeychainに保持されたユーザーIDを元に生成する
-        _creditStore = StateObject(wrappedValue: CreditStore())
+        // UserIdStoreはKeychainに保持されたユーザーIDを元に生成する
+        _userIdStore = StateObject(wrappedValue: UserIdStore())
 
         // ModelContainer の初期化
         let schema = Schema([
@@ -249,7 +249,7 @@ struct AppMain: App {
             }
         }
         .environmentObject(externalInbox)
-        .environmentObject(creditStore)
+        .environmentObject(userIdStore)
         .environmentObject(historyService)
         // NavigationStackのパスを共有し、画面入れ替え制御を全画面で行えるようにする
         .environmentObject(navigationStore)
@@ -332,7 +332,7 @@ struct AppMain: App {
         }
 
         // 仮の userId のうちは取り込ませない（リンクをもう一度開けば再試行できる）
-        guard await creditStore.ensureConfirmedUserId() else {
+        guard await userIdStore.ensureConfirmedUserId() else {
             publicPackLinkAlert = PublicPackLinkAlert(
                 title: String(localized: "user.id.confirming.title"),
                 message: String(localized: "user.id.confirming.message")
@@ -341,7 +341,7 @@ struct AppMain: App {
         }
 
         do {
-            let userID = creditStore.regenerateUserIdIfNeeded()
+            let userID = userIdStore.regenerateUserIdIfNeeded()
             let dto = try await AzukiApi.shared.importPublicPack(publishedId: publishedID, userId: userID)
             // Packlin形式以外の応答をローカルDBへ入れない
             guard dto.productName == PACK_JSON_DTO_PRODUCT_NAME,

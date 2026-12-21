@@ -8,7 +8,7 @@ struct PublicPackGalleryView: View {
     @Environment(\.packlinPalette) private var palette
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
-    @EnvironmentObject private var creditStore: CreditStore
+    @EnvironmentObject private var userIdStore: UserIdStore
     @EnvironmentObject private var history: UndoStackService
     @AppStorage(AppStorageKey.fontScale) private var fontScale: FontScale = .default
     @AppStorage(AppStorageKey.insertionPosition) private var insertionPosition: InsertionPosition = .default
@@ -488,7 +488,7 @@ struct PublicPackGalleryView: View {
                 locale: localeArg(),
                 sort: sort.rawValue,
                 offset: offset,
-                userId: creditStore.userId
+                userId: userIdStore.userId
             )
             // 待っている間に条件が変わっていれば、古い条件の結果なので捨てる
             guard generation == loadGeneration else { return }
@@ -516,7 +516,7 @@ struct PublicPackGalleryView: View {
         if rowStatus[item.id] != nil { return }
         Task {
             // 仮の userId のうちは取り込ませない（広告を見せる前に止める）
-            guard await creditStore.ensureConfirmedUserId() else {
+            guard await userIdStore.ensureConfirmedUserId() else {
                 showUserIdNotConfirmed(for: item)
                 return
             }
@@ -550,13 +550,13 @@ struct PublicPackGalleryView: View {
     private func importPack(_ item: PublicPackSummary, countsTowardAdGate: Bool) async {
         if rowStatus[item.id] != nil { return }
         // 送る直前にも確かめる（広告を見ている間などに状態が変わる経路を塞ぐ）
-        guard await creditStore.ensureConfirmedUserId() else {
+        guard await userIdStore.ensureConfirmedUserId() else {
             showUserIdNotConfirmed(for: item)
             return
         }
         rowStatus[item.id] = .loading
         do {
-            let userId = creditStore.regenerateUserIdIfNeeded()
+            let userId = userIdStore.regenerateUserIdIfNeeded()
             let dto = try await AzukiApi.shared.importPublicPack(publishedId: item.id, userId: userId)
             // 件数上限を超えるパックは取り込まない
             guard UsagePlanStore.shared.allow(modelContext, importing: dto) else {
@@ -591,10 +591,10 @@ struct PublicPackGalleryView: View {
         if rowStatus[item.id] != nil { return }
         rowStatus[item.id] = .loading
         do {
-            // 認証必須エンドポイントのため、トークン未取得ならまず credit/check で発行する
-            let userId = creditStore.regenerateUserIdIfNeeded()
+            // 認証必須エンドポイントのため、トークン未取得なら先に発行する
+            let userId = userIdStore.regenerateUserIdIfNeeded()
             if AzukiApi.shared.hasValidAccessToken() == false {
-                _ = try await AzukiApi.shared.fetchCreditStatus(userId: userId)
+                try await AzukiApi.shared.authenticate(userId: userId)
             }
             try await AzukiApi.shared.unpublishPack(publishedId: item.id)
             GALogger.log(.public_pack_result(action: "delete", isSuccess: true, itemCount: item.itemCount,

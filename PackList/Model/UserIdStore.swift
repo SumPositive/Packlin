@@ -1,5 +1,5 @@
 //
-//  CreditStore.swift
+//  UserIdStore.swift
 //  PackList
 //
 //  Created by sumpo on 2025/10/12.
@@ -8,24 +8,17 @@
 import Foundation
 import Combine
 
-/// ChatGPT生成で使用するクレジットの残高を管理するObservableObject
-/// Keychainへ保存した値を即座に参照しつつ、サーバー側の残高と定期的に同期できるようにする
+/// azuki-api（公開パック）で使うユーザーIDを管理するObservableObject
 @MainActor
-final class CreditStore: ObservableObject {
-    @Published private(set) var credits: Int
-
-    // 利用プランにかかわらず、手持ちの利用券で送信できる間だけAI機能を表示する
-    var canUseChappy: Bool { CHATGPT_GENERATION_CREDIT_COST <= credits }
-
-    /// azuki-api側でユーザーを識別するためのID。StoreKit購入時にも利用するため
-    /// アプリ起動と同時にKeychainへ用意しておく。デバッグ時の即時更新に備えてPublishedで公開する
+final class UserIdStore: ObservableObject {
+    /// azuki-api側でユーザーを識別するためのID。アプリ起動と同時にKeychainへ用意しておく
+    /// デバッグ時の即時更新に備えてPublishedで公開する
     @Published private(set) var userId: String
     /// userId が確定しているか。仮の userId（iCloud の元の userId が届くかまだ分からない）の間は false
-    /// false の間はクレジットの購入・広告による付与・消費を始めさせない（後で元の userId へ切り替わると、仮の userId の分を使えなくなるため）
+    /// false の間は公開・取り込みを始めさせない（後で元の userId へ切り替わると、公開したパックを取り消せなくなるため）
     @Published private(set) var isUserIdConfirmed: Bool
 
     private let keychain: KeychainStorage
-    private let keychainBalanceKey = "azuki.credit.balance"
     /// iCloud から userId が後から届いたときの通知の監視
     private var iCloudObserver: NSObjectProtocol?
     /// 旧版で作られた userId を元の userId へ切り替えてよいか、サーバーで確かめている処理（重ねて走らせない）
@@ -33,37 +26,24 @@ final class CreditStore: ObservableObject {
 
     init(keychain: KeychainStorage = KeychainStorage()) {
         self.keychain = keychain
-        // ユーザーIDは起動時に確定させる。広告用IDを別途管理する必要がなくなったため、userIdのみで統一
+        // ユーザーIDは起動時に確定させる
         // 旧版で作られた userId が iCloud の元の userId と違うときは、サーバーで確かめてから切り替える（checkLegacyUserId 参照）
-        let hasLocalCredits = 0 < (keychain.loadInt(forKey: keychainBalanceKey) ?? 0)
-        let resolved = AzukiUserIdentifier.loadOrCreate(keychain: keychain, hasLocalCredits: hasLocalCredits)
+        let resolved = AzukiUserIdentifier.loadOrCreate(keychain: keychain)
         self.userId = resolved.userId
         self.isUserIdConfirmed = AzukiUserIdentifier.isConfirmed(keychain: keychain)
         if resolved.didSwitchToICloud {
-            // 仮の userId から iCloud の元の userId へ戻ったので、前の userId 向けの残高・トークンは使わない
-            keychain.deleteItem(forKey: keychainBalanceKey)
+            // 仮の userId から iCloud の元の userId へ戻ったので、前の userId 向けのトークンは使わない
             AzukiApi.shared.clearAuthenticationStateForUserReset()
         }
 
-        if let storedInKeychain = keychain.loadInt(forKey: keychainBalanceKey) {
-            // Keychainに保存済みならそのまま採用する
-            self.credits = storedInKeychain
-        } else {
-//            // 旧バージョンのデータ移行：UserDefaultsに値があれば読み出してKeychainへ移す
-//            let storedValue = userDefaults.integer(forKey: storageKey)
-//            if userDefaults.object(forKey: storageKey) != nil {
-//                self.credits = storedValue
-//                keychain.saveInt(storedValue, forKey: keychainBalanceKey)
-//            } else {
-                self.credits = 0
-//            }
-        }
+        // 廃止したAI利用券の残高が旧版から残っていれば消す
+        keychain.deleteItem(forKey: "azuki.credit.balance")
         observeICloudUserId()
         startLegacyUserIdCheckIfNeeded()
     }
 
     /// 新端末の初回起動で iCloud の userId がまだ届いておらず仮の userId を発行したあと、
-    /// iCloud から元の userId が届いたら、そちらへ切り替える（元のクレジット残高のアカウントへ戻すため）
+    /// iCloud から元の userId が届いたら、そちらへ切り替える（公開パックを管理できる元のアカウントへ戻すため）
     /// iCloud に userId が無いと分かったら、仮の userId を正式にして iCloud へ保存する
     private func observeICloudUserId() {
         iCloudObserver = NotificationCenter.default.addObserver(
@@ -80,8 +60,7 @@ final class CreditStore: ObservableObject {
 
     private func handleICloudChange(isInitialSync: Bool) {
         switch AzukiUserIdentifier.resolveICloudChange(keychain: keychain,
-                                                      isInitialSync: isInitialSync,
-                                                      hasLocalCredits: 0 < credits) {
+                                                      isInitialSync: isInitialSync) {
         case .switched(let restoredId):
             switchUserId(to: restoredId)
         case .finalized, .unchanged:
@@ -91,10 +70,8 @@ final class CreditStore: ObservableObject {
         startLegacyUserIdCheckIfNeeded()
     }
 
-    /// 前の userId 向けの残高・トークンは捨て、切り替え先の userId で次の通信時にサーバーから取り直す
+    /// 前の userId 向けのトークンは捨て、切り替え先の userId で次の通信時にサーバーから取り直す
     private func switchUserId(to newId: String) {
-        keychain.deleteItem(forKey: keychainBalanceKey)
-        credits = 0
         AzukiApi.shared.clearAuthenticationStateForUserReset()
         userId = newId
     }
@@ -108,25 +85,16 @@ final class CreditStore: ObservableObject {
     }
 
     /// 旧版で作られた userId（iCloud の元の userId と違うもの）に、切り替えると失う状態が無いかをサーバーで確かめる
-    /// 残高・広告利用券・公開中のパックがあれば、この端末はいまの userId を使い続ける（公開の取り消しなどは作者の認証が要るため）
-    /// どれも無ければ iCloud の元の userId へ切り替える
-    /// 通信できなければ判断を保留し、次の起動時や購入・公開などの前にもう一度確かめる（その間は userId を未確定として扱う）
+    /// 公開中のパックがあれば、この端末はいまの userId を使い続ける（公開の取り消しなどは作者の認証が要るため）
+    /// 無ければ iCloud の元の userId へ切り替える
+    /// 通信できなければ判断を保留し、次の起動時や公開・取り込みの前にもう一度確かめる（その間は userId を未確定として扱う）
     private func checkLegacyUserId() async {
         guard AzukiUserIdentifier.legacyCandidate(keychain: keychain) != nil else { return }
         let currentId = userId
-        if 0 < credits {
-            keepLegacyUserId()
-            return
-        }
         do {
             // 認証トークンもここで取り直すので、続く公開パックの確認より先に呼ぶ
-            let status = try await AzukiApi.shared.fetchCreditStatus(userId: currentId)
+            try await AzukiApi.shared.authenticate(userId: currentId)
             guard userId == currentId else { return }
-            if 0 < status.balance || 0 < status.adRewardBalance {
-                overwrite(credits: status.balance)
-                keepLegacyUserId()
-                return
-            }
             let published = try await AzukiApi.shared.fetchMyPublishedPacks()
             guard userId == currentId else { return }
             if published.isEmpty == false {
@@ -148,7 +116,7 @@ final class CreditStore: ObservableObject {
         isUserIdConfirmed = AzukiUserIdentifier.isConfirmed(keychain: keychain)
     }
 
-    /// クレジットの購入・広告による付与・消費の前に呼び、userId が確定しているか確かめる
+    /// 公開・取り込みの前に呼び、userId が確定しているか確かめる
     /// 仮の userId なら iCloud の同期を促して、元の userId が届く（切り替え）か初回同期で無いと分かる（確定）のを少し待つ
     /// - Returns: 確定していれば true。待っても確定しなければ false（呼び出し側は始めずに、再試行できる案内を出す）
     func ensureConfirmedUserId(timeout: TimeInterval = 5) async -> Bool {
@@ -173,25 +141,13 @@ final class CreditStore: ObservableObject {
         return isUserIdConfirmed
     }
 
-    /// クレジットを追加する
-    func add(credits amount: Int) {
-        // 負値が来ても安全なように上限チェックを行う（0未満なら何もしない）
-        if amount < 1 {
-            return
-        }
-        // アプリ仕様：保有枚数が0枚の状態でのみ購入処理が通るため、ここでは単純に加算する
-        // （サーバー同期で多めに返ってきた場合も想定し、正の数であればそのまま足し込む）
-        credits += amount
-        persist()
-    }
-
-    /// AdMobのSSVでuserIdが欠けた場合にも、即座に再発行してKeychainへ保存する
+    /// userId が欠けていれば再発行してKeychainへ保存する
     /// - Returns: 確実にKeychainへ保存された最新のuserId
     @discardableResult
     func regenerateUserIdIfNeeded() -> String {
         // Keychain削除後などで空文字になった場合に備え、ここで新規発行する
         if userId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            let regeneratedId = AzukiUserIdentifier.loadOrCreate(keychain: keychain, hasLocalCredits: 0 < credits).userId
+            let regeneratedId = AzukiUserIdentifier.loadOrCreate(keychain: keychain).userId
             isUserIdConfirmed = AzukiUserIdentifier.isConfirmed(keychain: keychain)
             // 発行直後にPublished経由でUIへ流すため、メモリ上も更新しておく
             userId = regeneratedId
@@ -199,75 +155,34 @@ final class CreditStore: ObservableObject {
         return userId
     }
 
-    /// 指定数だけクレジットを消費する
-    func consume(credits amount: Int) throws {
-        if amount < 1 {
-            return
-        }
-        if credits < amount {
-            throw AzukiAPIError.insufficientCredits
-        }
-        credits -= amount
-        persist()
-    }
-
-    /// サーバーから取得した残高で上書きしたい場合に使用する
-    /// - Parameter amount: サーバーが返した最新残高
-    func overwrite(credits amount: Int) {
-        if amount < 0 {
-            // 負の値が来た場合は安全側として0枚に矯正する
-            credits = 0
-        } else {
-            // 上限を撤廃したため、サーバー値をそのまま反映する
-            credits = amount
-        }
-        persist()
-    }
-
-    /// 現在の残高を初期化したい場合用
-    func reset() {
-        credits = 0
-        persist()
-    }
-
     #if DEBUG
-    /// Keychainに保存されたユーザーIDとクレジット残高を削除して初期状態に戻す（デバッグ専用）
+    /// Keychainに保存されたユーザーIDを削除して初期状態に戻す（デバッグ専用）
     func deleteUserIdForDebug() {
         // ここでは再発行せずに純粋な初期状態へ戻す
         AzukiUserIdentifier.delete(keychain: keychain)
-        // クレジットも同時にクリアし、Keychainから削除してからメモリ上の値を0にそろえる
-        keychain.deleteItem(forKey: keychainBalanceKey)
-        credits = 0
         // デバッグでuserIdを空にすると旧ユーザー向けのアクセストークンが残ってしまうため、
         // サーバーの認証エラーを避ける目的でアクセストークンとリフレッシュトークンも破棄する
         AzukiApi.shared.clearAuthenticationStateForUserReset()
-        // Keychain にキャッシュされた App Attest 証明書も破棄し、次回購入時に再 Attest させる
+        // Keychain にキャッシュされた App Attest 証明書も破棄し、次回アクセス時に再 Attest させる
         AzukiApi.shared.invalidateDeviceIdentityForDebug()
         // Publishedを通じてUIへ即座に反映させるため空文字を反映
         userId = ""
     }
 
     /// デバッグ専用: userId を指定値へ切り替える（例: 管理者アカウントへ戻す）。
-    /// 残高やトークンは元ユーザー向けの古い値なので、削除時と同様にクリア・再認証させる。
+    /// トークンは元ユーザー向けの古い値なので、削除時と同様にクリア・再認証させる。
     func setUserIdForDebug(_ id: String) {
         let trimmed = id.trimmingCharacters(in: .whitespacesAndNewlines)
         guard trimmed.isEmpty == false else { return }
         AzukiUserIdentifier.set(trimmed, keychain: keychain)
         isUserIdConfirmed = true
-        // 直前ユーザーのクレジット・認証状態が混ざらないようにクリアする
-        keychain.deleteItem(forKey: keychainBalanceKey)
-        credits = 0
+        // 直前ユーザーの認証状態が混ざらないようにクリアする
         AzukiApi.shared.clearAuthenticationStateForUserReset()
         AzukiApi.shared.invalidateDeviceIdentityForDebug()
         // UIへ即反映
         userId = trimmed
     }
     #endif
-
-    private func persist() {
-        // Keychainに書き込み
-        keychain.saveInt(credits, forKey: keychainBalanceKey)
-    }
 }
 
 /// azuki-apiがユーザーを一意に判定するためのIDを管理するヘルパ
@@ -276,7 +191,7 @@ private enum AzukiUserIdentifier {
 
     /// 仮の userId であることの印（Keychain）。値があれば、まだ iCloud の正式なキーへ保存していない仮の userId
     /// 新端末の初回起動で iCloud の値が届く前に発行したもの。後から iCloud の元の userId が届けばそちらへ切り替える
-    /// 仮の userId のうちはクレジットの購入・付与・消費や公開を始めさせないので、仮の userId が残高を持つことはない
+    /// 仮の userId のうちは公開・取り込みを始めさせないので、仮の userId が公開パックを持つことはない
     fileprivate static let provisionalKey = "azuki.api.userId.provisional"
     private static let unconfirmedValue = "1"
     /// 仮の userId を iCloud に控えておくキー（正式なキー storageKey とは別）
@@ -289,12 +204,12 @@ private enum AzukiUserIdentifier {
     private static let legacyKeptKey = "azuki.api.userId.legacyKept"
 
     /// userId を解決する。優先順位は以下（端末故障後も同じ Apple ID で復元できるようにする）:
-    ///   1. Keychain にあればそれを採用（現役の残高・トークンとの整合を最優先）。
+    ///   1. Keychain にあればそれを採用（現役の公開パック・トークンとの整合を最優先）。
     ///      このとき iCloud 側が未設定なら iCloud にも写して、既存ユーザーも次回以降復元可能にする。
     ///      iCloud に別の userId があれば、切り替え候補として控える（markLegacyCandidate）。
     ///      旧版は iCloud の同期前に新しい userId を発行して Keychain を優先していたため、元の userId が後から届いても使えずにいた端末を救う。
-    ///      ただし、いまの userId に残高・公開中のパックなどがあれば切り替えない（iCloud 対応より前から複数端末で別々のアカウントを使っていた場合）。
-    ///      その確認はサーバーが要るので、ここでは切り替えず、CreditStore.checkLegacyUserId で行う。
+    ///      ただし、いまの userId に公開中のパックがあれば切り替えない（iCloud 対応より前から複数端末で別々のアカウントを使っていた場合）。
+    ///      その確認はサーバーが要るので、ここでは切り替えず、UserIdStore.checkLegacyUserId で行う。
     ///      ただし仮の userId なら iCloud の正式なキーへは写さない。正式なキーに別の userId があれば、そちらが元のアカウントなので切り替える。
     ///   2. Keychain に無く iCloud の正式なキーにあれば、それを採用して Keychain へ書き戻す（機種変更後の復元）。
     ///   3. 正式なキーに無く控えのキーにあれば、それを仮の userId として採用する（仮のまま端末を替えた場合）。
@@ -305,11 +220,9 @@ private enum AzukiUserIdentifier {
     /// - Parameters:
     ///   - keychain: アプリ再インストール後も維持したい本来の保存先
     ///   - iCloud: 端末をまたいで userId を引き継ぐための iCloud Key-Value Store
-    ///   - hasLocalCredits: この端末に残高があるか（あれば確定済みの userId を切り替え候補にしない）
     /// - Returns: APIへ渡すuserIdと、iCloud の userId へ切り替えたか
     static func loadOrCreate(keychain: KeychainStorage,
-                             iCloud: ICloudKeyValueStore = ICloudKeyValueStore(),
-                             hasLocalCredits: Bool = false) -> (userId: String, didSwitchToICloud: Bool) {
+                             iCloud: ICloudKeyValueStore = ICloudKeyValueStore()) -> (userId: String, didSwitchToICloud: Bool) {
         // 1. Keychain 優先
         if let storedInKeychain = keychain.loadString(forKey: storageKey), storedInKeychain.isEmpty == false {
             let storedInICloud = iCloud.loadString(forKey: storageKey)
@@ -330,7 +243,7 @@ private enum AzukiUserIdentifier {
             }
             // 旧版で作られた userId が iCloud の元の userId と違う → 切り替えてよいかは後でサーバーで確かめる
             markLegacyCandidate(current: storedInKeychain, storedInICloud: storedInICloud,
-                                keychain: keychain, hasLocalCredits: hasLocalCredits)
+                                keychain: keychain)
             // 既存ユーザーの移行: iCloud 未設定なら写しておく（次回以降の復元に備える）
             if storedInICloud == nil {
                 iCloud.saveString(storedInKeychain, forKey: storageKey)
@@ -361,7 +274,7 @@ private enum AzukiUserIdentifier {
         case switched(String)
         /// iCloud に userId が無いと分かり、仮の userId を正式にした
         case finalized
-        /// 何もしなかった（同じ userId・残高がある・まだ判断できない）
+        /// 何もしなかった（同じ userId・まだ判断できない）
         case unchanged
     }
 
@@ -370,22 +283,20 @@ private enum AzukiUserIdentifier {
     /// - 確定済みの userId（旧版で作られたもの）：元の userId が別に届けば切り替え候補として控える（loadOrCreate と同じ判断）
     /// - Parameters:
     ///   - isInitialSync: 初回同期の通知か。初回同期を終えても正式なキーに無いときだけ、本当に無いとみなして正式にする
-    ///   - hasLocalCredits: この端末に残高があるか
     static func resolveICloudChange(keychain: KeychainStorage,
                                     iCloud: ICloudKeyValueStore = ICloudKeyValueStore(),
-                                    isInitialSync: Bool,
-                                    hasLocalCredits: Bool) -> ProvisionalResolution {
+                                    isInitialSync: Bool) -> ProvisionalResolution {
         guard let current = keychain.loadString(forKey: storageKey), current.isEmpty == false else {
             return .unchanged
         }
         guard isUnconfirmed(keychain: keychain) else {
             markLegacyCandidate(current: current, storedInICloud: iCloud.loadString(forKey: storageKey),
-                                keychain: keychain, hasLocalCredits: hasLocalCredits)
+                                keychain: keychain)
             return .unchanged
         }
         if let storedInICloud = iCloud.loadString(forKey: storageKey) {
             if storedInICloud != current {
-                // 仮の userId は残高を持たない（購入などを止めている）ので、いつも切り替える
+                // 仮の userId は公開パックを持たない（公開を止めている）ので、いつも切り替える
                 adopt(storedInICloud, keychain: keychain)
                 return .switched(storedInICloud)
             }
@@ -418,13 +329,11 @@ private enum AzukiUserIdentifier {
     }
 
     /// 確定済みの userId が iCloud の userId と違えば、切り替え候補として控える
-    /// この端末に残高があるとき、または同じ候補で使い続けると決めたあとは控えない
+    /// 同じ候補で使い続けると決めたあとは控えない
     private static func markLegacyCandidate(current: String,
                                             storedInICloud: String?,
-                                            keychain: KeychainStorage,
-                                            hasLocalCredits: Bool) {
+                                            keychain: KeychainStorage) {
         guard let storedInICloud, storedInICloud != current,
-              !hasLocalCredits,
               keychain.loadString(forKey: legacyKeptKey) != storedInICloud else {
             keychain.deleteItem(forKey: legacyCandidateKey)
             return

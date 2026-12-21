@@ -9,7 +9,7 @@ import Foundation
 import Security
 
 /// Keychainをラップして文字列や数値を安全に保存・取得するためのユーティリティ
-/// アプリ削除後も値が保持されることを期待してクレジット残高やユーザーIDの保存に利用する
+/// アプリ削除後も値が保持されることを期待してユーザーIDや認証トークンの保存に利用する
 struct KeychainStorage {
     /// Keychainに保存する際のサービス名。Bundle IDがあればそれを、無ければ固定文字列を使用する
     private let service: String

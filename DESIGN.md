@@ -17,9 +17,9 @@
 9. [編集・並べ替え・Undo](#9-編集並べ替えundo)
 10. [ファイル共有と取り込み](#10-ファイル共有と取り込み)
 11. [公開パック](#11-公開パック)
-12. [チャッピーAI](#12-チャッピーai)
+12. [自分のAIとの連携](#12-自分のaiとの連携)
 13. [azuki-api通信](#13-azuki-api通信)
-14. [認証・クレジット・課金](#14-認証クレジット課金)
+14. [認証・課金](#14-認証課金)
 15. [設定・多言語・アクセシビリティ](#15-設定多言語アクセシビリティ)
 16. [Analytics・ログ・プライバシー](#16-analyticsログプライバシー)
 17. [エラー処理と復旧方針](#17-エラー処理と復旧方針)
@@ -36,9 +36,9 @@ Packlinは、旅行や日常用途の持ち物を「パック」「グループ�
 - 持ち物データは端末内のSwiftDataを正とし、通常操作にサーバー接続を要求しない
 - 変更は逐次保存可能なモデルとして管理し、アプリ終了や通信障害で失われにくくする
 - パック、グループ、アイテムの順序は配列位置ではなく`order`を唯一の真実源とする
-- 外部ファイル、公開パック、AI応答は信頼せず、検証とサニタイズ後に保存する
-- AIはデータを直接保持せず、現在パックと会話履歴を都度渡し、差分命令だけを適用する
-- 認証情報やクレジット情報は通常の設定値と分離し、Keychainとサーバーを用途別に使用する
+- 外部ファイル、公開パック、AIの回答は信頼せず、検証とサニタイズ後に保存する
+- AIは利用者が自分で使うものに任せ、アプリは依頼文の作成と回答の確認・取り込みだけを行う
+- 認証情報は通常の設定値と分離し、Keychainとサーバーを用途別に使用する
 - 配信済みアプリを壊さないため、APIメジャーバージョンを明示して段階移行する
 
 ## 2. システム構成
@@ -49,14 +49,10 @@ flowchart LR
     UI --> Model["SwiftDataモデル"]
     UI --> Undo["UndoStackService"]
     UI --> API["AzukiApi"]
-    UI --> RT["ChappyRealtimeService"]
     Model --> SQLite["端末内SwiftDataストア"]
     API --> Keychain["Keychain"]
     API --> Cloud["azuki-api /api/v2"]
-    RT --> OpenAI["OpenAI Realtime WebRTC"]
-    RT --> Cloud
     Cloud --> Neon["Neon PostgreSQL"]
-    Cloud --> OpenAI
     UI --> Files[".packlin / .packlinbackup"]
     UI --> ICloud["iCloud Key-Value Store"]
     UI --> Firebase["Analytics / Crashlytics"]
@@ -64,9 +60,6 @@ flowchart LR
 
 通常の持ち物編集は端末内で完結する。azuki-apiは次の機能に限定して使用する。
 
-- AIパック生成と会話
-- AIクレジット残高確認と精算
-- StoreKit購入検証
 - 端末認証とトークン更新
 - 公開パックの公開、検索、取り込み、公開取消
 - 作者ニックネーム管理
@@ -92,8 +85,7 @@ flowchart LR
 | Firebase Analytics | 匿名利用状況の集計 |
 | Firebase Crashlytics | クラッシュと非致命的エラーの収集 |
 | Google Mobile Ads | バナー・リワード広告表示 |
-| WebRTC | OpenAI Realtimeとの直接音声接続 |
-| StoreKit 2 | AIクレジット購入 |
+| StoreKit 2 | 利用プランの購入、投げ銭 |
 
 XcodeGenは使用せず、`Packlin.xcodeproj`を正としてXcodeで管理する。
 
@@ -102,9 +94,9 @@ XcodeGenは使用せず、`Packlin.xcodeproj`を正としてXcodeで管理する
 | ディレクトリ | 責務 |
 |---|---|
 | `PackList/App` | アプリ起点、ナビゲーション、環境別設定、DB初期化と復旧 |
-| `PackList/Model` | SwiftDataモデル、DTO、取り込み、API、認証、AI音声、Undo |
+| `PackList/Model` | SwiftDataモデル、DTO、取り込み、API、認証、Undo |
 | `PackList/View` | 一覧、編集、設定、公開パック、AI、広告、課金画面 |
-| `PackList/Common` | Keychain、iCloud、通知、ログ、Analyticsなどの共通処理 |
+| `PackList/Common` | Keychain、iCloud、ログ、Analyticsなどの共通処理 |
 | `PackList/Extension` | View、文字列、数値、Undo連携などの小規模拡張 |
 | `PackList/Resources` | ローカライズ、サンプルパック、アセット、Privacy Manifest |
 | `PackListTests` | モデル整合性、順序、Undo、JSON、取り込みの単体テスト |
@@ -118,7 +110,7 @@ XcodeGenは使用せず、`Packlin.xcodeproj`を正としてXcodeで管理する
 
 `AppMain`は次の順序で初期化する。
 
-1. `CreditStore`を生成し、KeychainまたはiCloudから`userId`を確定
+1. `UserIdStore`を生成し、KeychainまたはiCloudから`userId`を確定
 2. `M1Pack`、`M2Group`、`M3Item`を含むSwiftData `ModelContainer`を生成
 3. Firebaseを許可された実行環境で初期化
 4. 旧Core DataデータがあればV3 SwiftDataへ移行
@@ -133,7 +125,7 @@ ModelContainer初期化に失敗した場合は通常画面を開かず、`Datab
 | 状態 | 型 | 役割 |
 |---|---|---|
 | ナビゲーション | `NavigationStore` | `NavigationPath`と一覧復帰時のスクロール対象を保持 |
-| クレジット | `CreditStore` | `userId`、端末表示残高、Keychain同期を管理 |
+| ユーザーID | `UserIdStore` | `userId`とKeychain・iCloudの同期を管理 |
 | 編集履歴 | `UndoStackService` | SwiftData全体の操作単位Undo/Redoを管理 |
 | 外観 | `AppearanceMode` | 自動、ライト、ダークを切り替え |
 | 文字サイズ | `FontScale` | システム追従または固定Dynamic Typeを適用 |
@@ -262,8 +254,8 @@ flowchart TD
     GroupList --> ItemBrowse["アイテム縦覧"]
     PackList --> Settings["設定"]
     PackList --> PublicPacks["公開パック一覧"]
-    PackList --> ChappyNew["会話する・新規パック"]
-    GroupList --> ChappyEdit["会話する・既存パック"]
+    PackList --> ExternalNew["自分のAIで作成"]
+    PackEdit["パック編集"] --> ExternalEdit["自分のAIで修正"]
 ```
 
 ### 8.2 AppDestination
@@ -362,79 +354,14 @@ AI差分の適用も1回の履歴操作として囲み、利用者が通常のUn
 - 公開パックが削除済みならローカルへ追加せず、利用者へエラーを表示
 - 取り込み成功後はパック一覧へ表示
 
-## 12. チャッピーAI
+## 12. 自分のAIとの連携
 
-### 12.1 入口
+内蔵のAI「チャッピー」とAI利用券は3.6.0で廃止した。代わりに、利用者が普段使うAIへ依頼文を渡し、回答を取り込む。サーバーは使わない。
 
-- パック一覧の「会話する」は新規パック作成を開始
-- グループ一覧先頭の「会話する」は選択中パックの確認・変更を開始
-- 会話シート表示時は残高を確認し、音声会話を自動開始
-
-### 12.2 テキスト会話
-
-`AzukiApi`へ次を送る。
-
-- 一意な`requestId`
-- 利用者メッセージ
-- 直近の会話履歴
-- すでに適用した変更履歴
-- 現在パックのID付きJSON
-- 応答トーンと言語
-
-サーバー応答は自然文と`PackChangeDTO`配列である。全量パックの置換ではなく、追加、更新、削除、移動の差分だけを適用する。
-
-### 12.3 差分適用
-
-対応する操作は次のとおり。
-
-- パック作成、パック更新
-- グループ追加、更新、削除、移動
-- アイテム追加、更新、削除、移動
-
-適用前にすべての参照ID、親子関係、件数上限を検証する。途中まで適用してから失敗する状態を作らない。適用後のパックを次の会話で再送し、過去状態への巻き戻りを防ぐ。
-
-### 12.4 Realtime音声会話
-
-```mermaid
-sequenceDiagram
-    participant App as Packlin
-    participant API as azuki-api
-    participant DO as Durable Object
-    participant OAI as OpenAI Realtime
-    App->>App: マイク許可とAudioSession設定
-    App->>App: WebRTC Offer作成
-    App->>API: POST /api/v2/chappy/realtime/session
-    API->>OAI: SDPとセッション設定を送信
-    API->>DO: callIdと課金予約を登録
-    API-->>App: Answer SDPとsessionId
-    App->>OAI: WebRTC音声・DataChannel接続
-    App->>API: POST /api/v2/chappy/realtime/ready
-    API->>DO: 初回応答開始
-    DO->>OAI: サイドバンドで応答と課金を制御
-    OAI-->>App: 音声、文字起こし、ツール呼び出し
-    App->>App: 差分検証と適用
-    App->>OAI: ツール実行結果
-```
-
-`ChappyRealtimeService`はWebRTC接続、音声経路、DataChannelイベント、マイク抑制を管理する。
-
-- AudioSessionは`.playAndRecord`と`.voiceChat`
-- 本体利用時はスピーカー出力を既定とする
-- Bluetooth HFPを許可
-- エコーキャンセル、自動ゲイン、ノイズ抑制を有効化
-- AI音声再生中はマイク送信を停止し、AI音声の自己認識を防止
-- DataChannel開通後に初回応答を開始
-- 応答待ち20秒、通話全体10分を上限
-- 応答切断、通信失敗、クレジット不足を明示して再試行または購入へ誘導
-
-### 12.5 会話設定
-
-- 応答トーン
-- 声の種類
-- 話速
-- 声の高さ
-
-設定は`AppStorage`へ保持し、次回会話でも再利用する。
+- 入口は、パック追加メニューの「自分のAIで作成」と、パック編集の「自分のAIで修正」
+- `ExternalPack`が依頼文の作成と回答の検証、`ExternalPackSheet`が送信・貼り付け・内容確認を担当する
+- 回答は内容を確認してから保存し、件数上限を超えるものは取り込まない
+- AI用のスキルは`docs/skills/packlin/SKILL.md`を正とし、`PackList/Resources/packlin.zip`として同梱する
 
 ## 13. azuki-api通信
 
@@ -442,10 +369,7 @@ sequenceDiagram
 
 `AzukiApi`がURL構築、JSON encode/decode、認証ヘッダー、リトライ、エラー変換を集約する。Viewから直接`URLSession`を呼ばない。
 
-アプリ3.5.0以降は`/api/v2/...`を主に使用する。例外は次のとおり。
-
-- 公開パックWebページは`/packlin/public/...`
-- AdMob SSVはアプリではなくGoogleから`/api/admob/ssv`へ送信
+アプリ3.5.0以降は`/api/v2/...`を主に使用する。例外として、公開パックWebページは`/packlin/public/...`を使う。
 
 ### 13.2 環境別URL
 
@@ -463,14 +387,12 @@ ngrok URLは一時的なため、実機デバッグ前に現在の転送先を�
 |---|---|
 | 400 | 入力不正。自動再送せず利用者操作を見直す |
 | 401 | アクセストークン更新を1回試行 |
-| 402 | クレジット不足または広告確認待ち。購入案内へ遷移 |
 | 403 | userId不一致などの認可違反 |
 | 409 | 同一requestId処理中。重複実行を避ける |
-| 413 | パックまたは会話コンテキスト過大 |
-| 422 | AI差分不正またはコンテンツ拒否 |
+| 413 | 公開するパックが過大 |
 | 5xx | 通信・依存サービス障害。明示的なリトライを提示 |
 
-## 14. 認証・クレジット・課金
+## 14. 認証・課金
 
 ### 14.1 userId
 
@@ -490,23 +412,12 @@ Keychainの値を優先し、iCloudに無い場合は同期する。端末交換
 - 更新時は端末秘密鍵によるチャレンジ署名を使用
 - 更新失敗または失効時は認証状態を破棄して再登録可能な状態へ戻す
 
-### 14.3 App Attest
+- トークンの初回発行は残高照会のAPI（`credit/check`）が兼ねているため、AI利用券の廃止後もこのAPIは停止できない
 
-初回購入前に端末鍵とApp Attest結果を`/api/v2/device/register`へ送る。登録後はKeychainへ完了状態を保存し、通常の購入ではAssertionだけを生成する。
+### 14.3 課金
 
-### 14.4 クレジット
-
-- サーバー残高を課金判断の正とする
-- 端末残高はUI応答用キャッシュ
-- 旧利用券1枚は100クレジットへ一度だけ換算
-- テキスト会話は最大12クレジットを予約
-- Realtime音声は応答開始に最低20クレジット必要
-- 一括パック生成は100クレジット
-- サーバー応答の最新残高で端末表示を上書き
-
-### 14.5 StoreKit
-
-購入商品IDと付与クレジットはアプリの`AZUKI_CREDIT_PURCHASE_OPTIONS`とazuki-apiの`IAP_PRODUCT_CREDIT_MAP`を一致させる。購入成功だけで端末残高を確定せず、StoreKit JWSとApp Attest Assertionをazuki-apiが検証した後に反映する。
+- 利用プランの購入権利は、端末のStoreKitが返す検証済みの購入だけで判定し、azuki-apiへは送らない
+- AI利用券の購入検証（`iap/verify`）、AI生成（`openai`）、広告報酬（`admob/ssv`）は旧版のアプリだけが使う
 
 ## 15. 設定・多言語・アクセシビリティ
 
@@ -550,10 +461,10 @@ Keychainの値を優先し、iCloudに無い場合は同期する。端末交換
 ### 16.2 送信しない情報
 
 - パック名、グループ名、アイテム名、メモ
-- 会話本文と音声
+- AIへの依頼文と回答
 - 公開前のパック内容
 - APIキー、アクセストークン、リフレッシュトークン
-- StoreKit JWSやApp Attestの生データ
+- App Attestの生データ
 
 AnalyticsパラメータはFirebaseの上限に収まるよう短く正規化する。サーバーエラー本文をそのまま送らず、ドメイン、HTTP状態、短いエラーコードへ変換する。
 
@@ -563,11 +474,9 @@ AnalyticsパラメータはFirebaseの上限に収まるよう短く正規化す
 
 - データ保存失敗はログへ記録し、可能な限り現在画面とメモリ状態を維持
 - 外部データ不正は取り込み前に拒否し、既存データを変更しない
-- AI差分不正は全差分を拒否し、部分適用しない
+- AIの回答が不正なら全体を拒否し、部分適用しない
 - API通信失敗は「リトライしますか」と利用者へ選択肢を提示
-- クレジット不足は通信失敗として扱わず、残高不足と購入手段を表示
 - 公開パック削除済みは通常の404として説明し、空パックを作らない
-- Realtime切断時はローカル接続を閉じ、サーバーへ終了通知を試みる
 - DB初期化不能時は元ファイルを残して復旧画面へ移る
 
 ## 18. テスト方針
@@ -578,7 +487,7 @@ AnalyticsパラメータはFirebaseの上限に収まるよう短く正規化す
 - スパース順序の挿入、正規化、オーバーフロー防止
 - JSONの往復変換
 - 外部DTOサニタイズ
-- AI差分の事前検証と適用
+- AIの回答の検証と取り込み
 - Undo/Redoとネスト操作
 - 短縮UUIDの一意性と形式
 
@@ -589,7 +498,6 @@ AnalyticsパラメータはFirebaseの上限に収まるよう短く正規化す
 - 初心者と達人表示
 - 末尾追加セルとタップ領域
 - 公開パックシート
-- 音声会話の開始、停止、エラー、クレジット不足
 
 外部APIを使うテストでは、本番の課金、DB、公開データを変更しない環境を使用する。
 
@@ -623,6 +531,5 @@ AnalyticsパラメータはFirebaseの上限に収まるよう短く正規化す
 - 小画面、特大文字、多言語でUIが欠けないか
 - Viewから直接APIやKeychainへアクセスしていないか
 - APIの新機能をv2へ追加し、旧APIの契約を変更していないか
-- 認証情報や会話本文をAnalyticsへ送っていないか
-- 課金失敗やAI失敗時に予約クレジットが返るか
+- 認証情報やAIへの依頼文をAnalyticsへ送っていないか
 - サーバーを先に配信してからアプリを公開する順序になっているか

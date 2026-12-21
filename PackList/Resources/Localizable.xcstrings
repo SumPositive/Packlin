@@ -443,111 +443,6 @@
         }
       }
     },
-    "added.count.ai.tickets" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld KI-Tickets hinzugefügt."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Added %lld AI tickets."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se añadieron %lld tickets de IA."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld tickets IA ajoutés."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aggiunti %lld ticket IA."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI利用券を%lld枚追加しました"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI 이용권 %lld장을 추가했습니다."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已新增 %lld 張 AI 使用券"
-          }
-        }
-      }
-    },
-    "ai.working" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "KI arbeitet"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI is working"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La IA está trabajando"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’IA travaille"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’IA sta lavorando"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI処理中"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI 처리 중"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI 處理中"
-          }
-        }
-      }
-    },
     "all.off" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -597,58 +492,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "全部 ON→OFF"
-          }
-        }
-      }
-    },
-    "already.purchased" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bereits gekauft."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Already purchased."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ya comprado."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Déjà acheté."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Già acquistato."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "既に購入済みです"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이미 구매했습니다."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已購買"
           }
         }
       }
@@ -858,217 +701,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "加到末尾"
-          }
-        }
-      }
-    },
-    "ask.chappy.ai" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chappy (KI) fragen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ask Chappy (AI)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pedir a Chappy (IA)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Demander à Chappy (IA)"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chiedi a Chappy (IA)"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "チャッピー(AI)に依頼する"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chappy(AI)에 요청"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "請 Chappy(AI) 處理"
-          }
-        }
-      }
-    },
-    "ask.chappy.ai.tweak" : {
-      "comment" : "Text shown as a tooltip when the \"Chat with AI\" button is tapped, explaining that it allows for requesting changes or corrections via the AI.",
-      "extractionState" : "manual",
-      "isCommentAutoGenerated" : true,
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chappy (KI) um Anpassungen bitten"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ask Chappy (AI) to tweak it"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pide a Chappy (IA) que lo ajuste"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Demander à Chappy (IA) de l’ajuster"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chiedi a Chappy (IA) di modificarlo"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "チャッピー(AI)に修正や変更を依頼できます"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chappy(AI)에 수정 요청"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "請 Chappy(AI) 修改"
-          }
-        }
-      }
-    },
-    "ask.new.pack" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neues Pack anfragen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ask for a new pack"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pedir un pack nuevo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Demander un nouveau pack"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Richiedi un nuovo pack"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "新しいパックを作ってもらう"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "새 팩 요청"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "請建立新行李包"
-          }
-        }
-      }
-    },
-    "auth.failed.restart.app.try.again" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Authentifizierung fehlgeschlagen. Starte die App neu und versuche es erneut."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Auth failed. Restart the app and try again."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Falló la autenticación. Reinicia la app e inténtalo de nuevo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Échec de l’authentification. Redémarre l’app puis réessaie."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Autenticazione non riuscita. Riavvia l’app e riprova."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "認証に失敗しました。アプリを再起動して再度お試しください"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "인증에 실패했습니다. 앱을 다시 시작하고 다시 시도해 주세요."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "驗證失敗。請重新啟動 App 後再試一次"
           }
         }
       }
@@ -2707,58 +2339,6 @@
         }
       }
     },
-    "buy.ai.tickets" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "KI-Tickets kaufen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Buy AI tickets"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comprar tickets de IA"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Acheter des tickets IA"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Acquista ticket IA"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI利用券の購入"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI 이용권 구매"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "購買 AI 使用券"
-          }
-        }
-      }
-    },
     "calculator.error.divideByZero" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2918,58 +2498,6 @@
         }
       }
     },
-    "can.t.confirm.ai.use.please" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "KI-Nutzung kann nicht bestätigt werden. Prüfe bitte die Verbindung."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Can't confirm AI use. Please check your connection."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se puede confirmar el uso de IA. Revisa tu conexión."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossible de confirmer l’utilisation de l’IA. Vérifiez votre connexion."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossibile confermare l’uso dell’IA. Controlla la connessione."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI利用が可能か確認できません。通信環境をご確認ください"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI 사용 가능 여부를 확인할 수 없습니다. 네트워크를 확인해 주세요."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無法確認是否可使用 AI。請檢查網路連線"
-          }
-        }
-      }
-    },
     "can.t.show.info" : {
       "localizations" : {
         "de" : {
@@ -3072,216 +2600,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "取消"
-          }
-        }
-      }
-    },
-    "chappy" : {
-      "comment" : "Button text that opens the AI create sheet.",
-      "isCommentAutoGenerated" : true,
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chappy"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chappy"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chappy"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chappy"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chappy"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "チャッピー"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chappy"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chappy"
-          }
-        }
-      }
-    },
-    "chappy.s.busy.try.again.soon" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chappy ist beschäftigt. Versuche es bald erneut."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chappy's busy. Try again soon."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chappy está ocupado. Inténtalo de nuevo pronto."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chappy est occupé. Réessayez bientôt."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chappy è occupato. Riprova tra poco."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "チャッピーが忙しそうです。時間をおいて再度お試しください"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chappy가 바쁩니다. 잠시 후 다시 시도해 주세요."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chappy 正忙。請稍後再試"
-          }
-        }
-      }
-    },
-    "chappy.sent.ideas" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chappy hat Vorschläge gesendet."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chappy sent ideas."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chappy envió ideas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chappy a envoyé des idées."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chappy ha inviato idee."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "チャッピーの提案が届きました"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chappy의 제안이 도착했습니다."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chappy 已送出建議"
-          }
-        }
-      }
-    },
-    "chappy.thinking.ll.ping.can.close" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chappy denkt nach. Wir melden uns. Du kannst schließen und die App weiter nutzen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chappy is thinking. We'll ping you. You can close this and keep using the app."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chappy está pensando. Te avisaremos. Puedes cerrar esto y seguir usando la app."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chappy réfléchit. Nous vous préviendrons. Vous pouvez fermer et continuer à utiliser l’app."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chappy sta pensando. Ti avviseremo. Puoi chiudere e continuare a usare l’app."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "チャッピーが考えています。提案が届けば通知しますので、閉じても大丈夫です。他の操作をしてお楽しみください"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chappy가 생각 중입니다. 제안이 오면 알려드릴게요. 닫고 앱을 계속 사용해도 됩니다."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chappy 正在思考。收到建議後會通知你。可以先關閉並繼續使用 App"
           }
         }
       }
@@ -3816,60 +3134,6 @@
         }
       }
     },
-    "close.x.appears.after.watching" : {
-      "comment" : "A description of the feature that allows users to close the ad view by tapping the \"X\" button.",
-      "isCommentAutoGenerated" : true,
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nach dem Anschauen erscheint Schließen [×]."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Close [×] appears after watching."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cerrar [×] aparece después de verlo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fermer [×] apparaît après le visionnage."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chiudi [×] appare dopo la visione."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最後まで視聴すると閉じる【×】ボタンが現れます"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "끝까지 시청하면 닫기 [×] 버튼이 나타납니다."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "觀看完畢後會出現關閉 [×]"
-          }
-        }
-      }
-    },
     "copy" : {
       "localizations" : {
         "de" : {
@@ -3975,58 +3239,6 @@
         }
       }
     },
-    "couldn.t.buy.ai.tickets.no" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "KI-Tickets konnten nicht gekauft werden; keine Abbuchung."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Couldn't buy AI tickets; no charge."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudieron comprar tickets de IA; no se cobrará."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossible d’acheter les tickets IA ; aucun débit."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossibile acquistare ticket IA; nessun addebito."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI利用券が購入できませんでした、課金されません"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI 이용권을 구매할 수 없었습니다. 결제되지 않습니다."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無法購買 AI 使用券，不會收費"
-          }
-        }
-      }
-    },
     "couldn.t.confirm.ad.was.finished" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -4076,58 +3288,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法確認廣告已觀看完成"
-          }
-        }
-      }
-    },
-    "count.ai.tickets.left" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld KI-Tickets übrig"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld AI tickets left"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quedan %lld tickets de IA"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld tickets IA restants"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld ticket IA rimasti"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI利用券残り %lld 枚"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI 이용권 %lld장 남음"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "剩餘 %lld 張 AI 使用券"
           }
         }
       }
@@ -4512,49 +3672,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "User ID und KI-Tickets löschen"
+            "value" : "User-ID löschen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delete User ID and AI tickets"
+            "value" : "Delete User ID"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eliminar User ID y tickets de IA"
+            "value" : "Eliminar ID de usuario"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Supprimer l’User ID et les tickets IA"
+            "value" : "Supprimer l’ID utilisateur"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elimina User ID e ticket IA"
+            "value" : "Elimina ID utente"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "UserIDとAI利用券を削除する"
+            "value" : "UserIDを削除する"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "UserID와 AI 이용권 삭제"
+            "value" : "사용자 ID 삭제"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "刪除 UserID 和 AI 使用券"
+            "value" : "刪除使用者 ID"
           }
         }
       }
@@ -5132,58 +4292,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "請輸入新行李包名稱"
-          }
-        }
-      }
-    },
-    "enter.pack.request" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pack-Wunsch eingeben"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enter pack request"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Introducir solicitud del pack"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Saisir la demande de pack"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inserisci richiesta pack"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "パックの要望入力"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "팩 요청 입력"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "輸入行李包需求"
           }
         }
       }
@@ -8406,59 +7514,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "點一下右上角的加號"
-          }
-        }
-      }
-    },
-    "guide.ai" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chappy um Hilfe bitten"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ask Chappy for help"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pedir ayuda a Chappy"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Demander de l’aide à Chappy"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chiedere aiuto a Chappy"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "チャッピーに相談したい"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "채피에게 물어보기"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "詢問 Chappy"
           }
         }
       }
@@ -15172,58 +14227,6 @@
         }
       }
     },
-    "let.chappy.ai.make" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Von Chappy (KI) erstellen lassen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Let Chappy (AI) make it"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dejar que Chappy (IA) lo haga"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Laisser Chappy (IA) le créer"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fallo creare a Chappy (IA)"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "チャッピー(AI)に作ってもらう"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chappy(AI)에 만들게 하기"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "讓 Chappy(AI) 建立"
-          }
-        }
-      }
-    },
     "light" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -15432,110 +14435,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "淺色（彈珠汽水）"
-          }
-        }
-      }
-    },
-    "list.changes.want.up.count.chars" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Liste die gewünschten Änderungen auf.\n(bis zu %lld Zeichen)\n(z. B.) 6 Nächte, Griechenland hinzufügen, Großeltern kommen mit, Regen einplanen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "List the changes you want.\n(up to %lld chars)\n(e.g.) 6 nights, add Greece, grandparents join, plan for rain"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enumera los cambios que quieres.\n(hasta %lld caracteres)\n(ej.) 6 noches, añadir Grecia, vienen los abuelos, prever lluvia"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Listez les changements souhaités.\n(jusqu’à %lld caractères)\n(ex.) 6 nuits, ajouter la Grèce, grands-parents présents, prévoir la pluie"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elenca le modifiche desiderate.\n(fino a %lld caratteri)\n(es.) 6 notti, aggiungi Grecia, nonni presenti, prevedi pioggia"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "変更の要望をたくさん列記してください\n（最大%lld文字）\n（例）6泊に変更、ギリシャも訪問、祖父母も参加、雨天も想定"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "원하는 변경 사항을 적어 주세요.\n(최대 %lld자)\n(예) 6박으로 변경, 그리스도 방문, 조부모도 참가, 우천 대비"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "列出想要變更的內容。\n（最多 %lld 字）\n（例）改為6晚、也去希臘、祖父母同行、考慮雨天"
-          }
-        }
-      }
-    },
-    "list.places.dates.purpose.crew.weather" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Liste Orte, Termine, Zweck, Personen, Wetter und Pläne auf.\n(bis zu %lld Zeichen)\n(z. B.) 5 Nächte Italien & Spanien, 4 Personen, Sommerhitze beachten"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "List places, dates, purpose, crew, weather, plans.\n(up to %lld chars)\n(e.g.) 5-night Italy & Spain, 4 people, summer heat aware"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enumera lugares, fechas, objetivo, personas, clima y planes.\n(hasta %lld caracteres)\n(ej.) Italia y España 5 noches, 4 personas, considerar calor de verano"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Listez lieux, dates, objectif, personnes, météo et activités.\n(jusqu’à %lld caractères)\n(ex.) Italie & Espagne 5 nuits, 4 personnes, prévoir la chaleur d’été"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elenca luoghi, date, scopo, persone, meteo e attività.\n(fino a %lld caratteri)\n(es.) Italia e Spagna 5 notti, 4 persone, attenzione al caldo estivo"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "訪問先、日程、目的、人数、気候、アクティビティなどの要望をたくさん列記してください\n（最大%lld文字）\n（例）海外旅行5泊6日、イタリア、スペイン、家族4人、8月の気候に配慮して"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "방문지, 일정, 목적, 인원, 날씨, 활동 등을 적어 주세요.\n(최대 %lld자)\n(예) 이탈리아와 스페인 5박, 4명, 여름 더위 고려"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "列出地點、日期、目的、人數、天氣、活動等需求。\n（最多 %lld 字）\n（例）義大利與西班牙5晚、4人、考慮夏季炎熱"
           }
         }
       }
@@ -16582,110 +15481,6 @@
         }
       }
     },
-    "no.product.info.found" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keine Produktinfos gefunden."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No product info found."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se encontró información del producto."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucune information produit trouvée."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nessuna informazione prodotto trovata."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "商品情報が見つかりません"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "상품 정보를 찾을 수 없습니다."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "找不到商品資訊"
-          }
-        }
-      }
-    },
-    "no.reply.from.chappy" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keine Antwort von Chappy."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No reply from Chappy."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sin respuesta de Chappy."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucune réponse de Chappy."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nessuna risposta da Chappy."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "チャッピーからの応答がありません"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chappy의 응답이 없습니다."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chappy 沒有回應"
-          }
-        }
-      }
-    },
     "not.available.time" : {
       "localizations" : {
         "de" : {
@@ -17257,58 +16052,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "行李包狀態"
-          }
-        }
-      }
-    },
-    "pack.updated.chappy.s.ideas.customize" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pack mit Chappys Ideen aktualisiert. Passe es nach Wunsch an."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pack updated with Chappy's ideas. Customize as you like."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pack actualizado con ideas de Chappy. Personalízalo como quieras."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pack mis à jour avec les idées de Chappy. Personnalisez-le comme vous voulez."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pack aggiornato con le idee di Chappy. Personalizzalo come preferisci."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "チャッピーの提案によりパックを更新しました。さらにカスタマイズしてご利用ください"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chappy의 제안으로 팩을 업데이트했습니다. 원하는 대로 조정해 보세요."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已依 Chappy 的建議更新行李包。可依需求繼續調整"
           }
         }
       }
@@ -17948,59 +16691,6 @@
         }
       }
     },
-    "plan.pending" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ausstehende KI-Ergebnisse"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pending AI results"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Resultados de IA pendientes"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Résultats IA en attente"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Risultati IA in sospeso"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "保留中のAI生成結果"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "보류 중인 AI 결과"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "待處理的 AI 結果"
-          }
-        }
-      }
-    },
     "plan.pending.add" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -18050,59 +16740,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新增為行李包"
-          }
-        }
-      }
-    },
-    "plan.pending.message" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Limit überschritten. Das Ergebnis kann unter Einstellungen → Nutzungsplan hinzugefügt werden."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Result saved for later because it exceeds your limit. Add it from Settings → Usage plan."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se superó el límite. Añade el resultado guardado desde Ajustes → Plan de uso."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Limite dépassée. Ajoutez le résultat conservé depuis Réglages → Formule."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Limite superato. Aggiungi il risultato salvato da Impostazioni → Piano."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "上限を超えるため生成結果を保留しました。設定の「利用プラン」から追加できます"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "한도를 초과해 결과를 보관했습니다. 설정 → 이용 플랜에서 추가하세요."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已超過上限，結果已保留。可從設定 → 使用方案加入。"
           }
         }
       }
@@ -18633,110 +17270,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "目前用量"
-          }
-        }
-      }
-    },
-    "play.ad" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anzeige abspielen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Play the ad"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reproducir anuncio"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lire la publicité"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Riproduci annuncio"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "広告を再生する"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "광고 재생"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "播放廣告"
-          }
-        }
-      }
-    },
-    "please.buy.ai.ticket" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bitte KI-Ticket kaufen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Please buy an AI ticket"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compra un ticket de IA"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Veuillez acheter un ticket IA"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Acquista un ticket IA"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI利用券を購入してください"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI 이용권을 구매해 주세요"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "請購買 AI 使用券"
           }
         }
       }
@@ -21618,266 +20151,6 @@
         }
       }
     },
-    "purchase.already.done.count.updated" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kauf bereits abgeschlossen; Anzahl aktualisiert."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Purchase already done; count updated."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compra ya realizada; cantidad actualizada."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Achat déjà effectué ; nombre mis à jour."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Acquisto già completato; conteggio aggiornato."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "この購入はすでに完了しています、枚数を更新しました"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이미 완료된 구매입니다. 수량을 업데이트했습니다."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此購買已完成，已更新張數"
-          }
-        }
-      }
-    },
-    "purchase.canceled.no.charge" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kauf abgebrochen; keine Abbuchung."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Purchase canceled; no charge."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compra cancelada; no se cobrará."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Achat annulé ; aucun débit."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Acquisto annullato; nessun addebito."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "購入を中止しました、課金されません"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "구매를 취소했습니다. 결제되지 않습니다."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "購買已取消，不會收費"
-          }
-        }
-      }
-    },
-    "purchase.completed" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kauf abgeschlossen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Purchase completed."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compra completada."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Achat terminé."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Acquisto completato."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "購入手続きが完了しました"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "구매가 완료되었습니다."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "購買完成"
-          }
-        }
-      }
-    },
-    "purchase.hiccup.no.charge.check.connection" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Problem beim Kauf; keine Abbuchung. Prüfe die Verbindung."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Purchase hiccup—no charge. Check your connection."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hubo un problema con la compra; no se cobrará. Revisa tu conexión."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Petit souci d’achat ; aucun débit. Vérifiez votre connexion."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Problema durante l’acquisto; nessun addebito. Controlla la connessione."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI利用券の購入中に問題が発生しました、課金されません。通信環境をご確認ください"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "구매 중 문제가 발생했습니다. 결제되지 않습니다. 네트워크를 확인해 주세요."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "購買中發生問題，不會收費。請檢查網路連線"
-          }
-        }
-      }
-    },
-    "purchase.status" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kaufstatus"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Purchase status"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estado de compra"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "État de l’achat"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stato acquisto"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "購入状況"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "구매 상태"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "購買狀態"
-          }
-        }
-      }
-    },
     "quantity" : {
       "localizations" : {
         "de" : {
@@ -23459,59 +21732,6 @@
         }
       }
     },
-    "send" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Senden"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Send"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enviar"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Envoyer"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Invia"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "送信"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "전송"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "送出"
-          }
-        }
-      }
-    },
     "setting.edit.layout" : {
       "localizations" : {
         "de" : {
@@ -23771,111 +21991,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "分享 / 儲存"
-          }
-        }
-      }
-    },
-    "short.ai.tickets.empty" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du hast keine KI-Tickets mehr."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You have no AI tickets left."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No te quedan tickets de IA."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vous n’avez plus de tickets IA."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non hai più ticket IA."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI利用券がありません"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI 이용권이 없습니다."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "沒有剩餘的 AI 使用券。"
-          }
-        }
-      }
-    },
-    "short.ai.tickets.grab.more.below" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zu wenig KI-Tickets. Unten weitere holen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Short on AI tickets. Grab more below."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Faltan tickets de IA. Consigue más abajo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tickets IA insuffisants. Obtenez-en plus ci-dessous."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ticket IA insufficienti. Acquistane altri sotto."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI利用券が不足しています。下のメニューから購入してください"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI 이용권이 부족합니다. 아래에서 추가해 주세요."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI 使用券不足。請從下方取得更多"
           }
         }
       }
@@ -25923,110 +24038,6 @@
         }
       }
     },
-    "tell.chappy.what.need.tap.send" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sag Chappy, was du brauchst, und tippe auf Senden. Prüfe und passe die Vorschläge an. Ein KI-Ticket pro Sendung."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tell Chappy what you need and tap Send. Review and tweak the ideas Chappy returns. One AI ticket per send."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dile a Chappy lo que necesitas y toca Enviar. Revisa y ajusta las ideas que devuelva. Un ticket de IA por envío."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dites à Chappy ce dont vous avez besoin puis touchez Envoyer. Vérifiez et ajustez ses idées. Un ticket IA par envoi."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dì a Chappy cosa ti serve e tocca Invia. Controlla e modifica le idee restituite. Un ticket IA per invio."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "要望を入力して「送信」ボタンを押せば、チャッピーにパックの作成や変更を依頼できます。チャッピーから届いた提案を眺めて修正しながらご利用ください。AI利用券1枚で1回の送信が可能です"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "필요한 내용을 Chappy에게 알려주고 전송을 누르세요. 제안을 확인하고 수정해 보세요. 전송 1회당 AI 이용권 1장이 필요합니다."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "告訴 Chappy 你的需求並點選送出。收到建議後可確認與調整。每次送出使用 1 張 AI 使用券"
-          }
-        }
-      }
-    },
-    "tell.us.what.pack.want" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sag uns, welches Pack du möchtest."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tell us what pack you want."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cuéntanos qué pack quieres."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dites-nous le pack que vous voulez."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dicci che pack vuoi."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "パック作成の要望を入れてね"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "원하는 팩을 알려주세요."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "請告訴我們想要的行李包"
-          }
-        }
-      }
-    },
     "thank" : {
       "localizations" : {
         "de" : {
@@ -26233,215 +24244,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "感謝觀看！"
-          }
-        }
-      }
-    },
-    "thanks.watching.sending.chappy.mini" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Danke fürs Anschauen! Senden mit Chappy mini."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Thanks for watching! Sending with Chappy mini."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¡Gracias por mirar! Enviando con Chappy mini."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Merci d’avoir regardé ! Envoi avec Chappy mini."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Grazie per la visione! Invio con Chappy mini."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "広告視聴ありがとう！チャッピー mini へ依頼します"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "광고 시청 감사합니다! Chappy mini로 요청합니다."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "感謝觀看！將交給 Chappy mini 處理"
-          }
-        }
-      }
-    },
-    "thanks.watching.sending.chappy.mini.now" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Danke fürs Anschauen! Senden mit Chappy mini startet jetzt."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Thanks for watching! Sending with Chappy mini now."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¡Gracias por mirar! Enviando ahora con Chappy mini."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Merci d’avoir regardé ! Envoi avec Chappy mini maintenant."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Grazie per la visione! Invio ora con Chappy mini."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "広告視聴ありがとう！チャッピー mini で送信を始めます"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "광고 시청 감사합니다! Chappy mini로 전송을 시작합니다."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "感謝觀看！正在使用 Chappy mini 送出"
-          }
-        }
-      }
-    },
-    "tickets.live.device.if.s.lost" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tickets bleiben auf diesem Gerät. Wenn es verloren geht oder die App gelöscht wird, sind sie weg. Nutze sie bald."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tickets live on this device. If it's lost or the app is removed, they're gone—use them soon."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los tickets viven en este dispositivo. Si se pierde o se borra la app, se pierden; úsalos pronto."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les tickets restent sur cet appareil. S’il est perdu ou si l’app est supprimée, ils disparaissent. Utilisez-les bientôt."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I ticket restano su questo dispositivo. Se viene perso o l’app viene rimossa, andranno persi: usali presto."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI利用券は端末に安全に保管されますが、端末が壊れたりアプリを削除すると失われます。貯めずに早めにお使いください"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI 이용권은 이 기기에 보관됩니다. 기기를 잃어버리거나 앱을 삭제하면 사라지니 빨리 사용해 주세요."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "使用券保存在此裝置。若裝置遺失或刪除 App，使用券會消失，請盡早使用"
-          }
-        }
-      }
-    },
-    "tickets.remain.buy.more.once.re" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Es sind noch Tickets übrig. Kaufe mehr, sobald sie aufgebraucht sind."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tickets remain. Buy more once you're out."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún quedan tickets. Compra más cuando se agoten."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il reste des tickets. Achetez-en davantage une fois épuisés."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ci sono ancora ticket. Comprane altri quando li avrai finiti."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI利用券が残っている間は購入できません、残りが0枚になってからご購入ください"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI 이용권이 남아 있습니다. 0장이 된 뒤 구매해 주세요."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "仍有使用券。用完後再購買更多"
           }
         }
       }
@@ -27018,58 +24820,6 @@
         }
       }
     },
-    "type.request.first" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bitte zuerst Wunsch eingeben"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Type your request first"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escribe primero tu solicitud"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Saisissez d’abord votre demande"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inserisci prima la richiesta"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "先に要望を入力してください"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "먼저 요청을 입력해 주세요"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "請先輸入需求"
-          }
-        }
-      }
-    },
     "unchecked.first" : {
       "localizations" : {
         "de" : {
@@ -27175,58 +24925,6 @@
         }
       }
     },
-    "unexpected.result.no.charge.try.again" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unerwartetes Ergebnis; keine Abbuchung. Versuche es später erneut."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unexpected result; no charge. Try again later."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Resultado inesperado; no se cobrará. Inténtalo más tarde."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Résultat inattendu ; aucun débit. Réessayez plus tard."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Risultato inatteso; nessun addebito. Riprova più tardi."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "想定外の結果が返りました、課金されません。時間をおいて再度お試しください"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "예상치 못한 결과입니다. 결제되지 않습니다. 잠시 후 다시 시도해 주세요."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "發生非預期結果，不會收費。請稍後再試"
-          }
-        }
-      }
-    },
     "unsupported.file.format" : {
       "localizations" : {
         "de" : {
@@ -27275,58 +24973,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不支援的檔案格式"
-          }
-        }
-      }
-    },
-    "updated" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geändert "
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Updated "
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Actualizado "
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mis à jour "
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aggiornato "
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "【変更】 "
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "【변경】 "
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "【變更】 "
           }
         }
       }
@@ -27443,49 +25089,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "User ID und KI-Tickets gelöscht."
+            "value" : "User-ID gelöscht"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "User ID and AI tickets deleted."
+            "value" : "User ID deleted"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "User ID y tickets de IA eliminados."
+            "value" : "ID de usuario eliminado"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "User ID et tickets IA supprimés."
+            "value" : "ID utilisateur supprimé"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "User ID e ticket IA eliminati."
+            "value" : "ID utente eliminato"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "UserIDとAI利用券を削除しました"
+            "value" : "UserIDを削除しました"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "UserID와 AI 이용권을 삭제했습니다."
+            "value" : "사용자 ID를 삭제했습니다"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已刪除 UserID 和 AI 使用券"
+            "value" : "已刪除使用者 ID"
           }
         }
       }
@@ -27538,58 +25184,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在等待從 iCloud 取得帳號資訊\n\n請稍候再試一次"
-          }
-        }
-      }
-    },
-    "user.id.confirming.purchase.message" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Kauf ist eingegangen\n\nDie KI-Tickets werden gutgeschrieben, sobald deine Kontodaten aus iCloud da sind\n\nBitte warte einen Moment und versuche es erneut"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your purchase has been received\n\nYour AI tickets will be added once your account info arrives from iCloud\n\nPlease wait a moment and try again"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hemos recibido tu compra\n\nTus tickets de IA se añadirán cuando llegue la información de tu cuenta desde iCloud\n\nEspera un momento y vuelve a intentarlo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Votre achat a bien été reçu\n\nVos tickets IA seront ajoutés dès que les informations de votre compte arriveront depuis iCloud\n\nPatientez un instant, puis réessayez"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il tuo acquisto è stato ricevuto\n\nI ticket IA verranno aggiunti appena arrivano le informazioni dell’account da iCloud\n\nAttendi un momento e riprova"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "購入は受け付けています\n\niCloud からアカウント情報が届いたら、AI利用券に反映します\n\n少し待ってから、もう一度お試しください"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "구매가 접수되었습니다\n\niCloud에서 계정 정보가 오면 AI 이용권에 반영됩니다\n\n잠시 후 다시 시도해 주세요"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已收到你的購買\n\n從 iCloud 取得帳號資訊後，就會加到 AI 使用券\n\n請稍候再試一次"
           }
         }
       }
@@ -27911,58 +25505,6 @@
         }
       }
     },
-    "value.added.check.out" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ hinzugefügt — schau es dir an."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ added—check it out."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ añadido; échale un vistazo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ ajouté — vérifiez-le."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ aggiunto: dai un’occhiata."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ を追加しました。アプリで内容を確認しましょう"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 을(를) 추가했습니다. 앱에서 확인해 보세요."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已新增 %@，請在 App 中確認"
-          }
-        }
-      }
-    },
     "value.imported" : {
       "localizations" : {
         "de" : {
@@ -28069,110 +25611,6 @@
         }
       }
     },
-    "video.ad" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Videoanzeige"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Video ad"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anuncio de video"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Annonce vidéo"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Annuncio video"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "動画広告"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "동영상 광고"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "影片廣告"
-          }
-        }
-      }
-    },
-    "waiting.approval.no.charge.yet.updates" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Warten auf Freigabe; noch keine Abbuchung. Nach Freigabe wird aktualisiert."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Waiting for approval; no charge yet. It updates after approval."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esperando aprobación; aún no se cobrará. Se actualizará tras la aprobación."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En attente d’approbation ; aucun débit pour l’instant. Mise à jour après approbation."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In attesa di approvazione; nessun addebito per ora. Si aggiorna dopo l’approvazione."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "購入の承認待ちです、まだ課金されません。承認が完了すると自動で反映されます"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "구매 승인 대기 중입니다. 아직 결제되지 않으며 승인 후 자동 반영됩니다."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "等待購買核准中，目前尚未收費。核准後會自動反映"
-          }
-        }
-      }
-    },
     "watch.ad.donate" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -28275,111 +25713,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "觀看廣告並送出"
-          }
-        }
-      }
-    },
-    "watch.ad.send.free.finish.video" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anzeige ansehen und kostenlos senden.\n Sieh das Video bis zum Ende an, um zu senden. Chappy mini übernimmt, daher können Details knapper sein."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Watch an ad to send for free.\n Finish the video to start sending. Chappy mini handles it, so details may be lighter."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ve un anuncio para enviar gratis.\n Termina el video para empezar a enviar. Chappy mini lo gestiona, así que puede tener menos detalle."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Regardez une pub pour envoyer gratuitement.\n Terminez la vidéo pour démarrer l’envoi. Chappy mini s’en charge, donc les détails peuvent être plus légers."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guarda un annuncio per inviare gratis.\n Completa il video per iniziare l’invio. Se ne occupa Chappy mini, quindi i dettagli potrebbero essere più leggeri."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "広告を見て無料で送信！\n　動画広告を最後まで視聴すると送信が始まります。チャッピー mini に依頼しますので少し情報量は減るかも知れませんがお試しください"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "광고를 보고 무료로 전송하세요.\n 동영상 광고를 끝까지 시청하면 전송이 시작됩니다. Chappy mini가 처리하므로 정보량이 조금 줄 수 있습니다."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "觀看廣告即可免費送出。\n 影片觀看完畢後會開始送出。由 Chappy mini 處理，內容可能較精簡"
-          }
-        }
-      }
-    },
-    "watch.ad.support" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anzeige ansehen zur Unterstützung"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Watch an ad to support"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ver anuncio para apoyar"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Regarder une pub pour soutenir"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guarda annuncio per supportare"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "広告を見て応援する"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "광고 보고 응원하기"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "觀看廣告支持"
           }
         }
       }

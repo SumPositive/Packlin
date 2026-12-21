@@ -45,7 +45,7 @@ enum InsertionPosition: String, CaseIterable, Identifiable, Codable {
 struct SettingView: View {
     @Environment(\.packlinPalette) private var palette
 
-    @EnvironmentObject private var creditStore: CreditStore
+    @EnvironmentObject private var userIdStore: UserIdStore
     @Environment(\.dismiss) private var dismiss
     #if DEBUG
     @State private var showDebugUserIdAlert = false
@@ -107,7 +107,7 @@ struct SettingView: View {
                                 #if DEBUG
                                 Button {
                                     // デバッグ中にKeychainへ保存されたSupportID(userId)を削除し、純粋な初期状態へ戻す
-                                    creditStore.deleteUserIdForDebug()
+                                    userIdStore.deleteUserIdForDebug()
                                     showDebugUserIdAlert = true
                                 } label: {
                                     HStack(spacing: 6) {
@@ -131,7 +131,7 @@ struct SettingView: View {
                                         .font(.footnote.monospaced())
                                         .textFieldStyle(.roundedBorder)
                                     Button {
-                                        creditStore.setUserIdForDebug(debugUserIdInput)
+                                        userIdStore.setUserIdForDebug(debugUserIdInput)
                                         debugUserIdInput = ""
                                         showDebugSetUserIdAlert = true
                                     } label: {
@@ -195,7 +195,7 @@ struct SettingView: View {
     
     /// 作者ニックネーム（公開されます）の編集。変更はサーバーへ反映し、過去の公開パックにも適用される
     private struct AuthorNicknameView: View {
-        @EnvironmentObject private var creditStore: CreditStore
+        @EnvironmentObject private var userIdStore: UserIdStore
         @AppStorage(AppStorageKey.authorNickname) private var authorNickname: String = ""
         @AppStorage(AppStorageKey.authorNicknameConfigured) private var authorNicknameConfigured: Bool = false
         @State private var draft: String = ""
@@ -259,10 +259,10 @@ struct SettingView: View {
             isSaving = true
             defer { isSaving = false }
             do {
-                let userId = creditStore.regenerateUserIdIfNeeded()
-                // 認証必須エンドポイントのため、トークン未取得ならまず credit/check で発行する
+                let userId = userIdStore.regenerateUserIdIfNeeded()
+                // 認証必須エンドポイントのため、トークン未取得なら先に発行する
                 if AzukiApi.shared.hasValidAccessToken() == false {
-                    _ = try await AzukiApi.shared.fetchCreditStatus(userId: userId)
+                    try await AzukiApi.shared.authenticate(userId: userId)
                 }
                 let saved = try await AzukiApi.shared.updateNickname(userId: userId, nickname: trimmed)
                 authorNickname = saved
@@ -368,7 +368,7 @@ struct SettingView: View {
 
     private var supportUserId: String? {
         // userIdは通信周りで生成されるため、空文字の場合は表示しない
-        let rawId = creditStore.userId.trimmingCharacters(in: .whitespacesAndNewlines)
+        let rawId = userIdStore.userId.trimmingCharacters(in: .whitespacesAndNewlines)
         if rawId.isEmpty {
             return nil
         }
@@ -1702,5 +1702,5 @@ struct SettingView: View {
 
 #Preview {
     SettingView()
-        .environmentObject(CreditStore())
+        .environmentObject(UserIdStore())
 }

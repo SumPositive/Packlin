@@ -1,5 +1,5 @@
 //  グループ一覧画面
-//  グループ表示、末尾追加、アイテム縦覧、チャッピー導線をまとめる
+//  グループ表示、末尾追加、アイテム縦覧をまとめる
 //
 
 import SwiftUI
@@ -13,15 +13,12 @@ struct GroupListView: View {
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var history: UndoStackService
     @EnvironmentObject private var navigationStore: NavigationStore
-    /// AI利用券の残り（チャッピーのボタンを出すかの判断に使う）
-    @EnvironmentObject private var creditStore: CreditStore
 
     @AppStorage(AppStorageKey.insertionPosition) private var insertionPosition: InsertionPosition = .default
     @AppStorage(AppStorageKey.fontScale) private var fontScale: FontScale = .default
 
     @State private var editingGroup: M2Group?
     @State private var popupAnchor: CGPoint?
-    @State private var showAiCreateSheet = false // AI修正シートの表示状態を保持（ボタンタップで開く）
     @State private var scrollTargetGroupID: M2Group.ID?
     @State private var scrollTargetGroupAnchor: UnitPoint = .bottom
 
@@ -74,49 +71,12 @@ struct GroupListView: View {
                     .buttonStyle(.plain)
                 }
                 .frame(maxWidth: .infinity)
-
-                // チャッピー（AI作成）は今後廃止する方向。AI利用券が残っている人にだけ出す
-                if creditStore.canUseChappy {
-                    VStack(spacing: 4) {
-                        Button {
-                            // 現在のパック内容をチャッピーに知らせ、AI提案を受ける
-                            showAiCreateSheet = true
-                            GALogger.log(.feature_use(name: "ai_create", source: "group_list_footer", detail: "pack"))
-                        } label: {
-                            // チャッピー相談ボタンもカプセル風にし、短い文言で高さを抑える
-                            HStack(spacing: 10) {
-                                Image(systemName: "sparkles")
-                                    .imageScale(.large)
-                                    .symbolRenderingMode(.hierarchical)
-                                    .foregroundStyle(Color.accentColor)
-
-                                Text(LocalizedStringKey("chappy"))
-                                    // 同様に小さめ・軽めのフォントで縦幅を抑える
-                                    .font(.footnote.weight(.regular))
-                                    .foregroundStyle(Color.primary)
-                            }
-                            .frame(maxWidth: .infinity, alignment: .center)
-                            .padding(.vertical, 1)
-                            // 右側ボタンも同じカプセル風の塗りと線を適用して統一感を出す
-                            .background(
-                                RoundedRectangle(cornerRadius: 16)
-                                    .fill(Color(.systemBackground).opacity(0.6))
-                            )
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 16)
-                                    .stroke(Color.accentColor.opacity(0.4), lineWidth: 1)
-                            )
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    .frame(maxWidth: .infinity)
-                }
             }
             .padding(.horizontal, 16)
             // フッターメニュー全体の上下余白を詰めて、画面占有を抑える
             .padding(.vertical, 6)
             .background(.ultraThinMaterial)
-            // フッターのボタン名（アイテム縦覧・チャッピー）を「大」までで頭打ち
+            // フッターのボタン名（アイテム縦覧）を「大」までで頭打ち
             .cappedAtLargeFontSize()
         }
     }
@@ -265,7 +225,7 @@ struct GroupListView: View {
 
                         Spacer(minLength: 0)
                         ScreenHeaderTitle(title: "group.list")
-                        ScreenHelpButton(page: .groups(showsChappy: creditStore.canUseChappy))
+                        ScreenHelpButton(page: .groups)
                         Spacer(minLength: 0)
 
                         // Redoボタン
@@ -346,13 +306,6 @@ struct GroupListView: View {
             // シートの高さは GroupEditView が決める（編集画面のデザインで変わるため）
             GroupEditView(group: group)
                 .appFontScale(fontScale)
-        }
-        .sheet(isPresented: $showAiCreateSheet) {
-            // 現在のパック情報をそのままAIへ渡し、修正提案を依頼できるようにする
-            ChappySheetView(basePack: pack)
-                .appFontScale(fontScale)
-                .presentationDetents([.height(ChappySheetView_HEIGHT), .large])
-                .presentationDragIndicator(.visible)
         }
         .safeAreaInset(edge: .bottom) {
             footerMenu

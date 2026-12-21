@@ -12,7 +12,7 @@ struct PackEditView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
-    @EnvironmentObject private var creditStore: CreditStore
+    @EnvironmentObject private var userIdStore: UserIdStore
     // 不揮発保存：チェックと在庫数を連動させる
     @AppStorage(AppStorageKey.linkCheckWithStock) private var linkCheckWithStock: Bool = DEF_linkCheckWithStock
     @AppStorage(AppStorageKey.linkCheckOffWithZero) private var linkCheckOffWithZero: Bool = DEF_linkCheckOffWithZero
@@ -759,7 +759,7 @@ struct PackEditView: View {
         isPreparingPublish = true
         Task {
             // 仮の userId のうちは公開させない（後で元の userId へ切り替わると、公開したパックを取り消せなくなるため）
-            let isConfirmed = await creditStore.ensureConfirmedUserId()
+            let isConfirmed = await userIdStore.ensureConfirmedUserId()
             isPreparingPublish = false
             guard isConfirmed else {
                 showUserIdNotConfirmed = true
@@ -793,16 +793,16 @@ struct PackEditView: View {
         isPublishing = true
         defer { isPublishing = false }
         // 送る直前にも確かめる（確認ダイアログを出している間に状態が変わる経路を塞ぐ）
-        guard await creditStore.ensureConfirmedUserId() else {
+        guard await userIdStore.ensureConfirmedUserId() else {
             showUserIdNotConfirmed = true
             return
         }
         do {
-            let userId = creditStore.regenerateUserIdIfNeeded()
-            // 認証必須エンドポイントのため、トークン未取得ならまず credit/check で発行する
+            let userId = userIdStore.regenerateUserIdIfNeeded()
+            // 認証必須エンドポイントのため、トークン未取得なら先に発行する
             // 発行に失敗した場合は missingAuthToken に丸めず、実エラーをそのまま表示する
             if AzukiApi.shared.hasValidAccessToken() == false {
-                _ = try await AzukiApi.shared.fetchCreditStatus(userId: userId)
+                try await AzukiApi.shared.authenticate(userId: userId)
             }
             // 現在のニックネームをサーバーへ反映（空文字＝匿名）
             try await AzukiApi.shared.updateNickname(userId: userId, nickname: authorNickname)

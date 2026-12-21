@@ -101,14 +101,9 @@ enum GAEvent {
     case packlin_request(source: String, requirementLength: Int, hasBasePack: Bool, generatedItemsCount: Int)
     case pack_generated(source: String, itemsCount: Int)
     case purchase(productId: String, price: Double, currency: String)
-    case credit_balance(remaining: Int)
     case error_occured(domain: String, code: Int, message: String?)
     /// API呼び出しの成否を集計するためのイベント
     case api_result(name: String, method: String, isSuccess: Bool, statusCode: Int?, errorDomain: String?, errorCode: String?, message: String?, retryCount: Int)
-    /// チャッピー送信の結果を観測するイベント
-    case chappy_send_result(source: String, isSuccess: Bool, requestTokens: Int?, responseTokens: Int?, errorDomain: String?, errorCode: String?, message: String?)
-    /// AI利用券の購入検証の状況を観測するイベント
-    case purchase_verify_result(status: String, isSuccess: Bool, productId: String, transactionId: String, balance: Int?, duplicate: Bool?, errorDomain: String?, errorCode: String?, message: String?)
     /// 公開パック（公開保存・取込・削除）の利用状況と成否を観測するイベント
     case public_pack_result(action: String, isSuccess: Bool, itemCount: Int?, errorDomain: String?, errorCode: String?, message: String?)
     case screen_view(name: String) // SwiftUI手動トラッキング用
@@ -256,11 +251,6 @@ struct GALogger {
                     "currency": currency            // "JPY" 等
                 ])
                 
-            case let .credit_balance(remaining):
-                Analytics.logEvent("credit_balance", parameters: [
-                    "remaining": remaining
-                ])
-                
             case let .error_occured(domain, code, message):
                 Analytics.logEvent("error_occured", parameters: [
                     "error_domain": domain,
@@ -281,32 +271,6 @@ struct GALogger {
                     "retry_count": retryCount
                 ])
 
-            case let .chappy_send_result(source, isSuccess, requestTokens, responseTokens, errorDomain, errorCode, message):
-                // チャッピー送信が広告視聴か購入券かを含めて記録する
-                Analytics.logEvent("chappy_send_result", parameters: [
-                    "source": source,
-                    "success": isSuccess,
-                    "request_tokens": requestTokens ?? -1,
-                    "response_tokens": responseTokens ?? -1,
-                    "error_domain": errorDomain ?? "",
-                    "error_code": errorCode ?? "",
-                    "error_message": message ?? ""
-                ])
-
-            case let .purchase_verify_result(status, isSuccess, productId, transactionId, balance, duplicate, errorDomain, errorCode, message):
-                // 購入検証の状態と成功/失敗を記録する
-                Analytics.logEvent("purchase_verify_result", parameters: [
-                    "status": status,
-                    "success": isSuccess,
-                    "product_id": productId,
-                    "transaction_id": transactionId,
-                    "balance": balance ?? -1,
-                    "duplicate": duplicate ?? false,
-                    "error_domain": errorDomain ?? "",
-                    "error_code": errorCode ?? "",
-                    "error_message": message ?? ""
-                ])
-                
             case let .public_pack_result(action, isSuccess, itemCount, errorDomain, errorCode, message):
                 // 公開保存・取込・削除の利用回数と成功/失敗・エラー内訳を集計する
                 Analytics.logEvent("public_pack_result", parameters: [
