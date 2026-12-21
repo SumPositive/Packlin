@@ -107,6 +107,8 @@ final class M3Item {
     /// 新版は `sparseOrderForInsertion` で「自分と次の Item の中間」を計算する。
     /// - Returns: 複製したアイテム（複製できなかったときは nil）
     @discardableResult
+    // 複製時に現在のプランを参照する
+    @MainActor
     func duplicate() -> M3Item? {
         guard let mc = modelContext else { return nil }
         guard let parent = self.parent else { return nil }

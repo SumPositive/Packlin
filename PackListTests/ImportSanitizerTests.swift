@@ -233,6 +233,8 @@ struct ImportSanitizerTests {
         try PackImporter.validateLimits(of: makePackDTO(groups: [first, second]))
 
         let extra = makeGroupDTO(items: [makeItemDTO(name: "C")])
+        // プレミアムは従来のパック単位の上限を超えても取り込める
+        try PackImporter.validateLimits(of: makePackDTO(groups: [first, second, extra]), plan: .plus)
         #expect(throws: PackImportLimitError.tooManyItems) {
             try PackImporter.validateLimits(of: makePackDTO(groups: [first, second, extra]))
         }

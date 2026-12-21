@@ -292,8 +292,6 @@ enum AppStorageKey {
     static let aiPurchaseNotifiedTransactionIds = "aiCreate.notifiedTransactions"
     // 購入失敗のアラートを重複表示しないためのキー（失敗ごとに一度だけ案内する）
     static let aiPurchaseFailedTransactionIds = "aiCreate.failedTransactions"
-    // 広告視聴で付与される特典アイコンの個数を保持する
-    static let aiAdRewardStamps = "aiCreate.adRewardStamps"
     // ダイアルの見た目
     static let dialStyle = "packlin.dialStyle"
     // ダイアル感度の詳細設定
@@ -489,7 +487,7 @@ struct AzukiCreditPurchaseOption: Hashable {
 }
 
 /// AI利用券の購入を受け付けるか
-/// false の間はチャッピーの購入メニューを出さず、利用券が無いときは広告を見て送信する案内にする
+/// 販売終了後は手持ちの利用券でのみ送信できる
 /// （過去に購入済みの利用券や、購入トランザクションの復旧処理はそのまま動く）
 let AI_TICKET_PURCHASE_ENABLED = false
 

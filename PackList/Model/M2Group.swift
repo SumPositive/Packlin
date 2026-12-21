@@ -149,6 +149,8 @@ final class M2Group {  // "Group"ではSwiftUI.Groupと競合するため"M2"を
     /// 新版は `sparseOrderForInsertion` で「自分と次の Group の中間」を計算する。
     /// - Returns: 複製できたか（結果をトーストで知らせるために使う）
     @discardableResult
+    // 複製時に現在のプランを参照する
+    @MainActor
     func duplicate() -> Bool {
         guard let mc = modelContext else { return false }
         // 親 Pack が無いグループは複製不可（通常は起こらないが、防御的に return）

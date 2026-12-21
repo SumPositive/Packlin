@@ -60,6 +60,11 @@ struct SettingView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 20) {
                         
+                        // 設定を開くとすぐに現在の利用枠が分かるようにする
+                        SettingSection {
+                            UsagePlanSettings()
+                        }
+
                         SettingSection {
                             // カスタム設定
                             CustomSetView()
@@ -720,7 +725,7 @@ struct SettingView: View {
         /// - `packs` キーを持つ → BackupJsonDTO（全パックバックアップ）
         /// - `groups` キーを持つ → PackJsonDTO（単体パック）
         /// - いずれも持たない → フォーマットエラー
-        private func importData(_ data: Data) throws -> ImportAlert {
+        private func importData(_ data: Data) throws -> ImportAlert? {
             guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
                 throw ImportError.invalidFormat
             }
@@ -778,16 +783,18 @@ struct SettingView: View {
         /// - Important: defer 内の save は Fix 2 で追加した堅牢化措置。
         ///   インポート完了直後にユーザーがアプリを切った場合でも、
         ///   取り込んだパックが SQLite へ確実に書き込まれるようにする。
-        private func importSinglePack(data: Data) throws -> ImportAlert {
+        private func importSinglePack(data: Data) throws -> ImportAlert? {
             let dto = try JSONDecoder().decode(PackJsonDTO.self, from: data)
             try validateHeader(productName: dto.productName, copyright: dto.copyright, version: dto.version)
-            // 単体パックは外から新しく入ってくるので、件数上限を超えていれば取り込まない（バックアップ復元は全件保持）
-            try PackImporter.validateLimits(of: dto)
 
             // 保存失敗時に取り込み分だけを破棄できるよう、それまでの編集を先に保存する
             try saveBeforeImport()
             // 既存パック取得失敗は取り込み失敗として呼び出し元でAnalytics送信する
             var existingPacks = try modelContext.fetch(FetchDescriptor<M1Pack>())
+            // 上書き時は置き換える分を除き、バックアップの復元は制限しない
+            let existing = matchingPack(dto, in: existingPacks)
+            guard UsagePlanStore.shared.allow(modelContext, importing: dto, replacing: existing) else { return nil }
+            try PackImporter.validateLimits(of: dto, plan: UsagePlanStore.shared.plan)
             // 取り込み全体を 1 つの Undo 操作にまとめる
             modelContext.undoManager?.groupingBegin()
             defer {
@@ -882,20 +889,19 @@ struct SettingView: View {
             }
         }
 
+        // 上限判定と保存で同じパックを照合する
+        private func matchingPack(_ dto: PackJsonDTO, in packs: [M1Pack]) -> M1Pack? {
+            if let id = dto.id { return packs.first { $0.id == id } }
+            return packs.first { $0.name == dto.name }
+        }
+
         /// IDまたは名前でパックを照合して上書き、なければ挿入位置に新規作成する
         /// - Parameter position: 新規作成する位置。nil なら追加位置の設定に従う（単体パック）。
         ///   バックアップ復元は `.tail` を渡して、保存された並びを保つ
         @discardableResult
         private func upsertPack(dto: PackJsonDTO, existingPacks: inout [M1Pack],
                                 position: InsertionPosition? = nil) -> (pack: M1Pack, wasOverwritten: Bool) {
-            // IDが含まれている場合（バックアップ）はIDで照合する
-            if let dtoId = dto.id,
-               let existing = existingPacks.first(where: { $0.id == dtoId }) {
-                return (PackImporter.overwrite(pack: existing, with: dto, in: modelContext), true)
-            }
-            // IDなし（単体パック共有）は名前で照合する
-            if dto.id == nil,
-               let existing = existingPacks.first(where: { $0.name == dto.name }) {
+            if let existing = matchingPack(dto, in: existingPacks) {
                 return (PackImporter.overwrite(pack: existing, with: dto, in: modelContext), true)
             }
             // 存在しなければ挿入位置（指定がなければ設定）に従って新規作成

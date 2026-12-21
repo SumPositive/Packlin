@@ -527,6 +527,12 @@ struct PublicPackGalleryView: View {
     /// 取り込みを始める。3回ごとに広告ゲートを挟む
     private func startImport(_ item: PublicPackSummary) {
         if rowStatus[item.id] != nil { return }
+        // 広告視聴前に空きを確認し、広告付きだけで視聴回数を数える
+        guard UsagePlanStore.shared.allow(modelContext, packs: 1, items: item.itemCount) else { return }
+        guard UsagePlanStore.shared.showsAds else {
+            Task { await importPack(item, countsTowardAdGate: false) }
+            return
+        }
         let nextCount = importCount + 1
         if nextCount % PUBLIC_PACK_IMPORT_AD_INTERVAL == 0 {
             // 3回ごと：広告ゲートを表示。視聴完了で pendingImportItem を取り込む
@@ -553,7 +559,11 @@ struct PublicPackGalleryView: View {
             let userId = creditStore.regenerateUserIdIfNeeded()
             let dto = try await AzukiApi.shared.importPublicPack(publishedId: item.id, userId: userId)
             // 件数上限を超えるパックは取り込まない
-            try PackImporter.validateLimits(of: dto)
+            guard UsagePlanStore.shared.allow(modelContext, importing: dto) else {
+                rowStatus[item.id] = nil
+                return
+            }
+            try PackImporter.validateLimits(of: dto, plan: UsagePlanStore.shared.plan)
             insert(dto: dto)
             // 取込成功をカウント（次回の広告ゲート判定に使う）。広告なしスキップ時は進めない。
             if countsTowardAdGate {

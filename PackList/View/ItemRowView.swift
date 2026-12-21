@@ -326,6 +326,8 @@ struct ItemRowView: View {
                 .disabled(item.parent == nil)
                 // アイテム複製
                 Button {
+                    // 複製する全件が入る場合だけ追加する
+                    guard UsagePlanStore.shared.allow(modelContext, items: 1) else { return }
                     if let copied = item.duplicate() {
                         onDuplicated(copied)
                         ToastCenter.shared.show(.copied(name: item.name, placeholder: "new.item"))

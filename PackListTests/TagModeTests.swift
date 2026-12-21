@@ -54,6 +54,16 @@ struct TagModeTests {
         return pack
     }
 
+    @Test("全パック合計ではタグの重複や数量を数えない")
+    func planUsageAcrossPacks() throws {
+        let fixture = try makeFixture()
+        let first = makeTagModePack(in: fixture.context)
+        let second = makeTagModePack(in: fixture.context)
+        // 複数のタグや必要数が設定されていても1行は1件
+        first.child.first?.child.first?.need = 10
+        #expect(PlanUsage([first, second]) == PlanUsage(packs: 2, items: 4))
+    }
+
     /// DTO を JSON にして戻す（共有ファイル・公開パックと同じ往復）
     private func roundTrip(_ dto: PackJsonDTO) throws -> PackJsonDTO {
         let encoder = JSONEncoder()

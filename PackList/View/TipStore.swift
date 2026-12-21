@@ -24,7 +24,8 @@ final class TipStore {
     private init() {
         updatesTask = Task {
             for await result in Transaction.updates {
-                if case .verified(let transaction) = result {
+                // プレミアムやクレジットの取引は各購入処理に任せる
+                if case .verified(let transaction) = result, productIds.contains(transaction.productID) {
                     await transaction.finish()
                 }
             }

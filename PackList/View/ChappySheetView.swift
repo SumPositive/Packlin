@@ -1,5 +1,5 @@
 //  チャッピー相談シート
-//  AIへの送信、広告/利用券、生成結果の取り込みをまとめる
+//  AIへの送信、利用券、生成結果の取り込みをまとめる
 //
 
 import SwiftUI
@@ -92,23 +92,14 @@ struct ChappyView: View {
     @AppStorage(AppStorageKey.aiRequirementTextEdit) private var requirementTextForEdit: String = ""
     /// 設定画面で選択した「新規パックの追加位置」を参照し、インポート時にも統一した挙動にする
     @AppStorage(AppStorageKey.insertionPosition) private var insertionPosition: InsertionPosition = .default
-    @AppStorage(AppStorageKey.fontScale) private var fontScale: FontScale = .default
     /// 購入通知済みのトランザクションIDを永続化し、アプリ再起動後も重複アラートを抑止する
     @AppStorage(AppStorageKey.aiPurchaseNotifiedTransactionIds) private var notifiedTransactionIdsBackup: Data = Data()
     /// 購入失敗を一度案内したトランザクションIDを保持し、同じ失敗を連打しないようにする
     @AppStorage(AppStorageKey.aiPurchaseFailedTransactionIds) private var failedTransactionIdsBackup: Data = Data()
-    /// 広告視聴で貯まる特典アイコン数（チャッピー送信用のスタンプ）
-    @AppStorage(AppStorageKey.aiAdRewardStamps) private var adRewardStamps: Int = 0
-    /// チャッピー送信に必要な特典数（リワード視聴3回でAI利用券1枚プレゼント）
-    private let adRewardStampGoal = 3
     /// インポート処理やプロンプト転送の状態を伝えるためのアラート（課金系など通知しづらい内容に限定）
     @State private var alertState: AlertState?
     /// azuki-apiリクエスト中であることを示すフラグ
     @State private var isGenerating = false
-    /// 広告経由の送信を進行中かどうかを示し、メッセージ切り替えに利用する
-    @State private var isGeneratingFromReward = false
-    /// 「広告を見て無料で送信」ボタンで送ろうとしている依頼文の控え
-    @State private var pendingRewardRequirement: String?
     /// 生成処理の結果を画面内に表示して利用者へ知らせるためのフィードバック
     @State private var inlineGenerationFeedback: GenerationFeedback?
     /// 要望未入力アラートを閉じたら入力欄へフォーカスを戻すためのフラグ
@@ -117,7 +108,6 @@ struct ChappyView: View {
     @State private var processingProductId: String?
     /// StoreKit 2 で取得した商品情報をキャッシュしておき、複数回の購入ボタンタップで再利用する
     @State private var storeProducts: [Product] = []
-    /// 広告視聴により一時的に利用できる特典があるかどうか
     /// StoreKitのトランザクション更新ストリームを監視するためのタスク
     @State private var transactionObservationTask: Task<Void, Never>?
     /// すでにユーザーへ通知済みのトランザクションIDを記録し、同じ購入結果のアラートを連続表示しないようにする
@@ -126,9 +116,6 @@ struct ChappyView: View {
     @State private var failedTransactionIds: Set<String> = []
     /// ビューが画面上に表示されているかどうかを保持し、通知とアラートの出し分けに利用する
     @State private var isViewVisible = true
-    /// 広告特典バッジからAdMobの広告シートを開くためのフラグ（動画視聴導線を明示）
-    @State private var isPresentingAdRewardSheet = false
-
     /// パック名が空欄なら作成モード、埋まっていれば修正モードとして扱う
     private var isCreateMode: Bool {
         if let basePack {
@@ -176,11 +163,6 @@ struct ChappyView: View {
             return "zh-Hant"
         }
         return code
-    }
-
-    /// クレジット枚数だけで送信できるかどうか
-    private var hasTicketForGeneration: Bool {
-        CHATGPT_GENERATION_CREDIT_COST <= creditStore.credits
     }
 
     /// 端末に保存済みの通知済みトランザクションIDをStateへ復元する
@@ -265,6 +247,113 @@ struct ChappyView: View {
         self.basePack = basePack
     }
 
+    // 最後の利用券を使った後も、送信中の表示と結果はシートに残す
+    @ViewBuilder
+    private var generationForm: some View {
+        // 操作説明（アプリ内生成の流れを簡潔に案内）
+        Text("tell.chappy.what.need.tap.send")
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 24)
+
+        VStack(alignment: .leading, spacing: 6) {
+            // 利用券表示と送信ボタンをヘッダーとしてまとめ、操作の一体感を出す
+            HStack(spacing: 4) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(String(format: String(localized: "count.ai.tickets.left"), creditStore.credits))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.primary)
+                        .padding(.vertical, 4)
+                        .padding(.horizontal, 12)
+                }
+                Spacer()
+                // 送信
+                Button {
+                    // 生成中の連打は受け付けず、既存の処理に任せる
+                    if isGenerating {
+                        return
+                    }
+                    // シート表示中に残高がなくなった場合も送信しない
+                    if !creditStore.canUseChappy {
+                        presentCreditRequiredAlert()
+                        return
+                    }
+                    // 送信前に入力チェックを行い、未入力ならアラートで案内する
+                    if isRequirementEmpty {
+                        presentRequirementMissingAlert()
+                        return
+                    }
+                    // 送信ボタンを押した瞬間にフォーカスを解除し、キーボードを閉じる
+                    // TextEditorのバインディングフォーカスに直接アクセスして明示的に外す
+                    requirementFocus.wrappedValue = false
+                    // ボタンタップ時点で前回のフィードバックをいったん消し、最新状態だけを残す
+                    inlineGenerationFeedback = nil
+                    // 新規リクエストを確実に送るため、既存の処理を呼び出す
+                    generatePackWithOpenAI()
+                } label: {
+                    HStack(spacing: 6) {
+                        if isGenerating {
+                            // 読み込み中の様子をユーザーに知らせる
+                            ProgressView()
+                                .progressViewStyle(.circular)
+                        }else{
+                            // 送信アイコン
+                            Image(systemName: "paperplane")
+                                .imageScale(.medium)
+                                .symbolRenderingMode(.hierarchical)
+                        }
+
+                        Text(LocalizedStringKey(isGenerating ? "ai.working" : "send"))
+                            .font(.callout.weight(.semibold))
+                    }
+                    .padding(.vertical, 2)
+                    .padding(.horizontal, 4)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(.accentColor)
+                .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            }
+
+            // 入力欄とプレースホルダーをカード調レイアウトに収める
+            ZStack(alignment: .topLeading) {
+                // 入力欄。カード背景と馴染むよう余白のみを加える
+                TextEditor(text: requirementText)
+                    .frame(height: 200)
+                    .padding(2)
+                    .focused(requirementFocus)
+                    .background(Color.clear)
+                    .accessibilityLabel(Text("enter.pack.request"))
+                    // 入力文字数をAI_REQUIREMENT_MAX文字以内に抑えるための監視
+                    .onChange(of: requirementText.wrappedValue) { newValue, _ in
+                        // 文字数が上限以下ならそのまま利用する
+                        if newValue.count <= AI_REQUIREMENT_MAX {
+                            return
+                        }
+                        // 超えた分は切り捨てて保存し直す
+                        let limitedText = String(newValue.prefix(AI_REQUIREMENT_MAX))
+                        requirementText.wrappedValue = limitedText
+                    }
+
+                // プレースホルダー
+                if isRequirementEmpty {
+                    // 入力例。TextEditorの内側余白と揃えて配置
+                    Text(chappyRequirementPlaceholder)
+                    .foregroundStyle(.secondary)
+                    .padding(.vertical, 16)
+                    .padding(.horizontal, 20)
+                    .allowsHitTesting(false) // タップを奪わないようにヒットテストを無効化
+                }
+            }
+        }
+        .padding(8)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(
+                    Color(uiColor: colorScheme == .dark ? .tertiarySystemBackground : .systemGray3)
+                )
+        )
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             // セクションタイトル
@@ -276,152 +365,13 @@ struct ChappyView: View {
                     .symbolRenderingMode(.hierarchical)
             }
 
-            // 操作説明（アプリ内生成の流れを簡潔に案内）
-            Text("tell.chappy.what.need.tap.send")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 24)
-            
-            VStack(alignment: .leading, spacing: 6) {
-                // 利用券表示と送信ボタンをヘッダーとしてまとめ、操作の一体感を出す
-                HStack(spacing: 4) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(String(format: String(localized: "count.ai.tickets.left"), creditStore.credits))
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(.primary)
-                            .padding(.vertical, 4)
-                            .padding(.horizontal, 12)
-                    }
-                    Spacer()
-                    // 送信
-                    Button {
-                        // 生成中の連打は受け付けず、既存の処理に任せる
-                        if isGenerating {
-                            return
-                        }
-                        // AI利用券が足りない場合は購入案内を出す
-                        if hasTicketForGeneration == false {
-                            presentCreditRequiredAlert()
-                            return
-                        }
-                        // 送信前に入力チェックを行い、未入力ならアラートで案内する
-                        if isRequirementEmpty {
-                            presentRequirementMissingAlert()
-                            return
-                        }
-                        // 送信ボタンを押した瞬間にフォーカスを解除し、キーボードを閉じる
-                        // TextEditorのバインディングフォーカスに直接アクセスして明示的に外す
-                        requirementFocus.wrappedValue = false
-                        // ボタンタップ時点で前回のフィードバックをいったん消し、最新状態だけを残す
-                        inlineGenerationFeedback = nil
-                        // 新規リクエストを確実に送るため、既存の処理を呼び出す
-                        generatePackWithOpenAI()
-                    } label: {
-                        HStack(spacing: 6) {
-                            if isGenerating {
-                                // 読み込み中の様子をユーザーに知らせる
-                                ProgressView()
-                                    .progressViewStyle(.circular)
-                            }else{
-                                // 送信アイコン
-                                Image(systemName: "paperplane")
-                                    .imageScale(.medium)
-                                    .symbolRenderingMode(.hierarchical)
-                            }
-
-                            Text(LocalizedStringKey(isGenerating ? "ai.working" : "send"))
-                                .font(.callout.weight(.semibold))
-                        }
-                        .padding(.vertical, 2)
-                        .padding(.horizontal, 4)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(.accentColor)
-                    .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                }
-                //.padding(.horizontal, 8)
-
-                // リワード広告経由の無料送信ボタン
-                Button {
-                    // 広告送信も入力チェックを行い、未入力ならアラートで案内する
-                    if isRequirementEmpty {
-                        presentRequirementMissingAlert()
-                        return
-                    }
-                    // 生成中は新しい広告導線を開かない
-                    if isGenerating {
-                        return
-                    }
-                    // 送信前に広告視聴導線を開く
-                    startRewardedGenerationFlow()
-                } label: {
-                    HStack(spacing: 8) {
-                        Spacer()
-                        Text(String(localized: "free"))
-                            .font(.callout.weight(.regular))
-                        Image(systemName: "paperplane")
-                            .imageScale(.medium)
-                        VStack(alignment: .leading, spacing: 0) {
-                            Text(String(localized: "watch.ad.send"))
-                                .font(.callout.weight(.regular))
-                            //Text(String(localized: "チャッピー mini に依頼できます"))
-                            //    .font(.caption)
-                            //    .foregroundStyle(.primary)
-                        }
-                        Spacer()
-                        if isGenerating && isGeneratingFromReward {
-                            ProgressView()
-                                .progressViewStyle(.circular)
-                        }
-                    }
-                    .padding(.vertical, 2)
-                    .padding(.horizontal, 4)
-                }
-                // 通常ボタンとして表示し、常にタップ可能にする
-                .buttonStyle(.borderedProminent)
-                .tint(.brown)
-                .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .padding(.trailing, 40)
-
-                // 入力欄とプレースホルダーをカード調レイアウトに収める
-                ZStack(alignment: .topLeading) {
-                    // 入力欄。カード背景と馴染むよう余白のみを加える
-                    TextEditor(text: requirementText)
-                        .frame(height: 200)
-                        .padding(2)
-                        .focused(requirementFocus)
-                        .background(Color.clear)
-                        .accessibilityLabel(Text("enter.pack.request"))
-                        // 入力文字数をAI_REQUIREMENT_MAX文字以内に抑えるための監視
-                        .onChange(of: requirementText.wrappedValue) { newValue, _ in
-                            // 文字数が上限以下ならそのまま利用する
-                            if newValue.count <= AI_REQUIREMENT_MAX {
-                                return
-                            }
-                            // 超えた分は切り捨てて保存し直す
-                            let limitedText = String(newValue.prefix(AI_REQUIREMENT_MAX))
-                            requirementText.wrappedValue = limitedText
-                        }
-
-                    // プレースホルダー
-                    if isRequirementEmpty {
-                        // 入力例。TextEditorの内側余白と揃えて配置
-                        Text(chappyRequirementPlaceholder)
-                        .foregroundStyle(.secondary)
-                        .padding(.vertical, 16)
-                        .padding(.horizontal, 20)
-                        .allowsHitTesting(false) // タップを奪わないようにヒットテストを無効化
-                    }
-                }
+            if creditStore.canUseChappy {
+                generationForm
+            } else if !isGenerating {
+                Text(String(format: String(localized: "count.ai.tickets.left"), creditStore.credits))
+                    .foregroundStyle(.secondary)
             }
-            .padding(8)
-            .background(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(
-                        Color(uiColor: colorScheme == .dark ? .tertiarySystemBackground : .systemGray3)
-                    )
-            )
-            
+
             if isGenerating {
                 Text("chappy.thinking.ll.ping.can.close")
                     .font(.body.weight(.bold))
@@ -459,17 +409,6 @@ struct ChappyView: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        // バッジタップでAdMobの広告シートを重ねて開き、特典取得へ誘導する
-        .sheet(isPresented: $isPresentingAdRewardSheet) {
-            AdMobAdSheetView(
-                onRewardEarned: handleRewardedAdCompletion,
-                rewardTrialDescription: String(localized: "watch.ad.send.free.finish.video")
-            )
-                .appFontScale(fontScale)
-                .cappedAtLargeFontSize()
-                .presentationDetents([.large])
-                .presentationDragIndicator(.visible)
-        }
         .onAppear {
             // シートが表示されたら画面内フィードバックを優先で伝えるためのフラグを立てる
             isViewVisible = true
@@ -554,57 +493,25 @@ struct ChappyView: View {
         return Color(uiColor: .systemGray6)
     }
 
-    /// 広告視聴から始めるお試し送信の導線を開く
-    private func startRewardedGenerationFlow() {
-        // 送信前に入力済みかどうか確認し、未入力ならアラートで案内する
-        let trimmedRequirement = requirementText.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines)
-        if trimmedRequirement.isEmpty {
-            // 未入力時はアラートを出して入力欄へ戻す
-            presentRequirementMissingAlert()
-            return
-        }
-        // キーボードを閉じ、広告シートを提示する
-        requirementFocus.wrappedValue = false
-        inlineGenerationFeedback = nil
-        Task {
-            // 広告の報酬は userId に付くので、仮の userId のうちは見せない（後で元の userId へ切り替わると失うため）
-            guard await creditStore.ensureConfirmedUserId() else {
-                alertState = .userIdNotConfirmed(retry: { startRewardedGenerationFlow() })
-                return
-            }
-            pendingRewardRequirement = trimmedRequirement
-            isPresentingAdRewardSheet = true
-        }
-    }
-
-    /// 広告視聴完了後にGPT-4o-miniで送信を始める
-    private func handleRewardedAdCompletion() {
-        guard let requirement = pendingRewardRequirement else {
-            return
-        }
-        // シートを閉じて送信開始を明示する
-        isPresentingAdRewardSheet = false
-        inlineGenerationFeedback = .success(message: String(localized: "thanks.watching.sending.chappy.mini"))
-        // GPT-4o-mini向けに送信し、通常のクレジット消費を伴わないことを明示する
-        generatePackWithOpenAI(requirementOverride: requirement, isTrial: true)
-        pendingRewardRequirement = nil
+    // 新規パックを追加できないときは利用券を消費する前に案内する
+    private var canStartGeneration: Bool {
+        basePack != nil || UsagePlanStore.shared.allow(modelContext, packs: 1, items: 1)
     }
 
     /// azuki-api経由でOpenAIにパック生成を依頼する
-    private func generatePackWithOpenAI(requirementOverride: String? = nil, isTrial: Bool = false) {
+    private func generatePackWithOpenAI() {
         // 進行中の生成リクエストがあれば新しい処理を開始せず、送信ボタンの連打を抑止する
         if isGenerating {
             return
         }
+        guard canStartGeneration else { return }
         isGenerating = true
-        isGeneratingFromReward = isTrial
 
-        let requirementSource = requirementOverride ?? requirementText.wrappedValue
+        let requirementSource = requirementText.wrappedValue
         let trimmedRequirement = requirementSource.trimmingCharacters(in: .whitespacesAndNewlines)
         if trimmedRequirement.isEmpty {
             inlineGenerationFeedback = .failure(message: String(localized: "tell.us.what.pack.want"))
             isGenerating = false
-            isGeneratingFromReward = false
             return
         }
 
@@ -615,9 +522,8 @@ struct ChappyView: View {
             guard await creditStore.ensureConfirmedUserId() else {
                 await MainActor.run {
                     isGenerating = false
-                    isGeneratingFromReward = false
                     alertState = .userIdNotConfirmed(retry: {
-                        generatePackWithOpenAI(requirementOverride: requirementOverride, isTrial: isTrial)
+                        generatePackWithOpenAI()
                     })
                 }
                 return
@@ -635,35 +541,31 @@ struct ChappyView: View {
                             creditStore.add(credits: cost)
                         }
                         isGenerating = false
-                        isGeneratingFromReward = false
                     }
                 }
             }
 
-            // 毎回送信前に最新の残高と特典情報をサーバーへ確認し、トークン配布も拾う
+            // 毎回送信前に最新の残高をサーバーへ確認し、トークン配布も拾う
             let didSyncCreditStatus = await refreshCreditStatusBeforeSending(userId: userId)
             if didSyncCreditStatus == false {
                 return
             }
 
-            // トライアル送信の場合はクレジット消費を伴わない
-            if isTrial == false {
-                // ローカル残高が不足している場合に限り不足フィードバックを出す（Keychain保存なので通信不要）
-                let hasEnoughCredits = await ensureSufficientCreditsForGeneration(cost: cost)
-                if hasEnoughCredits == false {
-                    await presentCreditShortageFeedback()
-                    return
-                }
+            // 残高確認後に利用券を消費し、無料送信には切り替えない
+            let hasEnoughCredits = await ensureSufficientCreditsForGeneration(cost: cost)
+            if hasEnoughCredits == false {
+                await presentCreditShortageFeedback()
+                return
+            }
 
-                do {
-                    try await MainActor.run {
-                        try creditStore.consume(credits: cost)
-                        shouldRestoreCredits = true
-                    }
-                } catch {
-                    await presentCreditShortageFeedback()
-                    return
+            do {
+                try await MainActor.run {
+                    try creditStore.consume(credits: cost)
+                    shouldRestoreCredits = true
                 }
+            } catch {
+                await presentCreditShortageFeedback()
+                return
             }
 
             do {
@@ -671,14 +573,13 @@ struct ChappyView: View {
                 // 同じ依頼の再試行なら前回と同じ依頼IDを送る（前回の応答を受け取れなかったとき、二重に消費しないため）
                 let requestId = GenerationRequestIdStore.requestId(userId: userId,
                                                                    requirement: trimmedRequirement,
-                                                                   isTrial: isTrial,
+                                                                   isTrial: false,
                                                                    basePack: basePackDTO)
                 let dto = try await requestPackFromServer(
                     userId: userId,
                     requirement: trimmedRequirement,
                     basePack: basePackDTO,
                     canAttemptRecovery: true,
-                    useMiniModel: isTrial,
                     languageCode: languageCode,
                     requestId: requestId
                 )
@@ -694,7 +595,7 @@ struct ChappyView: View {
                         let generatedItemsCount = dto.groups.reduce(0) { partial, group in
                             partial + group.items.count
                         }
-                        GALogger.log(.packlin_request(source: isTrial ? "trial" : "credit",
+                        GALogger.log(.packlin_request(source: "credit",
                                                       requirementLength: trimmedRequirement.count,
                                                       hasBasePack: basePackDTO != nil,
                                                       generatedItemsCount: generatedItemsCount))
@@ -704,7 +605,7 @@ struct ChappyView: View {
                         return importedPack.name
                     }
                     // シート表示中は画面内メッセージ、閉じた後はローカル通知と使い分けて知らせる
-                    await presentGenerationSuccess(packName: packName, isTrial: isTrial)
+                    await presentGenerationSuccess(packName: packName)
                 } catch {
                     let message: String
                     if let localizedError = error as? LocalizedError, let description = localizedError.errorDescription {
@@ -722,13 +623,7 @@ struct ChappyView: View {
                     shouldRestoreCredits = false
                     // サーバーの残高を参照してKeychainを最新化し、複数端末での消費にも追随させる
                     await refreshCreditStatusFromServer(showAlertOnFailure: false)
-                    if isTrial {
-                        // 広告の完走がサーバーで確認できず無料送信が無効になったケースを明示する
-                        await presentGenerationFailure(message: String(localized: "couldn.t.confirm.ad.was.finished"))
-                    } else {
-                        // 通常送信は残高不足として案内し、購入導線へ誘導する
-                        await presentCreditShortageFeedback()
-                    }
+                    await presentCreditShortageFeedback()
                 case .unauthorized, .forbiddenUser, .missingAuthToken, .tokenExpired:
                     let message = apiError.errorDescription
                     ?? String(localized: "auth.failed.restart.app.try.again")
@@ -762,7 +657,7 @@ struct ChappyView: View {
         alertState = .creditRequired
     }
 
-    /// 送信直前にサーバーへ問い合わせ、残高と特典フラグ、トークン配布状況を同期する
+    /// 送信直前にサーバーへ問い合わせ、残高とトークン配布状況を同期する
     /// - Parameter userId: アクセス対象のユーザーID
     /// - Returns: 正常に同期できた場合はtrue
     private func refreshCreditStatusBeforeSending(userId: String) async -> Bool {
@@ -770,9 +665,8 @@ struct ChappyView: View {
             // トークン未取得でもアクセスできるAPIなので、送信ごとに実行して最新状態を確実に取得する
             let status = try await AzukiApi.shared.fetchCreditStatus(userId: userId)
             await MainActor.run {
-                // サーバー残高でローカルを上書きし、他端末の消費や無料特典の付与を確実に反映する
+                // サーバー残高でローカルを上書きし、他端末の消費を確実に反映する
                 creditStore.overwrite(credits: status.balance)
-                adRewardStamps = status.adRewardBalance
             }
             // fetchCreditStatus 内でトークンが返却されるため、ここでは成功可否のみ返す
             return true
@@ -792,8 +686,7 @@ struct ChappyView: View {
     /// 生成成功をユーザーへ伝える。画面表示中は画面内メッセージ、閉じていればローカル通知で知らせる
     /// - Parameters:
     ///   - packName: 生成に成功したパック名
-    ///   - isTrial: GPT-4o-miniで生成したかどうか
-    private func presentGenerationSuccess(packName: String, isTrial: Bool) async {
+    private func presentGenerationSuccess(packName: String) async {
         let viewVisible = await MainActor.run { isViewVisible }
         if viewVisible {
             await MainActor.run {
@@ -820,10 +713,10 @@ struct ChappyView: View {
 
     /// クレジット不足時のフィードバック。画面表示中は画面内メッセージ、閉じていれば失敗通知を送る
     private func presentCreditShortageFeedback() async {
-        // 購入が無効の間は「下のメニューから購入」ではなく広告での送信へ案内する
+        // 販売終了後は残高不足だけを伝える
         let message = AI_TICKET_PURCHASE_ENABLED
             ? String(localized: "short.ai.tickets.grab.more.below")
-            : String(localized: "short.ai.tickets.watch.ad")
+            : String(localized: "short.ai.tickets.empty")
         let viewVisible = await MainActor.run { isViewVisible }
         if viewVisible {
             await MainActor.run {
@@ -844,14 +737,13 @@ struct ChappyView: View {
                                        requirement: String,
                                        basePack: PackJsonDTO?,
                                        canAttemptRecovery: Bool,
-                                       useMiniModel: Bool,
                                        languageCode: String?,
                                        requestId: String) async throws -> PackJsonDTO {
         do {
             return try await AzukiApi.shared.generatePack(userId: userId,
                                                           requirement: requirement,
                                                           basePack: basePack,
-                                                          isTrial: useMiniModel,
+                                                          isTrial: false,
                                                           languageCode: languageCode,
                                                           requestId: requestId)
         } catch let apiError as AzukiAPIError {
@@ -863,7 +755,6 @@ struct ChappyView: View {
                         requirement: requirement,
                         basePack: basePack,
                         canAttemptRecovery: false,
-                        useMiniModel: useMiniModel,
                         languageCode: languageCode,
                         requestId: requestId
                     )
@@ -907,9 +798,8 @@ struct ChappyView: View {
             // クレジット残高照会APIは未認証でも受け付けるため、最初にここでトークンを再配布してもらう
             let status = try await AzukiApi.shared.fetchCreditStatus(userId: userId)
             await MainActor.run {
-                // サーバーの残高でローカル状態も揃え、広告視聴数も同期しておく
+                // サーバーの残高でローカル状態も揃える
                 creditStore.overwrite(credits: status.balance)
-                adRewardStamps = status.adRewardBalance
             }
             if AzukiApi.shared.hasValidAccessToken() {
                 // 残高照会だけでアクセストークンが配られた場合はここで復旧完了とする
@@ -993,9 +883,8 @@ struct ChappyView: View {
             // azuki-apiへ問い合わせて最新残高を受け取り、Keychainに保持している値と揃える
             let status = try await AzukiApi.shared.fetchCreditStatus(userId: userId)
             await MainActor.run {
-                // サーバーの残高でローカル状態も揃え、広告視聴数も同期しておく
+                // サーバーの残高でローカル状態も揃える
                 creditStore.overwrite(credits: status.balance)
-                adRewardStamps = status.adRewardBalance
             }
         } catch let apiError as AzukiAPIError {
             if showAlertOnFailure {
@@ -1455,9 +1344,8 @@ struct ChappyView: View {
         do {
             // StoreKitの検証結果を通過したトランザクションのみを対象にする
             let (transaction, storekitJws) = try await resolveVerifiedTransaction(from: update)
-            // Configに存在しないProduct IDの場合は終了処理だけ行い、以降の処理を避ける
+            // クレジット以外の取引は各購入処理に任せる
             guard let option = AZUKI_CREDIT_PURCHASE_OPTIONS.first(where: { $0.contains(productId: transaction.productID) }) else {
-                await transaction.finish()
                 return
             }
 
@@ -1487,8 +1375,20 @@ struct ChappyView: View {
         }
     }
 
+    private enum GenerationLimit: LocalizedError {
+        case pending
+        var errorDescription: String? { String(localized: "plan.pending.message") }
+    }
+
     /// DTOからPackを作成してSwiftDataへ保存
     private func createPack(from dto: PackJsonDTO) throws -> M1Pack {
+        // 生成結果は受信時に件数が確定するため、超過時は元のパックを変更せず保留する
+        let store = UsagePlanStore.shared
+        guard store.allow(modelContext, importing: dto, replacing: basePack) else {
+            let pending = try PendingGeneration(saving: dto)
+            store.pending.append(pending)
+            throw GenerationLimit.pending
+        }
         // Undoグループでまとめて、失敗時にも綺麗に巻き戻せるようにする
         modelContext.undoManager?.groupingBegin()
         defer {
@@ -1587,7 +1487,7 @@ struct ChappyView: View {
         case requirementMissing
         /// AI利用券が不足して送信できない場合
         case creditRequired
-        /// userId が仮のまま確定しないので、購入・広告・生成を始められない場合（再試行できる）
+        /// userId が仮のまま確定しないので、購入・生成を始められない場合（再試行できる）
         case userIdNotConfirmed(retry: () -> Void)
         /// 購入は済んだが userId が確定しないので、サーバーへの反映を待っている場合（再試行できる）
         case userIdNotConfirmedPurchasePending(retry: () -> Void)
@@ -1637,10 +1537,10 @@ struct ChappyView: View {
                 case .requirementMissing:
                     return String(localized: "type.request.first")
                 case .creditRequired:
-                    // 購入が無効の間は広告での送信へ案内する
+                    // 販売終了後は残高不足だけを伝える
                     return AI_TICKET_PURCHASE_ENABLED
                         ? String(localized: "please.buy.ai.ticket")
-                        : String(localized: "short.ai.tickets.watch.ad")
+                        : String(localized: "short.ai.tickets.empty")
                 case .userIdNotConfirmed, .userIdNotConfirmedPurchasePending:
                     return String(localized: "user.id.confirming.title")
             }

@@ -508,7 +508,8 @@ struct HeaderBannerView: View {
 
     var body: some View {
         // fastlane snapshot 撮影時は広告を出さない（App Store スクショに広告を映さない）。
-        if SnapshotSupport.isRunningSnapshot {
+        // 広告付きだけでバナーを生成する
+        if SnapshotSupport.isRunningSnapshot || !UsagePlanStore.shared.showsAds {
             Color.clear.frame(height: 0)
         } else {
             heightAwareBody

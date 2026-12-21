@@ -54,11 +54,12 @@ final class M1Pack {
     /// 通常グループは30件、タグ式グループは別枠で扱う
     var canAddRegularGroup: Bool { regularGroupCount < APP_MAX_PART_ROWS }
 
-    /// アイテム数はグループごとではなくパック全体で制限する
+    /// プレミアムでは従来のパック単位の件数制限も解除する
+    @MainActor
     func canAddItems(_ count: Int = 1) -> Bool {
         // 既存の超過データでも、件数を増やさない操作は許可する
         guard 0 <= count else { return false }
-        return count == 0 || itemCount <= APP_MAX_PACK_ITEMS - count
+        return count == 0 || UsagePlanStore.shared.plan == .plus || itemCount <= APP_MAX_PACK_ITEMS - count
     }
 
     /// 既存の超過データも含めた実際のアイテム件数

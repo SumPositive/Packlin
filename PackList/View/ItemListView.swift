@@ -495,6 +495,8 @@ struct ItemListView: View {
     private func handleBulkMoveConfirmation() {
         guard let destinationGroup = selectedDestinationGroup else { return }
 
+        // 移動では合計が変わらないのでコピーだけを確認する
+        guard !keepSourceItems || UsagePlanStore.shared.allow(modelContext, items: selectedBulkItems.count) else { return }
         // まとめて移動の操作傾向を件数だけで集計する
         GALogger.log(.operation(name: keepSourceItems ? "copy" : "move",
                                 target: "item",
@@ -571,6 +573,8 @@ struct ItemListView: View {
     /// アイテム追加
     func addItem() {
         // グループ内の件数に関係なくパック全体で判定する
+        // 全パック合計の空きを確認する
+        guard UsagePlanStore.shared.allow(modelContext, items: 1) else { return }
         guard pack.canAddItems() else { return }
         // 新規追加の位置設定ごとの利用頻度を匿名で集計する
         GALogger.log(.operation(name: "add", target: "item", source: "header", detail: insertionPosition.rawValue, count: nil))
@@ -612,6 +616,8 @@ struct ItemListView: View {
     /// 末尾追加セル用：常に末尾へ追加して編集画面へ遷移する
     private func addItemAtEndAndNavigate() {
         // 既存の超過データは残し、新しいアイテムの追加だけを止める
+        // 全パック合計の空きを確認する
+        guard UsagePlanStore.shared.allow(modelContext, items: 1) else { return }
         guard pack.canAddItems() else { return }
         // 末尾追加専用セルの利用頻度を集計する
         GALogger.log(.operation(name: "add", target: "item", source: "append_end_row", detail: "tail", count: nil))

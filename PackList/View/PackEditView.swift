@@ -393,6 +393,8 @@ struct PackEditView: View {
             compactActionButton(title: "copy",
                                 systemImage: "plus.square.on.square",
                                 tint: .accentColor) {
+                // 複製する全件が入る場合だけ追加する
+                guard UsagePlanStore.shared.allow(modelContext, packs: 1, items: pack.itemCount) else { return }
                 if pack.duplicate() {
                     ToastCenter.shared.show(.copied(name: pack.name, placeholder: "new.pack"))
                 }

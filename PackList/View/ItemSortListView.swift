@@ -502,6 +502,8 @@ struct ItemSortListView: View {
         }
         .sheet(isPresented: $isShowingBulkCopySheet) {
             BulkCopyPackSheet(sourcePack: pack, itemCount: selectedBulkItems.count) { destination in
+                // 複製する全件が入る場合だけ追加する
+                guard UsagePlanStore.shared.allow(modelContext, items: selectedBulkItems.count) else { return }
                 copyBulkItems(to: destination)
                 isShowingBulkCopySheet = false
             }
@@ -546,7 +548,8 @@ struct ItemSortListView: View {
     /// タグ式のアイテム追加：「タグ式グループ」の末尾へ追加して、詳細編集へ画面遷移する
     /// 縦覧は並べ替え表示なので、ヘッダーと末尾セルのどちらから追加しても同じ動きにする
     private func addItemAndNavigate(source: String) {
-        // タグ式でもパック全体の3000件上限を守る
+        // 全パック合計の空きを確認する
+        guard UsagePlanStore.shared.allow(modelContext, items: 1) else { return }
         guard pack.canAddItems() else { return }
         GALogger.log(.operation(name: "add", target: "item", source: source, detail: "tail", count: nil))
         var newItem: M3Item?

@@ -211,7 +211,7 @@ struct PackListView: View {
                         PackAddPopoverView(
                             fontScale: fontScale,
                             // チャッピー（AI作成）は今後廃止する方向。AI利用券が残っている人にだけ出す
-                            showsChappy: 0 < creditStore.credits,
+                            showsChappy: creditStore.canUseChappy,
                             onChappy: {
                                 isShowingPackAddPopover = false
                                 // チャッピー(AI)に新しいパックを作ってもらうフローへ誘導
@@ -280,6 +280,8 @@ struct PackListView: View {
     }
 
     private func addPack() {
+        // 新しいタグ式パックには最初のアイテムが1件入る
+        guard UsagePlanStore.shared.allow(modelContext, packs: 1, items: 1) else { return }
         // 新規追加の位置設定ごとの利用頻度を匿名で集計する
         GALogger.log(.operation(name: "add", target: "pack", source: "header", detail: insertionPosition.rawValue, count: nil))
         var newPackID: M1Pack.ID?
@@ -320,6 +322,8 @@ struct PackListView: View {
 
     /// 末尾追加セル用：常に末尾へ追加して編集シートを開く
     private func addPackAtEndAndEdit() {
+        // 新しいタグ式パックには最初のアイテムが1件入る
+        guard UsagePlanStore.shared.allow(modelContext, packs: 1, items: 1) else { return }
         // 末尾追加専用セルの利用頻度を集計する
         GALogger.log(.operation(name: "add", target: "pack", source: "append_end_row", detail: "tail", count: nil))
         var newPack: M1Pack?

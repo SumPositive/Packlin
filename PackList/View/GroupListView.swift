@@ -76,7 +76,7 @@ struct GroupListView: View {
                 .frame(maxWidth: .infinity)
 
                 // チャッピー（AI作成）は今後廃止する方向。AI利用券が残っている人にだけ出す
-                if 0 < creditStore.credits {
+                if creditStore.canUseChappy {
                     VStack(spacing: 4) {
                         Button {
                             // 現在のパック内容をチャッピーに知らせ、AI提案を受ける
@@ -183,6 +183,8 @@ struct GroupListView: View {
 
                                 // グループ複製
                                 Button {
+                                    // 複製する全件が入る場合だけ追加する
+                                    guard UsagePlanStore.shared.allow(modelContext, items: group.child.count) else { return }
                                     if group.duplicate() {
                                         ToastCenter.shared.show(.copied(name: group.name, placeholder: "new.group"))
                                     }
@@ -262,7 +264,7 @@ struct GroupListView: View {
                         .padding(.horizontal, 4)
 
                         Spacer()
-                        ScreenHelpButton(page: .groups(showsChappy: 0 < creditStore.credits))
+                        ScreenHelpButton(page: .groups(showsChappy: creditStore.canUseChappy))
                         Spacer()
 
                         // Redoボタン

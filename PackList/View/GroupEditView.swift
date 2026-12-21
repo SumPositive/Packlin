@@ -332,6 +332,8 @@ struct GroupEditView: View {
             compactActionButton(title: "copy",
                                 systemImage: "plus.square.on.square",
                                 tint: .accentColor) {
+                // 複製する全件が入る場合だけ追加する
+                guard UsagePlanStore.shared.allow(modelContext, items: group.child.count) else { return }
                 if group.duplicate() {
                     ToastCenter.shared.show(.copied(name: group.name, placeholder: "new.group"))
                 }
@@ -511,6 +513,8 @@ struct GroupEditView: View {
     private func handleMoveConfirmation() {
         guard let destinationPack = selectedPack else { return }
 
+        // 移動では合計が変わらないのでコピーだけを確認する
+        guard !keepSourceGroup || UsagePlanStore.shared.allow(modelContext, items: group.child.count) else { return }
         performMoveOrCopy(to: destinationPack, copy: keepSourceGroup)
         lastMovePackID = destinationPack.id
         lastMoveInsertPositionRawValue = moveInsertPosition.rawValue

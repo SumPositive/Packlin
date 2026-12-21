@@ -13,6 +13,10 @@ import Combine
 @MainActor
 final class CreditStore: ObservableObject {
     @Published private(set) var credits: Int
+
+    // 利用プランにかかわらず、手持ちの利用券で送信できる間だけAI機能を表示する
+    var canUseChappy: Bool { CHATGPT_GENERATION_CREDIT_COST <= credits }
+
     /// azuki-api側でユーザーを識別するためのID。StoreKit購入時にも利用するため
     /// アプリ起動と同時にKeychainへ用意しておく。デバッグ時の即時更新に備えてPublishedで公開する
     @Published private(set) var userId: String

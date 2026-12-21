@@ -145,6 +145,8 @@ struct ItemEditView: View {
 
     private func copyItemButton(width buttonWidth: CGFloat) -> some View {
         Button {
+            // 複製する全件が入る場合だけ追加する
+            guard UsagePlanStore.shared.allow(modelContext, items: 1) else { return }
             if let copied = item.duplicate() {
                 if adjacentItemProvider != nil {
                     // 縦覧から開いたときだけ、戻ったときにコピー元の直下へ並べる
@@ -1065,6 +1067,8 @@ struct ItemEditView: View {
     @discardableResult
     private func insertNewItem(at insertionIndex: ([M3Item]) -> Int) -> M3Item? {
         // 直前のタグを引き継いでも、パック全体の件数上限を超えないようにする
+        // 全パック合計の空きを確認する
+        guard UsagePlanStore.shared.allow(modelContext, items: 1) else { return nil }
         guard pack.canAddItems() else { return nil }
         var addedItem: M3Item?
         // 履歴サービスを利用して新規追加を1つのアクションとして記録する
@@ -1209,6 +1213,8 @@ struct ItemEditView: View {
     private func handleMoveConfirmation() {
         guard let destinationGroup = selectedDestinationGroup else { return }
 
+        // 移動では合計が変わらないのでコピーだけを確認する
+        guard !keepSourceItem || UsagePlanStore.shared.allow(modelContext, items: 1) else { return }
         performMoveOrCopy(to: destinationGroup, copy: keepSourceItem)
         lastMovePackID = selectedPackID
         lastMoveGroupID = destinationGroup.id

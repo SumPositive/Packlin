@@ -106,10 +106,10 @@ struct AppMain: App {
             // 編集画面のデザインの初期値を決める（サンプルを入れる前に、もともとデータがあったかで判断する）
             Self.decideEditLayoutIfNeeded(container: container,
                                           migrationFailed: !migration.allowsSampleLoading)
-            // M1Packが空ならばサンプルを読み込む
+            // 移行が済んだ登録数で初期プランを決め、空ならサンプルを読み込む
             // 旧データの移行に失敗したときは入れない（サンプルを移行済みデータと取り違えて、次回の再試行が止まるため）
             if migration.allowsSampleLoading {
-                loadSamplePacksIfNeeded()
+                initializePlanAndSamplesIfNeeded()
             } else {
                 // 失敗したことと、次回の起動でもう一度読み込むことを知らせる
                 _showsLegacyMigrationFailedAlert = State(initialValue: true)
@@ -169,6 +169,11 @@ struct AppMain: App {
                         }
                     }
                     .modelContainer(container)
+                    // 購入の確認と、承認待ち・返金の監視を並行して行う
+                    .task { await UsagePlanStore.shared.observePurchases() }
+                    .task(id: scenePhase) {
+                        if scenePhase == .active { await UsagePlanStore.shared.refreshEntitlement() }
+                    }
                     // アップデートした人に、新しい編集画面を勧める（1回だけ）
                     // 起動直後の画面が落ち着いてから出す。移行失敗のお知らせが出ているときは次の起動に回す
                     .task {
@@ -334,9 +339,9 @@ struct AppMain: App {
                 throw AzukiAPIError.decoding
             }
             // 件数上限を超えるパックは取り込まない
-            try PackImporter.validateLimits(of: dto)
-
             let context = container.mainContext
+            guard UsagePlanStore.shared.allow(context, importing: dto) else { return false }
+            try PackImporter.validateLimits(of: dto, plan: UsagePlanStore.shared.plan)
             // 取込失敗時のロールバックで既存編集を失わないよう先に保存する
             if context.hasChanges {
                 try context.save()
@@ -397,7 +402,6 @@ struct AppMain: App {
         exit(0)
     }
 
-    /// M1Packが空ならばサンプルを読み込む
     /// 編集画面のデザインの初期値を、初めて起動したときに一度だけ決めて保存する
     /// ・アップデートした人（もともとパックがある）：使い慣れた旧デザインのままにし、新デザインを勧めるアラートを出す
     /// ・新しく入れた人：新デザイン
@@ -416,7 +420,7 @@ struct AppMain: App {
         }
     }
 
-    private func loadSamplePacksIfNeeded() {
+    private func initializePlanAndSamplesIfNeeded() {
         guard let container = sharedModelContainer else { return }
         let context = container.mainContext
         let descriptor = FetchDescriptor<M1Pack>()
@@ -428,15 +432,20 @@ struct AppMain: App {
             logError(error, domain: "sample_pack_fetch", message: "初期パック確認失敗")
             return
         }
+        // サンプル投入済みでもプラン未設定なら、現在の全パックを判定する
+        UsagePlanStore.shared.setInitialPlanIfNeeded(PlanUsage(existingPacks))
+
+        // 容量を空けるために全件削除した場合もサンプルを再投入しない
+        let sampleKey = "packlin.initialSamplesLoaded"
+        guard !UserDefaults.standard.bool(forKey: sampleKey) else { return }
         guard existingPacks.isEmpty else {
-            // M1Packが空でない
+            UserDefaults.standard.set(true, forKey: sampleKey)
             return
         }
         // Bundle サンプル.packlin ファイル
         // ユーザーの優先ローカライズに応じたサンプルを読み込む
         let sampleFileNames = [
             "Pack_Trip_1N",
-            "Pack_DayHike",
             "Pack_BabyTrip_1N2D",
         ]
 
@@ -498,6 +507,7 @@ struct AppMain: App {
             do {
                 // DB保存
                 try context.save()
+                UserDefaults.standard.set(true, forKey: sampleKey)
                 // Undoクリア
                 context.undoManager?.closeAllUndoGroups()
                 context.undoManager?.removeAllActions()
