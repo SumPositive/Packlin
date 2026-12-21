@@ -987,7 +987,6 @@ struct SettingView: View {
         @AppStorage(AppStorageKey.weightDisplayInKg) private var weightDisplayInKg: Bool = DEF_weightDisplayInKg
         @AppStorage(AppStorageKey.linkCheckWithStock) private var linkCheckWithStock: Bool = DEF_linkCheckWithStock
         @AppStorage(AppStorageKey.linkCheckOffWithZero) private var linkCheckOffWithZero: Bool = DEF_linkCheckOffWithZero
-        @AppStorage(AppStorageKey.displayMode) private var displayMode: DisplayMode = .default
         @AppStorage(AppStorageKey.appearanceMode) private var appearanceMode: AppearanceMode = .default
         @AppStorage(AppStorageKey.fontScale) private var fontScale: FontScale = .default
         @AppStorage(AppStorageKey.rowTextLines) private var rowTextLines: RowTextLines = .default
@@ -995,7 +994,6 @@ struct SettingView: View {
         @AppStorage(AppStorageKey.stockTerm) private var stockTerm: StockTerm = .default
 
         // プルダウンの展開状態（AZDropdownPicker 用）
-        @State private var isDisplayModeExpanded = false
         @State private var isAppearanceModeExpanded = false
         @State private var isFontScaleExpanded = false
         @State private var isRowTextLinesExpanded = false
@@ -1028,7 +1026,6 @@ struct SettingView: View {
         @State var ona_weightDisplayInKg: Bool?
         @State var ona_linkCheckWithStock: Bool?
         @State var ona_linkCheckOffWithZero: Bool?
-        @State var ona_displayMode: DisplayMode?
         @State var ona_appearanceMode: AppearanceMode?
         @State var ona_fontScale: FontScale?
         @State var ona_rowTextLines: RowTextLines?
@@ -1038,25 +1035,6 @@ struct SettingView: View {
         var body: some View {
 
             VStack(alignment: .leading, spacing: 20) {
-                // 表示モード（初心者／上級者）
-                AZAdaptiveControlRow {
-                    Label {
-                        Text("view.mode")
-                            .font(.callout)
-                    } icon: {
-                        Image(systemName: "lightbulb.2")
-                            .symbolRenderingMode(.hierarchical)
-                    }
-                } control: {
-                    AZDropdownPicker(options: DisplayMode.allCases,
-                                     selection: $displayMode,
-                                     isExpanded: $isDisplayModeExpanded,
-                                     minWidth: 150) { mode in
-                        Text(mode.localizedKey)
-                    }
-                }
-                .zIndex(isDisplayModeExpanded ? 65 : 0)
-
                 // 外観モード（システム追従／ライト／ダーク）
                 AZAdaptiveControlRow {
                     Label {
@@ -1258,7 +1236,6 @@ struct SettingView: View {
                 ona_weightDisplayInKg  = weightDisplayInKg
                 ona_linkCheckWithStock = linkCheckWithStock
                 ona_linkCheckOffWithZero = linkCheckOffWithZero
-                ona_displayMode        = displayMode
                 ona_appearanceMode     = appearanceMode
                 ona_fontScale          = fontScale
                 ona_rowTextLines       = rowTextLines
@@ -1272,7 +1249,7 @@ struct SettingView: View {
                     GALogger.log(.setting_changed(key: "insertion_position", value: insertionPosition.rawValue))
                 }
                 if let ona = ona_showNeedWeight, ona != showNeedWeight {
-                    // 初心者向け重量表示の変更を集計する
+                    // 重量表示の変更を集計する
                     GALogger.log(.setting_changed(key: "show_need_weight", value: showNeedWeight.description))
                 }
                 if let ona = ona_weightDisplayInKg, ona != weightDisplayInKg {
@@ -1286,10 +1263,6 @@ struct SettingView: View {
                 if let ona = ona_linkCheckOffWithZero, ona != linkCheckOffWithZero {
                     // チェックOFF時の在庫クリア設定を集計する
                     GALogger.log(.setting_changed(key: "link_check_off_with_zero", value: linkCheckOffWithZero.description))
-                }
-                if let ona = ona_displayMode, ona != displayMode {
-                    // 表示モード切り替えを集計する
-                    GALogger.log(.setting_changed(key: "display_mode", value: displayMode.rawValue))
                 }
                 if let ona = ona_appearanceMode, ona != appearanceMode {
                     // 外観モード切り替えを集計する

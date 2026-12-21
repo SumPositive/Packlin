@@ -49,8 +49,6 @@ struct ItemEditView: View {
     @State private var continuousAdd: (addedID: M3Item.ID, previousID: M3Item.ID, initial: M3ItemContent)?
     @AppStorage(AppStorageKey.weightDisplayInKg) private var weightDisplayInKg: Bool = DEF_weightDisplayInKg
     @Query(sort: [SortDescriptor(\M1Pack.order)]) private var packs: [M1Pack]
-    // PackListViewと同じ表示モードを共有し、初心者向け説明の表示を切り替える
-    @AppStorage(AppStorageKey.displayMode) private var displayMode: DisplayMode = .default
     @AppStorage(AppStorageKey.fontScale) private var fontScale: FontScale = .default
     // 不揮発保存
     @AppStorage(AppStorageKey.insertionPosition) private var insertionPosition: InsertionPosition = .default
@@ -306,11 +304,8 @@ struct ItemEditView: View {
         }
     }
 
-    private var isBeginnerMode: Bool { displayMode == .beginner }
-    // ヘッダーの高さを表示モードで変える
     private var headerHeight: CGFloat {
-        // 初心者ヘルプを欠けさせないよう、文字サイズに応じてヘッダーを高くする
-        isBeginnerMode ? appHeaderHeightForBeginner(fontScale) : appHeaderHeightForExpert(fontScale)
+        appHeaderHeight(fontScale)
     }
 
 //    private var nameFieldMinHeight: CGFloat {
@@ -436,120 +431,66 @@ struct ItemEditView: View {
             // spacingを詰めて上下の余白を半分程度に抑え、編集領域を広く確保する
             VStack(alignment: .center, spacing: 6) {
                 HStack(spacing: 0) {
-                    // 戻る＋説明
-                    VStack(spacing: 6) {
-                        Button {
-                            onDismiss()
-                        } label: {
-                            Image(systemName: "chevron.backward")
-                                .imageScale(.large)
-                                .symbolRenderingMode(.hierarchical)
-                        }
-                        .buttonStyle(.borderless)
-
-                        if isBeginnerMode {
-                            Text("back.items")
-                                .font(.caption2)
-                                .lineLimit(3)
-                                .minimumScaleFactor(0.7)
-                                .allowsTightening(true)
-                                .foregroundStyle(.secondary)
-                                .multilineTextAlignment(.center)
-                        }
+                    // 戻る
+                    Button {
+                        onDismiss()
+                    } label: {
+                        Image(systemName: "chevron.backward")
+                            .imageScale(.large)
+                            .symbolRenderingMode(.hierarchical)
                     }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel(Text("back.items"))
                     .frame(width: 50)
                     .padding(.horizontal, 4)
 
-                    // Undo＋説明
-                    VStack(spacing: 6) {
-                        Button {
-                            canUndo = false
-                            modelContext.undoManager?.performUndo()
-                        } label: {
-                            Image(systemName: "arrow.uturn.backward")
-                                .imageScale(.small)
-                                .symbolRenderingMode(.hierarchical)
-                        }
-                        .buttonStyle(.borderless)
-                        .disabled(!canUndo)
-
-                        if isBeginnerMode {
-                            Text("undo.last.change")
-                                .font(.caption2)
-                                .lineLimit(3)
-                                .minimumScaleFactor(0.7)
-                                .allowsTightening(true)
-                                .foregroundStyle(.secondary)
-                                .multilineTextAlignment(.center)
-                        }
+                    // Undo
+                    Button {
+                        canUndo = false
+                        modelContext.undoManager?.performUndo()
+                    } label: {
+                        Image(systemName: "arrow.uturn.backward")
+                            .imageScale(.small)
+                            .symbolRenderingMode(.hierarchical)
                     }
+                    .buttonStyle(.borderless)
+                    .disabled(!canUndo)
+                    .accessibilityLabel(Text("undo.last.change"))
                     .frame(maxWidth: 55)
                     .padding(.horizontal, 4)
 
                     Spacer()
+                    ScreenHelpButton(page: .edit(usesDial: quantityUsesDial, usesNewLayout: usesNewEditLayout))
+                    Spacer()
                     
-                    if isBeginnerMode {
-                        Text("item.edit")
-                            .font(.system(size: 15))
-                            .lineLimit(3)
-                            .minimumScaleFactor(0.7)
-                            .allowsTightening(true)
-                            .frame(minWidth: 50)
-                            .foregroundStyle(.secondary)
-                            .multilineTextAlignment(.center)
-                        Spacer()
+                    // Redo
+                    Button {
+                        canRedo = false
+                        modelContext.undoManager?.performRedo()
+                    } label: {
+                        Image(systemName: "arrow.uturn.forward")
+                            .imageScale(.small)
+                            .symbolRenderingMode(.hierarchical)
                     }
-                    
-                    // Redo＋説明
-                    VStack(spacing: 6) {
-                        Button {
-                            canRedo = false
-                            modelContext.undoManager?.performRedo()
-                        } label: {
-                            Image(systemName: "arrow.uturn.forward")
-                                .imageScale(.small)
-                                .symbolRenderingMode(.hierarchical)
-                        }
-                        .buttonStyle(.borderless)
-                        .disabled(!canRedo)
-
-                        if isBeginnerMode {
-                            Text("redo.undone.change")
-                                .font(.caption2)
-                                .lineLimit(3)
-                                .minimumScaleFactor(0.7)
-                                .allowsTightening(true)
-                                .foregroundStyle(.secondary)
-                                .multilineTextAlignment(.center)
-                        }
-                    }
+                    .buttonStyle(.borderless)
+                    .disabled(!canRedo)
+                    .accessibilityLabel(Text("redo.undone.change"))
                     .frame(maxWidth: 55)
                     .padding(.horizontal, 4)
 
-                    // 追加＋説明
-                    VStack(spacing: 6) {
-                        Button {
-                            addItemEdit()
-                        } label: {
-                            Image(systemName: "plus.circle")
-                                .imageScale(.large)
-                                .symbolRenderingMode(.hierarchical)
-                                .foregroundStyle(COLOR_ADD_ACTION)
-                        }
-                        .buttonStyle(.borderless)
-                        .disabled(!pack.canAddItems())
-
-                        if isBeginnerMode {
-                            Text("add.new.item")
-                                .font(.caption2)
-                                .lineLimit(3)
-                                .minimumScaleFactor(0.7)
-                                .allowsTightening(true)
-                                .foregroundStyle(COLOR_ADD_ACTION)
-                                .multilineTextAlignment(.center)
-                        }
+                    // 追加
+                    Button {
+                        addItemEdit()
+                    } label: {
+                        Image(systemName: "plus.circle")
+                            .imageScale(.large)
+                            .symbolRenderingMode(.hierarchical)
+                            .foregroundStyle(COLOR_ADD_ACTION)
                     }
-                    .frame(width: 74)
+                    .buttonStyle(.borderless)
+                    .disabled(!pack.canAddItems())
+                    .accessibilityLabel(Text("add.new.item"))
+                    .frame(width: 50)
                     .padding(.horizontal, 4)
                 }
 
@@ -573,7 +514,7 @@ struct ItemEditView: View {
             // ヘッダーの上下余白を控えめにして編集フォームを広く見せる
             .padding(.vertical, 3)
             .background(.thinMaterial)
-            // 初心者ヘルプ・タイトル・パンくずを「大」までで頭打ち
+            // タイトル・パンくずを「大」までで頭打ち
             .cappedAtLargeFontSize()
         }
         .simultaneousGesture(
@@ -753,11 +694,6 @@ struct ItemEditView: View {
                                           weightInKg: weightDisplayInKg,
                                           onSelect: applyNameSuggestion)
                 }
-                if displayMode == .beginner {
-                    Text("item.name.returnHint")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
             }
         }
         .onChange(of: focusedField) { _, newValue in
@@ -788,7 +724,7 @@ struct ItemEditView: View {
                     } label: {
                         Label("item.quantity.dialSettings", systemImage: "slider.horizontal.3")
                             .font(.caption.weight(.semibold))
-                            .iconOnlyLabel(displayMode == .expert)
+                            .labelStyle(.iconOnly)
                     }
                     .buttonStyle(.borderless)
                 }
@@ -801,8 +737,8 @@ struct ItemEditView: View {
                     Label(quantityUsesDial ? "item.quantity.mode.stepper" : "item.quantity.mode.dial",
                           systemImage: quantityUsesDial ? "plus.forwardslash.minus" : "dial.medium")
                         .font(.caption.weight(.semibold))
-                        // 達人はアイコンだけにする（文字は VoiceOver には読まれる）
-                        .iconOnlyLabel(displayMode == .expert)
+                        // アイコンだけにする（文字は VoiceOver には読まれる）
+                        .labelStyle(.iconOnly)
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.small)
@@ -850,7 +786,7 @@ struct ItemEditView: View {
     private func tagSection(scrollProxy: ScrollViewProxy) -> some View {
         // タグ（パック内のタグから複数選択。無ければ追加）
         // 見出しの右端の「編集」で、パックのタグを一覧で名前の変更・削除する
-        EditorSection(title: "tags", helpText: "help.tags",
+        EditorSection(title: "tags", helpPage: .tags,
                       actionTitle: "tag.manage.button",
                       actionSystemImage: "square.and.pencil",
                       action: { isShowingTagManager = true }) {
@@ -1972,26 +1908,24 @@ struct ItemMoveSheetView: View {
 }
 
 private struct EditorSection<Content: View>: View {
-    @AppStorage(AppStorageKey.fontScale) private var fontScale: FontScale = .default
     private let title: LocalizedStringKey?
-    /// 指定するとタイトルの右に (?) を置き、押すとこの説明をシートで出す
-    private let helpText: LocalizedStringKey?
+    /// 項目の右に一覧と共通のヘルプボタンを置く
+    private let helpPage: ScreenHelpPage?
     /// 指定するとタイトル行の右端にボタンを置く（タグの「編集」など）
     private let actionTitle: LocalizedStringKey?
     /// 右寄せボタンの先頭に付けるアイコン（SF Symbols 名）
     private let actionSystemImage: String?
     private let action: (() -> Void)?
     private let content: Content
-    @State private var showHelp = false
 
     init(title: LocalizedStringKey? = nil,
-         helpText: LocalizedStringKey? = nil,
+         helpPage: ScreenHelpPage? = nil,
          actionTitle: LocalizedStringKey? = nil,
          actionSystemImage: String? = nil,
          action: (() -> Void)? = nil,
          @ViewBuilder content: () -> Content) {
         self.title = title
-        self.helpText = helpText
+        self.helpPage = helpPage
         self.actionTitle = actionTitle
         self.actionSystemImage = actionSystemImage
         self.action = action
@@ -2003,10 +1937,8 @@ private struct EditorSection<Content: View>: View {
             if let title {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     EditSectionTitle(title)
-                    if helpText != nil {
-                        HelpQuestionButton(accessibilityLabel: title) {
-                            showHelp = true
-                        }
+                    if let helpPage {
+                        ScreenHelpButton(page: helpPage, isInline: true)
                     }
                     if let actionTitle, let action {
                         Spacer(minLength: 8)
@@ -2028,9 +1960,6 @@ private struct EditorSection<Content: View>: View {
             }
             content
         }
-        .helpTextSheet(isPresented: $showHelp,
-                       text: helpText ?? "",
-                       fontScale: fontScale)
     }
 }
 

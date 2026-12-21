@@ -16,8 +16,6 @@ struct PackRowView: View {
     @Environment(\.modelContext) private var modelContext
     @AppStorage(AppStorageKey.showNeedWeight) private var showNeedWeight: Bool = DEF_showNeedWeight
     @AppStorage(AppStorageKey.weightDisplayInKg) private var weightDisplayInKg: Bool = DEF_weightDisplayInKg
-    // 表示モード（初心者／達人）を同じキーで共有し、ヘッダー表示を切り替える
-    @AppStorage(AppStorageKey.displayMode) private var displayMode: DisplayMode = .default
     // 文字サイズ設定。「特大」のときだけ重量とメモを縦に分離する
     @AppStorage(AppStorageKey.fontScale) private var fontScale: FontScale = .default
 
@@ -55,8 +53,6 @@ struct PackRowView: View {
     }
     // 進み具合（必要数のあるアイテムのうち、チェック済み・充足の割合）
     private var progress: RowProgress { RowProgress(items: pack.child.flatMap { $0.child }) }
-    // 説明文を出すかどうかのフラグを共通にまとめる
-    private var isBeginnerMode: Bool { displayMode == .beginner }
     // 公開中かどうか（publishedId があれば公開中）
     private var isPublished: Bool { pack.publishedId != nil }
     // タグ式かどうか（パックアイコン下に目印を出す）
@@ -73,7 +69,7 @@ struct PackRowView: View {
                                      y: rf.minY)
                     onEdit(pack, po)
                 } label: {
-                    packIcon
+                    PackStatusIcon(allItemsChecked: allItemsChecked, allSufficientStock: allSufficientStock)
                     // 公開中バッジはアイコン下端にオーバーレイで重ねる。
                     // 行の高さを増やさないため、VStackで縦積みにはしない（name/memo間に隙間ができるのを防ぐ）。
                     // タグ式はバッグの取っ手にタグがぶら下がった形にする
@@ -253,10 +249,24 @@ private extension PackRowView {
         }
     }
 
+    /// パックのメモ
+    var memoView: some View {
+        Text(pack.memo)
+            .lineLimit(3, reservesSpace: false)
+            .font(FONT_MEMO)
+            .foregroundStyle(COLOR_MEMO)
+    }
+}
+
+/// 一覧とヘルプで同じ状態アイコンを使う
+struct PackStatusIcon: View {
+    let allItemsChecked: Bool
+    let allSufficientStock: Bool
+
     /// パックのアイコン
     /// 途中：鞄を淡く塗り、線で縁取る（全部充足なら中に○）
     /// 完了：鞄を青で塗りつぶし、白いチェックを入れる（進み具合のバーの完了と同じ青）
-    var packIcon: some View {
+    var body: some View {
         ZStack {
             if allItemsChecked {
                 Image(systemName: "case.fill")
@@ -286,23 +296,5 @@ private extension PackRowView {
         .symbolEffect(.bounce.up.byLayer, options: .nonRepeating) // Once
         // 完了した瞬間にふわっと塗りが変わるようにする
         .animation(.snappy(duration: 0.3), value: allItemsChecked)
-    }
-
-    /// メモ（または初心者向けの空アイテム説明）
-    @ViewBuilder
-    var memoView: some View {
-        if isBeginnerMode, pack.name.isEmpty, pack.memo.isEmpty {
-            Text("packs.gather.everything.bag.backpack")
-                .lineLimit(3)
-                .font(FONT_MEMO)
-                .foregroundStyle(.secondary)
-                // 初心者ヘルプ（プレースホルダー説明文）を「大」までで頭打ち
-                .cappedAtLargeFontSize()
-        } else {
-            Text(pack.memo)
-                .lineLimit(3, reservesSpace: false)
-                .font(FONT_MEMO)
-                .foregroundStyle(COLOR_MEMO)
-        }
     }
 }

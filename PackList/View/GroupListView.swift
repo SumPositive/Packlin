@@ -16,8 +16,6 @@ struct GroupListView: View {
     @EnvironmentObject private var creditStore: CreditStore
 
     @AppStorage(AppStorageKey.insertionPosition) private var insertionPosition: InsertionPosition = .default
-    // 表示モード（初心者／上級者）をPackListと同じキーで共有し、ヘッダー表示を切り替える
-    @AppStorage(AppStorageKey.displayMode) private var displayMode: DisplayMode = .default
     @AppStorage(AppStorageKey.fontScale) private var fontScale: FontScale = .default
 
     @State private var editingGroup: M2Group?
@@ -26,13 +24,9 @@ struct GroupListView: View {
     @State private var scrollTargetGroupID: M2Group.ID?
     @State private var scrollTargetGroupAnchor: UnitPoint = .bottom
 
-    // ヘッダーの高さを表示モードで変える
     private var headerHeight: CGFloat {
-        // 初心者ヘルプを欠けさせないよう、文字サイズに応じてヘッダーを高くする
-        isBeginnerMode ? appHeaderHeightForBeginner(fontScale) : appHeaderHeightForExpert(fontScale)
+        appHeaderHeight(fontScale)
     }
-    // 説明文を出すかどうかのフラグを共通にまとめる
-    private var isBeginnerMode: Bool { displayMode == .beginner }
 
     private var sortedGroups: [M2Group] {
         pack.child.sorted { $0.order < $1.order }
@@ -77,18 +71,6 @@ struct GroupListView: View {
                         )
                     }
                     .buttonStyle(.plain)
-
-                    if isBeginnerMode {
-                        // 以前の長文ラベルはここで補足として表示し、ボタン内は短い語句で理解しやすくする
-                        Text(LocalizedStringKey("list.sort.search.all.items"))
-                            .font(.caption2)
-                            .lineLimit(3)
-                            .minimumScaleFactor(0.7)
-                            .allowsTightening(true)
-                            .foregroundStyle(.secondary)
-                            .multilineTextAlignment(.center)
-                            .frame(maxWidth: .infinity)
-                    }
                 }
                 .frame(maxWidth: .infinity)
 
@@ -125,27 +107,15 @@ struct GroupListView: View {
                             )
                         }
                         .buttonStyle(.plain)
-
-                        if isBeginnerMode {
-                            // AI依頼の流れはボタン外で丁寧に伝える（ボタンは短い文言で素早く押せるようにする）
-                            Text(LocalizedStringKey("ask.chappy.ai.tweak"))
-                                .font(.caption2)
-                                .lineLimit(3)
-                                .minimumScaleFactor(0.7)
-                                .allowsTightening(true)
-                                .foregroundStyle(.secondary)
-                                .multilineTextAlignment(.center)
-                                .frame(maxWidth: .infinity)
-                        }
                     }
                     .frame(maxWidth: .infinity)
                 }
             }
             .padding(.horizontal, 16)
             // フッターメニュー全体の上下余白を詰めて、画面占有を抑える
-            .padding(.vertical, isBeginnerMode ? 8 : 6)
+            .padding(.vertical, 6)
             .background(.ultraThinMaterial)
-            // フッターのボタン名（アイテム縦覧・チャッピー）と初心者ヘルプを「大」までで頭打ち
+            // フッターのボタン名（アイテム縦覧・チャッピー）を「大」までで頭打ち
             .cappedAtLargeFontSize()
         }
     }
@@ -224,9 +194,7 @@ struct GroupListView: View {
                         }
                         .onMove(perform: moveGroup)
 
-                        AppendAtEndRowView(systemImage: "plus.square",
-                                           fontScale: fontScale,
-                                           showsText: isBeginnerMode) {
+                        AppendAtEndRowView(systemImage: "plus.square") {
                             addGroupAtEndAndEdit()
                         }
                         .disabled(!pack.canAddRegularGroup)
@@ -235,14 +203,6 @@ struct GroupListView: View {
                         .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
                         // 高さは AppendAtEndRowView 内側の padding(.vertical, 8) で自動調整される
                         .environment(\.defaultMinListRowHeight, 0)
-                    }
-                    // 並べ替え一覧
-                    footer: {
-                        if isBeginnerMode {
-                            // 初心者モードでは操作説明をフッターに表示して迷いを減らす
-                            Section2FooterView()
-                                .listRowSeparator(.hidden) // 下線なし
-                        }
                     }
                 }
                 .listStyle(.plain)
@@ -267,121 +227,67 @@ struct GroupListView: View {
                 // ボタン行の下に中央揃えのタイトル行を分けて、視線の向きを合わせやすくする
                 // spacingも少し詰めて上下余白を半分程度に縮める
                 VStack(alignment: .center, spacing: 6) {
-                    HStack {
-                        // 戻るボタンと初心者向け説明
-                        VStack(spacing: 6) {
-                            Button {
-                                // アイテム一覧を閉じて親画面に戻る
-                                dismiss()
-                            } label: {
-                                Image(systemName: "chevron.backward")
-                                    .imageScale(.large)
-                                    .symbolRenderingMode(.hierarchical)
-                            }
-                            .buttonStyle(.borderless)
-                            .disabled(isShowingPopup)
-
-                            if isBeginnerMode {
-                                Text("back.packs")
-                                    .font(.caption2)
-                                    .lineLimit(3)
-                                    .minimumScaleFactor(0.7)
-                                    .allowsTightening(true)
-                                    .foregroundStyle(.secondary)
-                                    .multilineTextAlignment(.center)
-                            }
+                    HStack(spacing: 0) {
+                        // 戻るボタン
+                        Button {
+                            // アイテム一覧を閉じて親画面に戻る
+                            dismiss()
+                        } label: {
+                            Image(systemName: "chevron.backward")
+                                .imageScale(.large)
+                                .symbolRenderingMode(.hierarchical)
                         }
+                        .buttonStyle(.borderless)
+                        .disabled(isShowingPopup)
+                        .accessibilityLabel(Text("back.packs"))
                         .frame(width: 50)
                         .padding(.horizontal, 4)
 
-                        // Undoボタンと説明
-                        VStack(spacing: 6) {
-                            Button {
-                                // 履歴サービスを介して一括で巻き戻す
-                                history.undo(context: modelContext)
-                            } label: {
-                                Image(systemName: "arrow.uturn.backward")
-                                    .imageScale(.small)
-                                    .symbolRenderingMode(.hierarchical)
-                            }
-                            .buttonStyle(.borderless)
-                            .disabled(!history.canUndo || isShowingPopup)
-
-                            if isBeginnerMode {
-                                Text("undo.last.change")
-                                    .font(.caption2)
-                                    .lineLimit(3)
-                                    .minimumScaleFactor(0.7)
-                                    .allowsTightening(true)
-                                    .foregroundStyle(.secondary)
-                                    .multilineTextAlignment(.center)
-                            }
+                        // Undoボタン
+                        Button {
+                            // 履歴サービスを介して一括で巻き戻す
+                            history.undo(context: modelContext)
+                        } label: {
+                            Image(systemName: "arrow.uturn.backward")
+                                .imageScale(.small)
+                                .symbolRenderingMode(.hierarchical)
                         }
+                        .buttonStyle(.borderless)
+                        .disabled(!history.canUndo || isShowingPopup)
+                        .accessibilityLabel(Text("undo.last.change"))
                         .frame(maxWidth: 55)
                         .padding(.horizontal, 4)
 
                         Spacer()
-                        
-                        if isBeginnerMode {
-                            Text("group.list")
-                                .font(.system(size: 15))
-                                .lineLimit(3)
-                                .minimumScaleFactor(0.7)
-                                .allowsTightening(true)
-                                .frame(minWidth: 50)
-                                .foregroundStyle(.secondary)
-                                .multilineTextAlignment(.center)
-                            Spacer()
-                        }
+                        ScreenHelpButton(page: .groups(showsChappy: 0 < creditStore.credits))
+                        Spacer()
 
-                        // Redoボタンと説明
-                        VStack(spacing: 6) {
-                            Button {
-                                // Undoで戻した内容を再適用する
-                                history.redo(context: modelContext)
-                            } label: {
-                                Image(systemName: "arrow.uturn.forward")
-                                    .imageScale(.small)
-                                    .symbolRenderingMode(.hierarchical)
-                            }
-                            .buttonStyle(.borderless)
-                            .disabled(!history.canRedo || isShowingPopup)
-
-                            if isBeginnerMode {
-                                Text("redo.undone.change")
-                                    .font(.caption2)
-                                    .lineLimit(3)
-                                    .minimumScaleFactor(0.7)
-                                    .allowsTightening(true)
-                                    .foregroundStyle(.secondary)
-                                    .multilineTextAlignment(.center)
-                            }
+                        // Redoボタン
+                        Button {
+                            // Undoで戻した内容を再適用する
+                            history.redo(context: modelContext)
+                        } label: {
+                            Image(systemName: "arrow.uturn.forward")
+                                .imageScale(.small)
+                                .symbolRenderingMode(.hierarchical)
                         }
+                        .buttonStyle(.borderless)
+                        .disabled(!history.canRedo || isShowingPopup)
+                        .accessibilityLabel(Text("redo.undone.change"))
                         .frame(maxWidth: 55)
                         .padding(.horizontal, 4)
 
-                        // 新しいグループ追加と説明
-                        VStack(spacing: 6) {
-                            Button(action: addGroup) {
-                                Image(systemName: "plus.square")
-                                    .imageScale(.large)
-                                    .symbolRenderingMode(.hierarchical)
-                                    .foregroundStyle(COLOR_ADD_ACTION)
-                            }
-                            .buttonStyle(.borderless)
-                            .disabled(isShowingPopup || !pack.canAddRegularGroup)
-
-                            if isBeginnerMode {
-                                Text("add.new.group")
-                                    .font(.caption2)
-                                    .lineLimit(3)
-                                    .minimumScaleFactor(0.7)
-                                    .allowsTightening(true)
-                                    .foregroundStyle(COLOR_ADD_ACTION)
-                                    .multilineTextAlignment(.center)
-                            }
+                        // 新しいグループ追加
+                        Button(action: addGroup) {
+                            Image(systemName: "plus.square")
+                                .imageScale(.large)
+                                .symbolRenderingMode(.hierarchical)
+                                .foregroundStyle(COLOR_ADD_ACTION)
                         }
-                        .frame(width: 66)
+                        .buttonStyle(.borderless)
+                        .disabled(isShowingPopup || !pack.canAddRegularGroup)
+                        .accessibilityLabel(Text("add.new.group"))
+                        .frame(width: 50)
                         .padding(.horizontal, 4)
                     }
 
@@ -404,7 +310,7 @@ struct GroupListView: View {
                 // ヘッダーの上下余白を控えめにしてコンテンツの見える領域を増やす
                 .padding(.vertical, 3)
                 .background(.thinMaterial)
-                // 初心者ヘルプ・タイトル・パンくずを「大」までで頭打ち
+                // タイトル・パンくずを「大」までで頭打ち
                 .cappedAtLargeFontSize()
             }
         }
@@ -446,49 +352,6 @@ struct GroupListView: View {
         }
     }
     
-    /// セクション2・フッター：ボタンの説明
-    struct Section2FooterView: View {
-        var body: some View {
-            VStack(spacing: 8) {
-                Text("group.status")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, 8)
-                Group {
-                    HStack(spacing: 8) {
-                        Image(systemName: "square")
-                            .imageScale(.large)
-                        Text("lacking")
-                            .font(.footnote)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    HStack(spacing: 8) {
-                        Image(systemName: "circle.square")
-                            .imageScale(.large)
-                        Text("enough")
-                            .font(.footnote)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    HStack(spacing: 8) {
-                        Image(systemName: "checkmark.square")
-                            .imageScale(.large)
-                        Text("group.items.all.checked")
-                            .font(.footnote)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                }
-                .foregroundStyle(.secondary)
-                .padding(.leading, 16)
-            }
-            .padding(.top, 20)
-            .padding(.leading, 30)
-            .padding(.trailing, 8)
-            // 初心者ヘルプ「グループの状態」を「大」までで頭打ち
-            .cappedAtLargeFontSize()
-        }
-    }
-
     private func addGroup() {
         // 通常グループ30件に達したら追加しない
         guard pack.canAddRegularGroup else { return }

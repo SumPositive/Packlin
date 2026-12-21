@@ -16,8 +16,6 @@ struct PackListView: View {
     @EnvironmentObject private var creditStore: CreditStore
 
     @AppStorage(AppStorageKey.insertionPosition) private var insertionPosition: InsertionPosition = .default
-    // 表示モード（初心者／上級者）をAppStorageで永続化
-    @AppStorage(AppStorageKey.displayMode) private var displayMode: DisplayMode = .default
     @AppStorage(AppStorageKey.appearanceMode) private var appearanceMode: AppearanceMode = .default
     @AppStorage(AppStorageKey.fontScale) private var fontScale: FontScale = .default
 
@@ -33,12 +31,8 @@ struct PackListView: View {
     @Query(sort: [SortDescriptor(\M1Pack.order)]) private var sortedPacks: [M1Pack]
 
     private let rowHeight: CGFloat = 44
-    // 初心者モードかどうかでヘッダーの説明を出し分ける
-    private var isBeginnerMode: Bool { displayMode == .beginner }
-    // ヘッダーの高さを表示モードで変える
     private var headerHeight: CGFloat {
-        // 初心者ヘルプを欠けさせないよう、文字サイズに応じてヘッダーを高くする
-        isBeginnerMode ? appHeaderHeightForBeginner(fontScale) : appHeaderHeightForExpert(fontScale, hasBreadcrumb: false)
+        appHeaderHeight(fontScale, hasBreadcrumb: false)
     }
     // 編集シート表示中はナビバーボタンを非活性にするためのフラグ
     private var isShowingEditSheet: Bool { editingPack != nil }
@@ -97,22 +91,13 @@ struct PackListView: View {
                         .onMove(perform: movePack)
 
                         AppendAtEndRowView(systemImage: "case",
-                                           fontScale: fontScale,
-                                           usesPackAddIcon: true,
-                                           showsText: isBeginnerMode) {
+                                           usesPackAddIcon: true) {
                             addPackAtEndAndEdit()
                         }
                         .listRowSeparator(.hidden)
                         .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
                         // 高さは AppendAtEndRowView 内側の padding(.vertical, 8) で自動調整される
                         .environment(\.defaultMinListRowHeight, 0)
-                    }
-                    footer: {
-                        if isBeginnerMode {
-                            // 表示モードが初心者なら補足説明をフッターに表示する
-                            FooterView()
-                                .listRowSeparator(.hidden) // 下線なし
-                        }
                     }
                 }
                 .listStyle(.plain)
@@ -140,158 +125,112 @@ struct PackListView: View {
                 }
             }
             .safeAreaInset(edge: .top, spacing: 0) { // 広告帯の下に操作ヘッダーを固定する
-                HStack {
-                    // 設定ボタンと説明
-                    VStack(spacing: 6) {
-                        Button {
-                            // Setting
-                            GALogger.log(.feature_use(name: "settings", source: "pack_list_header", detail: "open"))
-                            popupAnchor = nil // 中央
-                            isShowSetting = true
-                        } label: {
-                            Image(systemName: "gearshape")
-                                .imageScale(.large)
-                                .symbolRenderingMode(.hierarchical)
-                                .symbolEffect(.rotate.byLayer, options: .repeat(.periodic(delay: 3.0))) // 回転
-                        }
-                        .buttonStyle(.borderless)
-                        .disabled(isShowingEditSheet)
-
-                        if isBeginnerMode {
-                            // 初心者向け：ボタンの役割をテキストで補足
-                            Text("open.settings")
-                                .font(.caption2)
-                                .lineLimit(3)
-                                .minimumScaleFactor(0.7)
-                                .allowsTightening(true)
-                                .foregroundStyle(.secondary)
-                                .multilineTextAlignment(.center)
-                        }
+                HStack(spacing: 0) {
+                    // 設定ボタン
+                    Button {
+                        // Setting
+                        GALogger.log(.feature_use(name: "settings", source: "pack_list_header", detail: "open"))
+                        popupAnchor = nil // 中央
+                        isShowSetting = true
+                    } label: {
+                        Image(systemName: "gearshape")
+                            .imageScale(.large)
+                            .symbolRenderingMode(.hierarchical)
+                            .symbolEffect(.rotate.byLayer, options: .repeat(.periodic(delay: 3.0))) // 回転
                     }
-                    .frame(width: 50)
+                    .buttonStyle(.borderless)
+                    .disabled(isShowingEditSheet)
+                    .accessibilityLabel(Text("open.settings"))
+                    .frame(width: 44)
                     .padding(.horizontal, 4)
 
-                    // Undoボタンと説明
-                    VStack(spacing: 6) {
-                        Button {
-                            // 履歴サービスへ委譲して巻き戻す
-                            GALogger.log(.operation(name: "undo", target: "history", source: "pack_list_header", detail: nil, count: nil))
-                            history.undo(context: modelContext)
-                        } label: {
-                            Image(systemName: "arrow.uturn.backward")
-                                .imageScale(.small)
-                                .symbolRenderingMode(.hierarchical) // 奥行きや立体感のある見た目になる
-                        }
-                        .buttonStyle(.borderless)
-                        .disabled(!history.canUndo || isShowingEditSheet)
-
-                        if isBeginnerMode {
-                            // 初心者向け：巻き戻し操作の説明
-                            Text("undo.last.change")
-                                .font(.caption2)
-                                .lineLimit(3)
-                                .minimumScaleFactor(0.7)
-                                .allowsTightening(true)
-                                .foregroundStyle(.secondary)
-                                .multilineTextAlignment(.center)
-                        }
+                    // Undoボタン
+                    Button {
+                        // 履歴サービスへ委譲して巻き戻す
+                        GALogger.log(.operation(name: "undo", target: "history", source: "pack_list_header", detail: nil, count: nil))
+                        history.undo(context: modelContext)
+                    } label: {
+                        Image(systemName: "arrow.uturn.backward")
+                            .imageScale(.small)
+                            .symbolRenderingMode(.hierarchical) // 奥行きや立体感のある見た目になる
                     }
-                    .frame(maxWidth: 55)
+                    .buttonStyle(.borderless)
+                    .disabled(!history.canUndo || isShowingEditSheet)
+                    .accessibilityLabel(Text("undo.last.change"))
+                    .frame(maxWidth: 44)
                     .padding(.horizontal, 4)
 
-                    Spacer()
+                    Spacer(minLength: 0)
 
                     // タイトル表示は見出しとして常に同じ大きさで見せたいので、Dynamic Typeの拡大縮小に左右されない固定サイズを指定
                     Text("app.title")
                         .font(.system(size: 15))
                         .lineLimit(1)
-                        .frame(minWidth: 50)
+                        .minimumScaleFactor(0.75)
+                        .layoutPriority(1)
+                    ScreenHelpButton(page: .packs)
 
-                    Spacer()
+                    Spacer(minLength: 0)
 
-                    // Redoボタンと説明
-                    VStack(spacing: 6) {
-                        Button {
-                            // 履歴サービスを用いて直前の変更にやり直す
-                            GALogger.log(.operation(name: "redo", target: "history", source: "pack_list_header", detail: nil, count: nil))
-                            history.redo(context: modelContext)
-                        } label: {
-                            Image(systemName: "arrow.uturn.forward")
-                                .imageScale(.small)
-                                .symbolRenderingMode(.hierarchical) // 奥行きや立体感のある見た目になる
-                        }
-                        .buttonStyle(.borderless)
-                        .disabled(!history.canRedo || isShowingEditSheet)
-
-                        if isBeginnerMode {
-                            // 初心者向け：Redoの役割を説明
-                            Text("redo.undone.change")
-                                .font(.caption2)
-                                .lineLimit(3)
-                                .minimumScaleFactor(0.7)
-                                .allowsTightening(true)
-                                .foregroundStyle(.secondary)
-                                .multilineTextAlignment(.center)
-                        }
+                    // Redoボタン
+                    Button {
+                        // 履歴サービスを用いて直前の変更にやり直す
+                        GALogger.log(.operation(name: "redo", target: "history", source: "pack_list_header", detail: nil, count: nil))
+                        history.redo(context: modelContext)
+                    } label: {
+                        Image(systemName: "arrow.uturn.forward")
+                            .imageScale(.small)
+                            .symbolRenderingMode(.hierarchical) // 奥行きや立体感のある見た目になる
                     }
-                    .frame(maxWidth: 55)
+                    .buttonStyle(.borderless)
+                    .disabled(!history.canRedo || isShowingEditSheet)
+                    .accessibilityLabel(Text("redo.undone.change"))
+                    .frame(maxWidth: 44)
                     .padding(.horizontal, 4)
 
-                    // 新しいパック追加と説明
-                    VStack(spacing: 6) {
-                        Button {
-                            // 標準Menuは文字サイズ対応しにくいため、独自popoverで選択肢を表示する
-                            isShowingPackAddPopover = true
-                        } label: {
-                            // パック追加はカバン＋プラスの合成アイコンにする（末尾に追加と共通）
-                            PackAddIcon()
-                        }
-                        .buttonStyle(.borderless)
-                        .disabled(isShowingEditSheet)
-                        // スクショ撮影用: パック追加ポップオーバーを開くボタン
-                        .accessibilityIdentifier("packAdd_button")
-                        .popover(
-                            isPresented: $isShowingPackAddPopover,
-                            attachmentAnchor: .point(.bottom),
-                            arrowEdge: .top
-                        ) {
-                            PackAddPopoverView(
-                                fontScale: fontScale,
-                                // チャッピー（AI作成）は今後廃止する方向。AI利用券が残っている人にだけ出す
-                                showsChappy: 0 < creditStore.credits,
-                                onChappy: {
-                                    isShowingPackAddPopover = false
-                                    // チャッピー(AI)に新しいパックを作ってもらうフローへ誘導
-                                    GALogger.log(.feature_use(name: "ai_create", source: "pack_list_add_popover", detail: "pack"))
-                                    isShowAiCreateSheet = true
-                                },
-                                onManual: {
-                                    isShowingPackAddPopover = false
-                                    // これまで通り自分で項目を入力して作成するパターン
-                                    addPack()
-                                },
-                                onPublicGallery: {
-                                    isShowingPackAddPopover = false
-                                    // 公開パックの一覧・検索から取り込むフローへ誘導
-                                    GALogger.log(.feature_use(name: "public_pack", source: "pack_list_add_popover", detail: "open_gallery"))
-                                    isShowPublicGallery = true
-                                }
-                            )
-                            .presentationCompactAdaptation(.popover)
-                        }
-
-                        if isBeginnerMode {
-                            // 初心者向け：新規パック追加の説明
-                            Text("add.new.pack")
-                                .font(.caption2)
-                                .lineLimit(3)
-                                .minimumScaleFactor(0.7)
-                                .allowsTightening(true)
-                                .foregroundStyle(COLOR_ADD_ACTION)
-                                .multilineTextAlignment(.center)
-                        }
+                    // 新しいパック追加
+                    Button {
+                        // 標準Menuは文字サイズ対応しにくいため、独自popoverで選択肢を表示する
+                        isShowingPackAddPopover = true
+                    } label: {
+                        // パック追加はカバン＋プラスの合成アイコンにする（末尾に追加と共通）
+                        PackAddIcon()
                     }
-                    .frame(width: 66)
+                    .buttonStyle(.borderless)
+                    .disabled(isShowingEditSheet)
+                    // スクショ撮影用: パック追加ポップオーバーを開くボタン
+                    .accessibilityIdentifier("packAdd_button")
+                    .popover(
+                        isPresented: $isShowingPackAddPopover,
+                        attachmentAnchor: .point(.bottom),
+                        arrowEdge: .top
+                    ) {
+                        PackAddPopoverView(
+                            fontScale: fontScale,
+                            // チャッピー（AI作成）は今後廃止する方向。AI利用券が残っている人にだけ出す
+                            showsChappy: 0 < creditStore.credits,
+                            onChappy: {
+                                isShowingPackAddPopover = false
+                                // チャッピー(AI)に新しいパックを作ってもらうフローへ誘導
+                                GALogger.log(.feature_use(name: "ai_create", source: "pack_list_add_popover", detail: "pack"))
+                                isShowAiCreateSheet = true
+                            },
+                            onManual: {
+                                isShowingPackAddPopover = false
+                                // これまで通り自分で項目を入力して作成するパターン
+                                addPack()
+                            },
+                            onPublicGallery: {
+                                isShowingPackAddPopover = false
+                                // 公開パックの一覧・検索から取り込むフローへ誘導
+                                GALogger.log(.feature_use(name: "public_pack", source: "pack_list_add_popover", detail: "open_gallery"))
+                                isShowPublicGallery = true
+                            }
+                        )
+                        .presentationCompactAdaptation(.popover)
+                    }
+                    .accessibilityLabel(Text("add.new.pack"))
+                    .frame(width: 44)
                     .padding(.horizontal, 4)
                 }
                 // iPadのマルチウィンドウで左上のシステムアイコンに隠れないよう、ヘッダー全体を右へずらす
@@ -300,7 +239,7 @@ struct PackListView: View {
                 .frame(height: headerHeight)
                 .padding(.horizontal, 16)
                 .background(.thinMaterial)
-                // 初心者ヘルプ・タイトル・パンくずを「大」までで頭打ち
+                // タイトル・パンくずを「大」までで頭打ち
                 .cappedAtLargeFontSize()
             }
         }
@@ -318,7 +257,7 @@ struct PackListView: View {
                 .presentationDetents([.height(SettingView_HEIGHT), .large])
                 .presentationDragIndicator(.visible)
         }
-        // 初心者モード時のAI新規作成メニューから遷移するシート
+        // AI新規作成メニューから遷移するシート
         .sheet(isPresented: $isShowAiCreateSheet) {
             ChappySheetView()
                 .appFontScale(fontScale)
@@ -333,71 +272,6 @@ struct PackListView: View {
                 // 取込中の誤操作を防ぐため。ドラッグインジケーターも非表示にする。
                 .presentationDragIndicator(.hidden)
                 .interactiveDismissDisabled()
-        }
-    }
-
-    /// フッター：ボタンの説明
-    struct FooterView: View {
-        var body: some View {
-            VStack(spacing: 8) {
-                Text("pack.status")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, 8)
-                Group {
-                    HStack(spacing: 8) {
-                        Image(systemName: "case")
-                            .imageScale(.large)
-                        Text("lacking")
-                            .font(.footnote)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    HStack(spacing: 8) {
-                        ZStack {
-                            Image(systemName: "case")
-                                .imageScale(.large)
-                            // 一覧の行と同じく、バッグの胴の中に収まる大きさにする
-                            Image(systemName: "circle")
-                                .imageScale(.small)
-                                .fontWeight(.bold)
-                                .scaleEffect(0.7)
-                                .padding(.top, 4)
-                        }
-                        Text("enough")
-                            .font(.footnote)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    HStack(spacing: 8) {
-                        ZStack {
-                            Image(systemName: "case")
-                                .imageScale(.large)
-                            Image(systemName: "checkmark")
-                                .imageScale(.small)
-                                .padding(.top, 4)
-                        }
-                        Text("pack.items.all.checked")
-                            .font(.footnote)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                }
-                .foregroundStyle(.secondary)
-                .padding(.leading, 16)
-
-                Text("re.beginner.mode.choose.expert.settings")
-                    .font(.caption2)
-                    .lineLimit(3)
-                    .minimumScaleFactor(0.7)
-                    .allowsTightening(true)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, 8)
-            }
-            .padding(.top, 20)
-            .padding(.leading, 30)
-            .padding(.trailing, 8)
-            // 初心者ヘルプ「パックの状態」を「大」までで頭打ち
-            .cappedAtLargeFontSize()
         }
     }
 

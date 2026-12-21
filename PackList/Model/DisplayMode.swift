@@ -7,27 +7,6 @@
 
 import SwiftUI
 
-/// 画面全体の説明量を切り替えるためのモード
-enum DisplayMode: String, CaseIterable, Identifiable, Codable {
-    // 初期値はConfig.swiftで定義した定数を利用する
-    static let `default`: DisplayMode = DEF_displayMode
-
-    case beginner   // 初心者
-    case expert     // 達人
-
-    var id: String { rawValue }
-
-    /// UI表示用のローカライズキー
-    var localizedKey: LocalizedStringKey {
-        switch self {
-        case .beginner:
-            return "beginner"
-        case .expert:
-            return "expert"
-        }
-    }
-}
-
 /// 手元にある数の呼び方（在庫数／用意数／準備数／所持数）
 /// 欄の名前・並べ替え・設定の説明・ヘルプの文中に、選んだ呼び方を入れる
 enum StockTerm: String, CaseIterable, Identifiable, Codable {
@@ -228,7 +207,7 @@ extension View {
     }
 
     /// 文字サイズの上限を「大」(`.xxxLarge`) までで頭打ちにする。
-    /// 固定枠を持つナビゲーション要素・初心者ヘルプ・ボタン名称など、
+    /// 固定枠を持つナビゲーション要素・ボタン名称など、
     /// 「特大」設定で文字が欠落しやすい部位に適用する。
     func cappedAtLargeFontSize() -> some View {
         dynamicTypeSize(...DynamicTypeSize.xxxLarge)

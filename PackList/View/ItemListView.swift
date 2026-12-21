@@ -16,8 +16,6 @@ struct ItemListView: View {
 
     @Query(sort: [SortDescriptor(\M1Pack.order)]) private var packs: [M1Pack]
     @AppStorage(AppStorageKey.insertionPosition) private var insertionPosition: InsertionPosition = .default
-    // PackListと共通の表示モードを参照し、初心者向け説明を切り替える
-    @AppStorage(AppStorageKey.displayMode) private var displayMode: DisplayMode = .default
     @AppStorage(AppStorageKey.fontScale) private var fontScale: FontScale = .default
     @AppStorage(AppStorageKey.rowTextLines) private var rowTextLines: RowTextLines = .default
     // 不揮発保存：単体移動とまとめて移動で前回の移動先を共有する
@@ -66,12 +64,8 @@ struct ItemListView: View {
             .first(where: { $0.id == selectedMoveGroupID })
     }
     private var hasBulkSelection: Bool { !selectedBulkItems.isEmpty }
-    // 説明文表示判定をまとめておく
-    private var isBeginnerMode: Bool { displayMode == .beginner }
-    // ヘッダーの高さを表示モードで変える
     private var headerHeight: CGFloat {
-        // 初心者ヘルプを欠けさせないよう、文字サイズに応じてヘッダーを高くする
-        isBeginnerMode ? appHeaderHeightForBeginner(fontScale) : appHeaderHeightForExpert(fontScale)
+        appHeaderHeight(fontScale)
     }
 
     // Group編集はシートへ移行したが、アイテムのクイック編集は引き続きPopupを利用
@@ -121,9 +115,7 @@ struct ItemListView: View {
                         }
                         .onMove(perform: moveItem)
 
-                        AppendAtEndRowView(systemImage: "plus.circle",
-                                           fontScale: fontScale,
-                                           showsText: isBeginnerMode) {
+                        AppendAtEndRowView(systemImage: "plus.circle") {
                             addItemAtEndAndNavigate()
                         }
                         .disabled(isBulkMoveMode || !pack.canAddItems())
@@ -147,12 +139,6 @@ struct ItemListView: View {
                         .background(COLOR_ROW_GROUP.gradient)
                         .cornerRadius(16)
                         .padding(.top, -20) // 上余白を減らす
-                    } footer: {
-                        if isBeginnerMode {
-                            // 初心者モードでは操作説明をフッターに表示して迷いを減らす
-                            FooterView()
-                                .listRowSeparator(.hidden) // 下線なし
-                        }
                     }
                 }
                 .listStyle(.plain)
@@ -180,120 +166,66 @@ struct ItemListView: View {
                 // spacingを詰めてヘッダーの上下余白を約半分に抑える
                 VStack(alignment: .center, spacing: 6) {
                     HStack(spacing: 0) {
-                        // 戻るボタンと初心者向け説明
-                        VStack(spacing: 6) {
-                            Button {
-                                dismiss()
-                                // GroupListView.onAppearで.save()が呼ばれる
-                            } label: {
-                                Image(systemName: "chevron.backward")
-                                    .imageScale(.large)
-                                    .symbolRenderingMode(.hierarchical)
-                            }
-                            .buttonStyle(.borderless)
-                            .disabled(isShowingPopup)
-
-                            if isBeginnerMode {
-                                Text("back.groups")
-                                    .font(.caption2)
-                                    .lineLimit(3)
-                                    .minimumScaleFactor(0.7)
-                                    .allowsTightening(true)
-                                    .foregroundStyle(.secondary)
-                                    .multilineTextAlignment(.center)
-                            }
+                        // 戻るボタン
+                        Button {
+                            dismiss()
+                            // GroupListView.onAppearで.save()が呼ばれる
+                        } label: {
+                            Image(systemName: "chevron.backward")
+                                .imageScale(.large)
+                                .symbolRenderingMode(.hierarchical)
                         }
+                        .buttonStyle(.borderless)
+                        .disabled(isShowingPopup)
+                        .accessibilityLabel(Text("back.groups"))
                         .frame(width: 50)
                         .padding(.horizontal, 4)
 
-                        // Undoと説明
-                        VStack(spacing: 6) {
-                            Button {
-                                canUndo = false
-                                modelContext.undoManager?.performUndo()
-                            } label: {
-                                Image(systemName: "arrow.uturn.backward")
-                                    .imageScale(.small)
-                                    .symbolRenderingMode(.hierarchical)
-                            }
-                            .buttonStyle(.borderless)
-                            .disabled(!canUndo || isShowingPopup)
-
-                            if isBeginnerMode {
-                                Text("undo.last.change")
-                                    .font(.caption2)
-                                    .lineLimit(3)
-                                    .minimumScaleFactor(0.7)
-                                    .allowsTightening(true)
-                                    .foregroundStyle(.secondary)
-                                    .multilineTextAlignment(.center)
-                            }
+                        // Undo
+                        Button {
+                            canUndo = false
+                            modelContext.undoManager?.performUndo()
+                        } label: {
+                            Image(systemName: "arrow.uturn.backward")
+                                .imageScale(.small)
+                                .symbolRenderingMode(.hierarchical)
                         }
+                        .buttonStyle(.borderless)
+                        .disabled(!canUndo || isShowingPopup)
+                        .accessibilityLabel(Text("undo.last.change"))
                         .frame(maxWidth: 55)
                         .padding(.horizontal, 4)
 
                         Spacer()
-                        
-                        if isBeginnerMode {
-                            Text("item.list")
-                                .font(.system(size: 15))
-                                .lineLimit(3)
-                                .minimumScaleFactor(0.7)
-                                .allowsTightening(true)
-                                .frame(minWidth: 50)
-                                .foregroundStyle(.secondary)
-                                .multilineTextAlignment(.center)
-                            Spacer()
-                        }
+                        ScreenHelpButton(page: .items)
+                        Spacer()
 
-                        // Redoと説明
-                        VStack(spacing: 6) {
-                            Button {
-                                canRedo = false
-                                modelContext.undoManager?.performRedo()
-                            } label: {
-                                Image(systemName: "arrow.uturn.forward")
-                                    .imageScale(.small)
-                                    .symbolRenderingMode(.hierarchical)
-                            }
-                            .buttonStyle(.borderless)
-                            .disabled(!canRedo || isShowingPopup)
-
-                            if isBeginnerMode {
-                                Text("redo.undone.change")
-                                    .font(.caption2)
-                                    .lineLimit(3)
-                                    .minimumScaleFactor(0.7)
-                                    .allowsTightening(true)
-                                    .foregroundStyle(.secondary)
-                                    .multilineTextAlignment(.center)
-                            }
+                        // Redo
+                        Button {
+                            canRedo = false
+                            modelContext.undoManager?.performRedo()
+                        } label: {
+                            Image(systemName: "arrow.uturn.forward")
+                                .imageScale(.small)
+                                .symbolRenderingMode(.hierarchical)
                         }
+                        .buttonStyle(.borderless)
+                        .disabled(!canRedo || isShowingPopup)
+                        .accessibilityLabel(Text("redo.undone.change"))
                         .frame(maxWidth: 55)
                         .padding(.horizontal, 4)
 
-                        // 新しいアイテム追加と説明
-                        VStack(spacing: 6) {
-                            Button(action: addItem) {
-                                Image(systemName: "plus.circle")
-                                    .imageScale(.large)
-                                    .symbolRenderingMode(.hierarchical)
-                                    .foregroundStyle(COLOR_ADD_ACTION)
-                            }
-                            .buttonStyle(.borderless)
-                            .disabled(isShowingPopup || !pack.canAddItems())
-
-                            if isBeginnerMode {
-                                Text("add.new.item")
-                                    .font(.caption2)
-                                    .lineLimit(3)
-                                    .minimumScaleFactor(0.7)
-                                    .allowsTightening(true)
-                                    .foregroundStyle(COLOR_ADD_ACTION)
-                                    .multilineTextAlignment(.center)
-                            }
+                        // 新しいアイテム追加
+                        Button(action: addItem) {
+                            Image(systemName: "plus.circle")
+                                .imageScale(.large)
+                                .symbolRenderingMode(.hierarchical)
+                                .foregroundStyle(COLOR_ADD_ACTION)
                         }
-                        .frame(width: 74)
+                        .buttonStyle(.borderless)
+                        .disabled(isShowingPopup || !pack.canAddItems())
+                        .accessibilityLabel(Text("add.new.item"))
+                        .frame(width: 50)
                         .padding(.horizontal, 4)
                     }
 
@@ -316,7 +248,7 @@ struct ItemListView: View {
                 // ヘッダーの上下余白を抑えてリスト領域を広げる
                 .padding(.vertical, 3)
                 .background(.thinMaterial)
-                // 初心者ヘルプ・タイトル・パンくずを「大」までで頭打ち
+                // タイトル・パンくずを「大」までで頭打ち
                 .cappedAtLargeFontSize()
             }
             .safeAreaInset(edge: .bottom) {
@@ -473,56 +405,6 @@ struct ItemListView: View {
         }
         // フッターの操作文は「大」までで頭打ちし、ボタン欠けを抑える
         .cappedAtLargeFontSize()
-    }
-
-    /// フッター：ボタンの説明
-    struct FooterView: View {
-        var body: some View {
-            VStack(spacing: 8) {
-                Text("item.status.unchecked.first")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, 8)
-                Group {
-                    HStack(spacing: 8) {
-                        Image(systemName: "circle")
-                            .imageScale(.large)
-                        Text("lacking")
-                            .font(.footnote)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    HStack(spacing: 8) {
-                        Image(systemName: "circle.circle")
-                            .imageScale(.large)
-                        Text("enough")
-                            .font(.footnote)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    HStack(spacing: 8) {
-                        Image(systemName: "checkmark.circle")
-                            .imageScale(.large)
-                        Text("checked.regardless.count")
-                            .font(.footnote)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    HStack(spacing: 8) {
-                        Image(systemName: "circle.dashed")
-                            .imageScale(.large)
-                        Text("not.needed")
-                            .font(.footnote)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                }
-                .foregroundStyle(.secondary)
-                .padding(.leading, 16)
-            }
-            .padding(.top, 20)
-            .padding(.leading, 30)
-            .padding(.trailing, 8)
-            // 初心者ヘルプ「アイテムの状態」を「大」までで頭打ち
-            .cappedAtLargeFontSize()
-        }
     }
 
 

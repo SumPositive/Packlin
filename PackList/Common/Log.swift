@@ -132,7 +132,6 @@ struct AnalyticsSettingsSnapshot {
     let weightDisplayInKg: Bool
     let linkCheckWithStock: Bool
     let linkCheckOffWithZero: Bool
-    let displayMode: String
     let appearanceMode: String
     let fontScale: String
     let rowTextLines: String
@@ -150,7 +149,6 @@ struct AnalyticsSettingsSnapshot {
             weightDisplayInKg: userDefaults.boolValue(forKey: AppStorageKey.weightDisplayInKg, default: DEF_weightDisplayInKg),
             linkCheckWithStock: userDefaults.boolValue(forKey: AppStorageKey.linkCheckWithStock, default: DEF_linkCheckWithStock),
             linkCheckOffWithZero: userDefaults.boolValue(forKey: AppStorageKey.linkCheckOffWithZero, default: DEF_linkCheckOffWithZero),
-            displayMode: userDefaults.string(forKey: AppStorageKey.displayMode) ?? DisplayMode.default.rawValue,
             appearanceMode: userDefaults.string(forKey: AppStorageKey.appearanceMode) ?? AppearanceMode.default.rawValue,
             fontScale: userDefaults.string(forKey: AppStorageKey.fontScale) ?? FontScale.default.rawValue,
             rowTextLines: userDefaults.string(forKey: AppStorageKey.rowTextLines) ?? RowTextLines.default.rawValue,
@@ -195,7 +193,6 @@ struct GALogger {
                     "weight_display_in_kg": settings.weightDisplayInKg,
                     "link_check_with_stock": settings.linkCheckWithStock,
                     "link_check_off_with_zero": settings.linkCheckOffWithZero,
-                    "display_mode": settings.displayMode,
                     "appearance_mode": settings.appearanceMode,
                     "font_scale": settings.fontScale,
                     "row_text_lines": settings.rowTextLines,

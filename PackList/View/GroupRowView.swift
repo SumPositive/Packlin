@@ -18,8 +18,6 @@ struct GroupRowView: View {
 
     @AppStorage(AppStorageKey.showNeedWeight) private var showNeedWeight: Bool = DEF_showNeedWeight
     @AppStorage(AppStorageKey.weightDisplayInKg) private var weightDisplayInKg: Bool = DEF_weightDisplayInKg
-    // 表示モード（初心者／達人）を同じキーで共有し、ヘッダー表示を切り替える
-    @AppStorage(AppStorageKey.displayMode) private var displayMode: DisplayMode = .default
     @AppStorage(AppStorageKey.fontScale) private var fontScale: FontScale = .default
     @AppStorage(AppStorageKey.rowTextLines) private var rowTextLines: RowTextLines = .default
 
@@ -56,8 +54,6 @@ struct GroupRowView: View {
     }
     // 進み具合（必要数のあるアイテムのうち、チェック済み・充足の割合）
     private var progress: RowProgress { RowProgress(items: group.child) }
-    // 説明文を出すかどうかのフラグを共通にまとめる
-    private var isBeginnerMode: Bool { displayMode == .beginner }
     // 行数設定をまとめた補助値
     // アイテム行とそろえて「1行目：名称・重量」を基本にし、「タグ・メモ付き」の設定のときだけ2行目にメモを足す
     // （グループにはタグが無いので、「タグ付き」は名称のみと同じ）
@@ -65,8 +61,7 @@ struct GroupRowView: View {
     private var memoLineLimit: Int { 1 }
     private var showMemo: Bool {
         guard rowTextLines.itemShowsMemoLine else { return false }
-        // 初心者で名称・メモとも空のときは、メモ行に説明を出す
-        return !group.memo.isEmpty || (isBeginnerMode && group.name.isEmpty)
+        return !group.memo.isEmpty
     }
     private var limitedName: String {
         // 改行を基準に上限行だけ残し、末尾は標準のトランケートに任せる
@@ -139,22 +134,12 @@ struct GroupRowView: View {
             if detailRowNeeded {
                 // メモ。書き出しは名前の左端にそろえる
                 HStack(spacing: 0) {
-                    if isBeginnerMode, group.name.isEmpty, group.memo.isEmpty {
-                        Text("groups.split.gear.into.pouches.such")
-                            .font(FONT_MEMO)
-                            .multilineTextAlignment(.leading)
-                            .lineLimit(memoLineLimit)
-                            .foregroundStyle(.secondary)
-                            // 初心者ヘルプ（プレースホルダー説明文）を「大」までで頭打ち
-                            .cappedAtLargeFontSize()
-                    } else {
-                        Text(verbatim: limitedMemo)
-                            .font(FONT_MEMO)
-                            .multilineTextAlignment(.leading)
-                            // 改行で指定行数まで切り、残りは末尾トランケートに任せる
-                            .lineLimit(memoLineLimit, reservesSpace: false)
-                            .foregroundStyle(COLOR_MEMO)
-                    }
+                    Text(verbatim: limitedMemo)
+                        .font(FONT_MEMO)
+                        .multilineTextAlignment(.leading)
+                        // 改行で指定行数まで切り、残りは末尾トランケートに任せる
+                        .lineLimit(memoLineLimit, reservesSpace: false)
+                        .foregroundStyle(COLOR_MEMO)
                     Spacer(minLength: 0)
                 }
                 .padding(.leading, nameIndent)

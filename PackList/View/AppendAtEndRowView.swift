@@ -16,12 +16,10 @@ let APPEND_AT_END_ROW_TOP_GAP: CGFloat = 20
 
 /// 一覧の末尾にだけ表示する追加専用セル
 /// 上下に APPEND_AT_END_ROW_VERTICAL_PADDING ぶんの余白を確保し、
-/// アイコン・文字は垂直中央に揃える
+/// アイコンは垂直中央に揃える
 struct AppendAtEndRowView: View {
     let systemImage: String
-    let fontScale: FontScale
     var usesPackAddIcon = false
-    var showsText = false
     /// 行の右端に添える表示（アイテム縦覧の合計重量など）。追加ボタンは中央のまま
     var trailingAccessory: AnyView? = nil
     /// 行の左端に添える操作（アイテム縦覧の「まとめて」など）。追加ボタンは中央のまま
@@ -52,33 +50,11 @@ struct AppendAtEndRowView: View {
                     Group {
                         if showsCapsule {
                             capsuleLabel
-                        } else if showsText {
-                            // 初心者ヘルプの文字は折り返さない。幅が足りなければ、アイコンの下に小さく2行まで→アイコンだけ、の順に切り替える
-                            // （左右に「まとめて」や合計重量が並ぶと、長い言語で1文字ずつ縦に崩れるため）
-                            ViewThatFits(in: .horizontal) {
-                                HStack(spacing: 8) {
-                                    addIcon
-                                    helpText
-                                        .font(.footnote)
-                                        .lineLimit(1)
-                                        .fixedSize()
-                                }
-                                VStack(spacing: 0) {
-                                    addIcon
-                                    helpText
-                                        .font(.caption2)
-                                        .multilineTextAlignment(.center)
-                                        .lineLimit(2)
-                                        .frame(maxWidth: 120)
-                                        .fixedSize(horizontal: false, vertical: true)
-                                }
-                                addIcon
-                            }
                         } else {
                             addIcon
                         }
                     }
-                    // アイコンと文字を含む左右40ptだけをタップ範囲にする（左右に添える表示やカプセルがあるときは詰める）
+                    // アイコンを含む左右40ptだけをタップ範囲にする（左右に添える表示やカプセルがあるときは詰める）
                     .padding(.horizontal, showsCapsule ? 8 : (hasAccessory ? 24 : APPEND_AT_END_ROW_HORIZONTAL_TAP_PADDING))
                     .padding(.vertical, APPEND_AT_END_ROW_CAPSULE_VERTICAL_PADDING)
                     // 背景のカプセルは付けない（アイコンだけにする。押せる範囲は上の余白ぶん広いまま）
@@ -89,6 +65,7 @@ struct AppendAtEndRowView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(Text("append.to.end"))
 
                 Spacer(minLength: 0)
 
@@ -113,16 +90,8 @@ struct AppendAtEndRowView: View {
     /// カプセルで囲む追加ボタン。左の「まとめて操作」と同じ文字の大きさ・余白にして高さと見た目を揃える
     /// アイコンは丸の無い＋にする（丸付きだとカプセルの中で二重の枠になり、背も高くなるため）
     private var capsuleLabel: some View {
-        // 文字が入りきらない長い言語では＋だけにする
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 3) {
-                Image(systemName: "plus")
-                if showsText {
-                    Text("append.to.end")
-                }
-            }
-            Image(systemName: "plus")
-        }
+        // 左のまとめて操作と同じ大きさで表示する
+        Image(systemName: "plus")
         .font(.caption)
         .foregroundStyle(COLOR_ADD_ACTION)
         .lineLimit(1)
@@ -138,12 +107,6 @@ struct AppendAtEndRowView: View {
                 .strokeBorder(COLOR_ADD_ACTION.opacity(0.5), lineWidth: 1)
         )
         .cappedAtLargeFontSize()
-    }
-
-    /// 初心者モードで追加ボタンに添える文字
-    private var helpText: some View {
-        Text("append.to.end")
-            .foregroundStyle(COLOR_ADD_ACTION)
     }
 
     @ViewBuilder

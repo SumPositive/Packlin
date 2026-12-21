@@ -190,6 +190,10 @@ struct PackEditView: View {
             .navigationBarTitleDisplayMode(.inline)
             // タイトルの左に小さなアイコンを付け、パックとグループのどちらを編集しているかを見て分かるようにする
             .toolbar {
+                // 編集画面の右上から、表示中のレイアウトに合う操作説明を開く
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    ScreenHelpButton(page: .packEdit(usesNewLayout: usesNewEditLayout))
+                }
                 ToolbarItem(placement: .principal) {
                     HStack(spacing: 6) {
                         Image(systemName: "case")
@@ -353,7 +357,9 @@ struct PackEditView: View {
         )
         .zIndex(isClassifyModeExpanded ? 65 : 0)
         .helpTextSheet(isPresented: $showClassifyModeHelp,
-                       text: "help.classify.mode",
+                       // おすすめのタグ式、従来のグループ式、切り替え時の扱いの順に案内する
+                       sectionedText: "help.classify.mode",
+                       sectionIcons: ["tag.fill", "square.stack", "arrow.left.arrow.right"],
                        fontScale: fontScale)
     }
 

@@ -198,6 +198,10 @@ struct GroupEditView: View {
             .navigationBarTitleDisplayMode(.inline)
             // タイトルの左に小さなアイコンを付け、パックとグループのどちらを編集しているかを見て分かるようにする
             .toolbar {
+                // 編集画面の右上から、表示中のレイアウトに合う操作説明を開く
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    ScreenHelpButton(page: .groupEdit(usesNewLayout: usesNewEditLayout))
+                }
                 ToolbarItem(placement: .principal) {
                     HStack(spacing: 6) {
                         Image(systemName: "square")

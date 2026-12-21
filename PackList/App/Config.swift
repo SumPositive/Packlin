@@ -38,36 +38,22 @@ let APP_HEIGHT_MAX : CGFloat = 9999    // Free
 // 行の下線太さ
 let LIST_SEPARATOR_THICKNESS: CGFloat = 0.5 // List区切り線の太さ
 let LIST_SEPARATOR_INSET: CGFloat = 50 // パック・グループ行の下線の左右の余白（行の端から）。進み具合のバーもこの幅にそろえる
-// ヘッダーの高さ（初心者モード時の初心者ヘルプを欠けさせないよう、文字サイズに応じて高くする）
-// 初心者ヘルプは最大3行まで折り返し+必要に応じて縮小するため、3行ぶんの余白を見込む
-let APP_HEADER_HEIGHT_BEG : CGFloat = 110.0  // 初心者モード（標準・自動）
-let APP_HEADER_HEIGHT_BEG_LARGE : CGFloat = 140.0  // 初心者モード（大）
-let APP_HEADER_HEIGHT_BEG_XLARGE: CGFloat = 160.0  // 初心者モード（特大）
-let APP_HEADER_HEIGHT_EXP : CGFloat =  44.0  // 達人モード（標準・自動、パンくずなし）
-let APP_HEADER_HEIGHT_EXP_LARGE : CGFloat =  52.0  // 達人モード（大、パンくずなし）
-let APP_HEADER_HEIGHT_EXP_XLARGE: CGFloat =  60.0  // 達人モード（特大、パンくずなし）
-let APP_HEADER_HEIGHT_EXP_BREADCRUMB : CGFloat =  60.0  // 達人モード（標準・自動、パンくずあり）
-let APP_HEADER_HEIGHT_EXP_BREADCRUMB_LARGE : CGFloat =  70.0  // 達人モード（大、パンくずあり）
-let APP_HEADER_HEIGHT_EXP_BREADCRUMB_XLARGE: CGFloat =  80.0  // 達人モード（特大、パンくずあり）
+// 操作ヘッダーはパンくずの有無と文字サイズで高さを決める
+let APP_HEADER_HEIGHT : CGFloat =  44.0  // （標準・自動、パンくずなし）
+let APP_HEADER_HEIGHT_LARGE : CGFloat =  52.0  // （大、パンくずなし）
+let APP_HEADER_HEIGHT_XLARGE: CGFloat =  60.0  // （特大、パンくずなし）
+let APP_HEADER_HEIGHT_BREADCRUMB : CGFloat =  60.0  // （標準・自動、パンくずあり）
+let APP_HEADER_HEIGHT_BREADCRUMB_LARGE : CGFloat =  70.0  // （大、パンくずあり）
+let APP_HEADER_HEIGHT_BREADCRUMB_XLARGE: CGFloat =  80.0  // （特大、パンくずあり）
 
-/// 初心者モードの fontScale 別ヘッダー高さを返すヘルパー
-func appHeaderHeightForBeginner(_ fontScale: FontScale) -> CGFloat {
-    switch fontScale {
-    case .system, .standard: return APP_HEADER_HEIGHT_BEG
-    case .large:             return APP_HEADER_HEIGHT_BEG_LARGE
-    case .xLarge:            return APP_HEADER_HEIGHT_BEG_XLARGE
-    }
-}
-
-/// 達人モードの fontScale 別ヘッダー高さを返すヘルパー
-func appHeaderHeightForExpert(_ fontScale: FontScale, hasBreadcrumb: Bool = true) -> CGFloat {
+func appHeaderHeight(_ fontScale: FontScale, hasBreadcrumb: Bool = true) -> CGFloat {
     switch (fontScale, hasBreadcrumb) {
-    case (.system, true), (.standard, true):   return APP_HEADER_HEIGHT_EXP_BREADCRUMB
-    case (.large, true):                       return APP_HEADER_HEIGHT_EXP_BREADCRUMB_LARGE
-    case (.xLarge, true):                      return APP_HEADER_HEIGHT_EXP_BREADCRUMB_XLARGE
-    case (.system, false), (.standard, false): return APP_HEADER_HEIGHT_EXP
-    case (.large, false):                      return APP_HEADER_HEIGHT_EXP_LARGE
-    case (.xLarge, false):                     return APP_HEADER_HEIGHT_EXP_XLARGE
+    case (.system, true), (.standard, true):   return APP_HEADER_HEIGHT_BREADCRUMB
+    case (.large, true):                       return APP_HEADER_HEIGHT_BREADCRUMB_LARGE
+    case (.xLarge, true):                      return APP_HEADER_HEIGHT_BREADCRUMB_XLARGE
+    case (.system, false), (.standard, false): return APP_HEADER_HEIGHT
+    case (.large, false):                      return APP_HEADER_HEIGHT_LARGE
+    case (.xLarge, false):                     return APP_HEADER_HEIGHT_XLARGE
     }
 }
 
@@ -265,8 +251,6 @@ let DEF_weightDisplayInKg = true
 let DEF_linkCheckWithStock = true
 // チェックOFFで在庫数を0にする
 let DEF_linkCheckOffWithZero = true
-// ヘッダーの説明を表示するモード（初心者／上級者）
-let DEF_displayMode: DisplayMode = .beginner
 // 外観モード（自動／ライト／ダーク）
 let DEF_appearanceMode: AppearanceMode = .automatic
 // 文字サイズ（自動／標準／大／特大）
@@ -292,8 +276,6 @@ enum AppStorageKey {
     static let linkCheckWithStock = "setting.linkCheckWithStock"
     // チェックOFFで在庫を0にする
     static let linkCheckOffWithZero = "setting.linkCheckOffWithZero"
-    // 表示モード（初心者／上級者）
-    static let displayMode = "setting.displayMode"
     // 外観モード（自動／ライト／ダーク）
     static let appearanceMode = "setting.appearanceMode"
     // 文字サイズ（自動／標準／大／特大）

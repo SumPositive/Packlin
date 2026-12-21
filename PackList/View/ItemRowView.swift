@@ -25,8 +25,6 @@ struct ItemRowView: View {
 
     @AppStorage(AppStorageKey.linkCheckWithStock) private var linkCheckWithStock: Bool = DEF_linkCheckWithStock
     @AppStorage(AppStorageKey.linkCheckOffWithZero) private var linkCheckOffWithZero: Bool = DEF_linkCheckOffWithZero
-    // 表示モード（初心者／達人）を同じキーで共有し、ヘッダー表示を切り替える
-    @AppStorage(AppStorageKey.displayMode) private var displayMode: DisplayMode = .default
     @AppStorage(AppStorageKey.fontScale) private var fontScale: FontScale = .default
     @AppStorage(AppStorageKey.rowTextLines) private var rowTextLines: RowTextLines = .default
     @AppStorage(AppStorageKey.weightDisplayInKg) private var weightDisplayInKg: Bool = DEF_weightDisplayInKg
@@ -55,8 +53,6 @@ struct ItemRowView: View {
         guard !isBulkMoveMode else { return false }
         return item.check || item.need == 0
     }
-    // 説明文を出すかどうかのフラグを共通にまとめる
-    private var isBeginnerMode: Bool { displayMode == .beginner }
     // 行数設定をまとめた補助値
     // アイテム行は「1行目：名称・重量・数量」を基本にし、2行の設定で2行目にタグ、3行の設定で3行目にメモを足す
     // 名前はどの設定でも折り返して全部出す（nil＝制限なし。数量は名前の高さの中央にそろう）
@@ -80,8 +76,7 @@ struct ItemRowView: View {
     private var showTagLine: Bool { rowTextLines.itemShowsTagLine && !item.tags.isEmpty }
     private var showMemo: Bool {
         guard rowTextLines.itemShowsMemoLine else { return false }
-        // 初心者で名称・メモとも空のときは、メモ行に説明を出す
-        return !item.memo.isEmpty || (isBeginnerMode && item.name.isEmpty)
+        return !item.memo.isEmpty
     }
     private var isExtraSmallRow: Bool { rowTextLines.usesExtraSmallItemRow }
     /// 最小は、上下の余白を1行と極小の中間にする（どちらも1行目だけの表示なので、詰め具合で差を付ける）
@@ -272,23 +267,12 @@ struct ItemRowView: View {
                 if detailRowNeeded {
                     // 書き出しは名前の左端にそろえる
                     HStack(spacing: 0) {
-                        if isBeginnerMode, item.name.isEmpty, item.memo.isEmpty {
-                            Text("items.things.smallest.pieces")
-                                .font(FONT_MEMO)
-                                // 改行で行数を切り、lineLimitで末尾トランケートする
-                                .multilineTextAlignment(.leading)
-                                .lineLimit(memoLineLimit)
-                                .foregroundStyle(.secondary)
-                                // 初心者ヘルプ（プレースホルダー説明文）を「大」までで頭打ち
-                                .cappedAtLargeFontSize()
-                        } else {
-                            Text(verbatim: limitedMemo)
-                                .font(FONT_MEMO)
-                                .multilineTextAlignment(.leading)
-                                // 改行を優先して指定行数に収め、超過はlineLimitに任せる
-                                .lineLimit(memoLineLimit, reservesSpace: false)
-                                .foregroundStyle(COLOR_MEMO)
-                        }
+                        Text(verbatim: limitedMemo)
+                            .font(FONT_MEMO)
+                            .multilineTextAlignment(.leading)
+                            // 改行を優先して指定行数に収め、超過はlineLimitに任せる
+                            .lineLimit(memoLineLimit, reservesSpace: false)
+                            .foregroundStyle(COLOR_MEMO)
                         Spacer(minLength: 0)
                     }
                     .padding(.leading, nameIndent)

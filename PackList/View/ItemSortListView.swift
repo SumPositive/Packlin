@@ -17,8 +17,6 @@ struct ItemSortListView: View {
     @EnvironmentObject private var navigationStore: NavigationStore
     @EnvironmentObject private var history: UndoStackService
 
-    // PackListと共通の表示モードを参照し、初心者向け説明を切り替える
-    @AppStorage(AppStorageKey.displayMode) private var displayMode: DisplayMode = .default
     @AppStorage(AppStorageKey.fontScale) private var fontScale: FontScale = .default
     @AppStorage(AppStorageKey.rowTextLines) private var rowTextLines: RowTextLines = .default
     /// 手元にある数の呼び方（変えたら並べ替えの条件名・ヘルプを描き直す）
@@ -66,7 +64,6 @@ struct ItemSortListView: View {
     /// 一覧の先頭に置いたヘッダー（並べ替え条件・検索・タグ一覧）の下端（グローバル座標）
     /// 検索中に一覧をタップしてキーボードを閉じる覆いを、ヘッダーより下だけにするため
     @State private var searchHeaderBottom: CGFloat = 0
-    @State private var isShowingManualOrderHelp = false
     /// 末尾追加の行（まとめて操作・追加・合計重量）の説明
     @State private var isShowingAppendRowHelp = false
     /// 逆順にしている並べ替え条件。同じ条件をもう一度選ぶと切り替わり、別の条件を選ぶと正順へ戻す
@@ -144,8 +141,6 @@ struct ItemSortListView: View {
     /// タグ式パックではこの画面がパック直下になる（グループ一覧を経由しない）
     private var isTagMode: Bool { pack.classifyMode == .tag }
 
-    // 説明文表示判定をまとめておく
-    private var isBeginnerMode: Bool { displayMode == .beginner }
     /// ヘッダー左右の余白。アイテム編集画面と同じく、大きい文字では詰めてボタン位置を揃える
     private var headerHorizontalPadding: CGFloat {
         switch fontScale {
@@ -156,10 +151,8 @@ struct ItemSortListView: View {
         }
     }
 
-    // ヘッダーの高さを表示モードで変える
     private var headerHeight: CGFloat {
-        // 初心者ヘルプを欠けさせないよう、文字サイズに応じてヘッダーを高くする
-        isBeginnerMode ? appHeaderHeightForBeginner(fontScale) : appHeaderHeightForExpert(fontScale)
+        appHeaderHeight(fontScale)
     }
 
     /// 並べ替え条件の見た目。並びが古いときは選択値をグレーにする
@@ -292,8 +285,6 @@ struct ItemSortListView: View {
                         // タグ式はグループ一覧が無いので、ここからアイテムを追加する
                         if isTagMode {
                             AppendAtEndRowView(systemImage: "plus.circle",
-                                               fontScale: fontScale,
-                                               showsText: isBeginnerMode,
                                                trailingAccessory: AnyView(appendRowTrailing),
                                                // 行の右端（行の右の余白8＋内側8）と左右の余白を揃える
                                                leadingAccessory: isBulkMode ? nil : AnyView(bulkStartButton.padding(.leading, 8)),
@@ -338,125 +329,72 @@ struct ItemSortListView: View {
                 VStack(alignment: .center, spacing: 6) {
                     // アイテム編集・アイテム一覧と同じく上下中央揃えにして、ボタン位置を揃える
                     HStack(spacing: 0) {
-                        // 戻るボタンと初心者向け説明
-                        VStack(spacing: 6) {
-                            Button {
-                                dismiss()
-                            } label: {
-                                Image(systemName: "chevron.backward")
-                                    .imageScale(.large)
-                                    .symbolRenderingMode(.hierarchical)
-                            }
-                            .buttonStyle(.borderless)
-                            .disabled(isShowingPopup)
-
-                            if isBeginnerMode {
-                                Text(LocalizedStringKey(isTagMode ? "back.packs" : "back.groups"))
-                                    .font(.caption2)
-                                    .lineLimit(3)
-                                    .minimumScaleFactor(0.7)
-                                    .allowsTightening(true)
-                                    .foregroundStyle(.secondary)
-                                    .multilineTextAlignment(.center)
-                            }
+                        // 戻るボタン
+                        Button {
+                            dismiss()
+                        } label: {
+                            Image(systemName: "chevron.backward")
+                                .imageScale(.large)
+                                .symbolRenderingMode(.hierarchical)
                         }
+                        .buttonStyle(.borderless)
+                        .disabled(isShowingPopup)
+                        .accessibilityLabel(Text(LocalizedStringKey(isTagMode ? "back.packs" : "back.groups")))
                         .frame(width: 50)
                         .padding(.horizontal, 4)
 
-                        // Undoと説明
-                        VStack(spacing: 6) {
-                            Button {
-                                canUndo = false
-                                modelContext.undoManager?.performUndo()
-                            } label: {
-                                Image(systemName: "arrow.uturn.backward")
-                                    .imageScale(.small)
-                                    .symbolRenderingMode(.hierarchical)
-                            }
-                            .buttonStyle(.borderless)
-                            .disabled(!canUndo || isShowingPopup)
-
-                            if isBeginnerMode {
-                                Text("undo.last.change")
-                                    .font(.caption2)
-                                    .lineLimit(3)
-                                    .minimumScaleFactor(0.7)
-                                    .allowsTightening(true)
-                                    .foregroundStyle(.secondary)
-                                    .multilineTextAlignment(.center)
-                            }
+                        // Undo
+                        Button {
+                            canUndo = false
+                            modelContext.undoManager?.performUndo()
+                        } label: {
+                            Image(systemName: "arrow.uturn.backward")
+                                .imageScale(.small)
+                                .symbolRenderingMode(.hierarchical)
                         }
+                        .buttonStyle(.borderless)
+                        .disabled(!canUndo || isShowingPopup)
+                        .accessibilityLabel(Text("undo.last.change"))
                         .frame(maxWidth: 55)
                         .padding(.horizontal, 4)
 
                         Spacer()
-                        
-                        if isBeginnerMode {
-                            Text("item.browse")
-                                .font(.system(size: 15))
-                                .lineLimit(3)
-                                .minimumScaleFactor(0.7)
-                                .allowsTightening(true)
-                                .frame(minWidth: 50)
-                                .foregroundStyle(.secondary)
-                                .multilineTextAlignment(.center)
-                            Spacer()
-                        }
+                        ScreenHelpButton(page: .browse(isTagMode: isTagMode, options: sortOptions))
+                        Spacer()
 
-                        // Redoと説明
-                        VStack(spacing: 6) {
-                            Button {
-                                canRedo = false
-                                modelContext.undoManager?.performRedo()
-                            } label: {
-                                Image(systemName: "arrow.uturn.forward")
-                                    .imageScale(.small)
-                                    .symbolRenderingMode(.hierarchical)
-                            }
-                            .buttonStyle(.borderless)
-                            .disabled(!canRedo || isShowingPopup)
-
-                            if isBeginnerMode {
-                                Text("redo.undone.change")
-                                    .font(.caption2)
-                                    .lineLimit(3)
-                                    .minimumScaleFactor(0.7)
-                                    .allowsTightening(true)
-                                    .foregroundStyle(.secondary)
-                                    .multilineTextAlignment(.center)
-                            }
+                        // Redo
+                        Button {
+                            canRedo = false
+                            modelContext.undoManager?.performRedo()
+                        } label: {
+                            Image(systemName: "arrow.uturn.forward")
+                                .imageScale(.small)
+                                .symbolRenderingMode(.hierarchical)
                         }
+                        .buttonStyle(.borderless)
+                        .disabled(!canRedo || isShowingPopup)
+                        .accessibilityLabel(Text("redo.undone.change"))
                         .frame(maxWidth: 55)
                         .padding(.horizontal, 4)
 
                         if isTagMode {
-                            // 新しいアイテム追加と説明（タグ式のみ。グループ式はグループ内で追加する）
-                            VStack(spacing: 6) {
-                                Button {
-                                    addItemAndNavigate(source: "item_browse_header")
-                                } label: {
-                                    Image(systemName: "plus.circle")
-                                        .imageScale(.large)
-                                        .symbolRenderingMode(.hierarchical)
-                                        .foregroundStyle(COLOR_ADD_ACTION)
-                                }
-                                .buttonStyle(.borderless)
-                                .disabled(isShowingPopup || isBulkMode || !pack.canAddItems())
-
-                                if isBeginnerMode {
-                                    Text("add.new.item")
-                                        .font(.caption2)
-                                        .lineLimit(3)
-                                        .minimumScaleFactor(0.7)
-                                        .allowsTightening(true)
-                                        .foregroundStyle(COLOR_ADD_ACTION)
-                                        .multilineTextAlignment(.center)
-                                }
+                            // 新しいアイテム追加（タグ式のみ。グループ式はグループ内で追加する）
+                            Button {
+                                addItemAndNavigate(source: "item_browse_header")
+                            } label: {
+                                Image(systemName: "plus.circle")
+                                    .imageScale(.large)
+                                    .symbolRenderingMode(.hierarchical)
+                                    .foregroundStyle(COLOR_ADD_ACTION)
                             }
-                            .frame(width: 74)
+                            .buttonStyle(.borderless)
+                            .disabled(isShowingPopup || isBulkMode || !pack.canAddItems())
+                            .accessibilityLabel(Text("add.new.item"))
+                            .frame(width: 50)
                             .padding(.horizontal, 4)
                         } else {
-                            Spacer(minLength: 66)
+                            // 追加ボタンがないときもヘルプを中央に保つ
+                            Color.clear.frame(width: 58, height: 1)
                         }
                     }
 
@@ -479,7 +417,7 @@ struct ItemSortListView: View {
                 // ヘッダーの上下余白を抑えてリスト領域を広げる
                 .padding(.vertical, 3)
                 .background(.thinMaterial)
-                // 初心者ヘルプ・タイトル・パンくずを「大」までで頭打ち
+                // タイトル・パンくずを「大」までで頭打ち
                 .cappedAtLargeFontSize()
             }
             .onAppear {
@@ -531,11 +469,6 @@ struct ItemSortListView: View {
             TagManageSheet(pack: pack)
                 .appFontScale(fontScale)
         }
-        // 並べ替え条件の説明
-        .helpTextSheet(isPresented: $isShowingManualOrderHelp,
-                       sectionedText: "item.sort.manual.help",
-                       stockTerm: stockTerm,
-                       fontScale: fontScale)
         // 末尾追加の行の説明
         .helpTextSheet(isPresented: $isShowingAppendRowHelp,
                        sectionedText: "item.append.row.help",
@@ -684,9 +617,9 @@ struct ItemSortListView: View {
     /// 「まとめて」選択を始めるボタン（末尾追加の行の左端）
     private var bulkStartButton: some View {
         Button(action: beginBulkMode) {
-            // 達人はアイコンだけにする（文字は VoiceOver には読まれる）
+            // アイコンだけにする（文字は VoiceOver には読まれる）
             Label("bulk.select", systemImage: "checklist")
-                .labelStyle(BulkStartLabelStyle(showsTitle: isBeginnerMode))
+                .labelStyle(.iconOnly)
                 .font(.caption)
                 .foregroundStyle(COLOR_BULK)
                 .lineLimit(1)
@@ -991,24 +924,6 @@ struct ItemSortListView: View {
             .accessibilityLabel(Text("tag.list.resize.a11y"))
     }
 
-    /// 並べ替え条件の右の丸ボタン（昇順/降順、指定順の (?)）。プルダウンと同じ見た目の真円で囲む
-    /// fill：丸の塗り（nil ならほかの丸ボタンと同じ白）
-    private func sortSideCircle(_ icon: some View, color: Color, fill: Color? = nil) -> some View {
-        icon
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(color)
-            .frame(width: 36, height: 36)
-            .background(
-                Circle().fill(fill ?? AZPickerStyle.form.panelBackground)
-            )
-            .overlay(
-                Circle().strokeBorder(Color.secondary.opacity(fill == nil ? AZPickerStyle.form.borderOpacity : 0), lineWidth: 1)
-            )
-            .shadow(color: Color.black.opacity(AZPickerStyle.form.shadowOpacity),
-                    radius: AZPickerStyle.form.shadowRadius, x: 0, y: AZPickerStyle.form.shadowY)
-            .contentShape(Circle())
-    }
-
     /// タグとアイテムを検索
     private var searchHeader: some View {
         VStack(spacing: 6) {
@@ -1023,19 +938,8 @@ struct ItemSortListView: View {
                 }
                 .cappedAtLargeFontSize()
 
-                if isManualOrder {
-                    // 指定順は昇順/降順を持たないので、同じ位置に (?) を置いてヘルプシートで並べ替え条件を説明する
-                    Button {
-                        isSearchFocused = false
-                        isShowingManualOrderHelp = true
-                    } label: {
-                        sortSideCircle(Image(systemName: "questionmark"), color: .secondary)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(Text("item.sort.manual.help.a11y"))
-                    .cappedAtLargeFontSize()
-                } else {
-                    // 昇順/降順（クレメモの決済一覧と同じアイコン）。条件のプルダウンとは別にタップで切り替える
+                // 指定順では昇順・降順の切り替えがないため、絞り込みボタンを左に詰める
+                if !isManualOrder {
                     Button(action: toggleSortDirection) {
                         sortSideCircle(Image(systemName: "line.3.horizontal.decrease")
                                            .scaleEffect(x: 1, y: isSortReversed ? -1 : 1),
@@ -1054,9 +958,7 @@ struct ItemSortListView: View {
                     }
                 } label: {
                     // すべて表示はほかの丸ボタンと同じ白、未チェックだけは青、不足だけはオレンジで塗る
-                    sortSideCircle(RemainingOnlyIcon(filter: remainingFilter, onFilledBackground: true),
-                                   color: remainingFilter.tint,
-                                   fill: remainingFilter.isActive ? remainingFilter.tint : nil)
+                    RemainingFilterBadge(filter: remainingFilter)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text(remainingFilter.title))
@@ -1325,8 +1227,8 @@ enum ItemSortOption: String, CaseIterable, Identifiable, Codable {
         }
     }
 
-    /// 初心者向けの説明文
-    var beginnerGuide: String {
+    /// 並べ替え条件ごとのヘルプ
+    var helpDescription: String {
         switch self {
             case .manual:
                 return String(localized: "item.sort.manual.guide")
@@ -1455,16 +1357,32 @@ enum ItemSortOption: String, CaseIterable, Identifiable, Codable {
     ItemSortListView(pack: M1Pack(name: "", order: 0), sortOption: .lackCount)
 }
 
-/// 「まとめて操作」ボタンのラベル。アイコンと文字の間を詰め、達人はアイコンだけにする
-private struct BulkStartLabelStyle: LabelStyle {
-    let showsTitle: Bool
+/// 並べ替えと絞り込みのボタンを同じ丸枠で囲む
+/// fill：丸の塗り（nil ならほかの丸ボタンと同じ白）
+@MainActor
+private func sortSideCircle(_ icon: some View, color: Color, fill: Color? = nil) -> some View {
+    icon
+        .font(.subheadline.weight(.semibold))
+        .foregroundStyle(color)
+        .frame(width: 36, height: 36)
+        .background(
+            Circle().fill(fill ?? AZPickerStyle.form.panelBackground)
+        )
+        .overlay(
+            Circle().strokeBorder(Color.secondary.opacity(fill == nil ? AZPickerStyle.form.borderOpacity : 0), lineWidth: 1)
+        )
+        .shadow(color: Color.black.opacity(AZPickerStyle.form.shadowOpacity),
+                radius: AZPickerStyle.form.shadowRadius, x: 0, y: AZPickerStyle.form.shadowY)
+        .contentShape(Circle())
+}
 
-    func makeBody(configuration: Configuration) -> some View {
-        HStack(spacing: 3) {
-            configuration.icon
-            if showsTitle {
-                configuration.title
-            }
-        }
+// 一覧のボタンとヘルプで、絞り込みの色と記号を揃える
+struct RemainingFilterBadge: View {
+    let filter: RemainingFilter
+
+    var body: some View {
+        sortSideCircle(RemainingOnlyIcon(filter: filter, onFilledBackground: true),
+                       color: filter.tint,
+                       fill: filter.isActive ? filter.tint : nil)
     }
 }

@@ -1,0 +1,374 @@
+// 各画面の操作と状態の見方を、ヘッダーの「？」から開く
+import SwiftUI
+
+enum ScreenHelpPage {
+    case packs
+    case packEdit(usesNewLayout: Bool)
+    case groupEdit(usesNewLayout: Bool)
+    case tags
+    case groups(showsChappy: Bool)
+    case items
+    case browse(isTagMode: Bool, options: [ItemSortOption])
+    case edit(usesDial: Bool, usesNewLayout: Bool)
+}
+
+struct ScreenHelpButton: View {
+    let page: ScreenHelpPage
+    // 項目名の横では従来の小さな疑問符を使う
+    var isInline = false
+    @State private var showsHelp = false
+    @AppStorage(AppStorageKey.fontScale) private var fontScale: FontScale = .default
+
+    var body: some View {
+        Group {
+            if isInline {
+                HelpQuestionButton(accessibilityLabel: "screen.help") { showsHelp = true }
+            } else {
+                Button {
+                    showsHelp = true
+                } label: {
+                    Image(systemName: "questionmark.circle")
+                        .font(.body.weight(.medium))
+                        .foregroundStyle(Color.accentColor)
+                        .frame(width: 44, height: 32)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("screen.help"))
+            }
+        }
+        .sheet(isPresented: $showsHelp) {
+            ScreenHelpSheet(page: page)
+                .appFontScale(fontScale)
+                .presentationDragIndicator(.visible)
+        }
+    }
+}
+
+private struct ScreenHelpSheet: View {
+    let page: ScreenHelpPage
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List {
+                topics
+            }
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button { dismiss() } label: {
+                        Image(systemName: "chevron.down")
+                    }
+                    .accessibilityLabel(Text("screen.help.close"))
+                }
+            }
+        }
+    }
+
+    // 一覧では用語の説明を先頭に置き、その後に目的別の操作を並べる
+    @ViewBuilder private var topics: some View {
+        switch page {
+        case .packs:
+            topic("guide.pack.what") {
+                row("case", "packs.gather.everything.bag.backpack")
+            }
+            topic("guide.pack.create") {
+                row("guide.pack.create.step") { PackAddIcon() }
+                row("guide.pack.append") { PackAddIcon() }
+            }
+            topic("guide.pack.rename") {
+                row("case", "guide.pack.rename.step")
+                // 一覧と同じタグ付きのかばんで分類方式の切り替えを案内する
+                row("guide.pack.classify") {
+                    PackStatusIcon(allItemsChecked: false, allSufficientStock: false)
+                        .overlay(alignment: .top) {
+                            PackTagModeHangingIcon(outlineColor: Color(.secondarySystemGroupedBackground))
+                        }
+                }
+            }
+            topic("guide.pack.contents") {
+                row("hand.tap", "guide.pack.contents.step")
+            }
+            mistakes
+            topic("guide.pack.delete") { deleteRow }
+            status
+            topic("guide.backup") {
+                row("gearshape", "guide.settings")
+                row("square.and.arrow.up", "guide.export")
+            }
+        case .groups(let showsChappy):
+            topic("guide.group.what") {
+                row("square", "groups.split.gear.into.pouches.such")
+            }
+            topic("guide.group.create") {
+                row("plus.square", "guide.add")
+                row("plus.square", "screen.help.append")
+            }
+            topic("guide.group.edit") {
+                row("square", "guide.group.rename")
+                row("hand.tap", "guide.group.open")
+            }
+            topic("guide.find") {
+                row("list.bullet.rectangle", "guide.find.step")
+            }
+            if showsChappy {
+                topic("guide.ai") { row("sparkles", "ask.chappy.ai.tweak") }
+            }
+            mistakes
+            topic("guide.group.delete") { deleteRow }
+            status
+        case .packEdit(let usesNewLayout):
+            editorTopics(isPack: true, usesNewLayout: usesNewLayout)
+        case .groupEdit(let usesNewLayout):
+            editorTopics(isPack: false, usesNewLayout: usesNewLayout)
+        case .tags:
+            tagTopics
+        case .items:
+            itemIntroduction
+            addItem
+            itemTopics
+        case .browse(let isTagMode, let options):
+            itemIntroduction
+            if isTagMode { addItem }
+            topic("guide.find") {
+                row("magnifyingglass", "guide.search")
+            }
+            // 並べ替え条件ごとに短い説明だけを表示する
+            topic("guide.sort") {
+                row("chevron.down", "guide.sort.step")
+                ForEach(options) { option in
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(option.title).fontWeight(.medium)
+                        Text(option.helpDescription).foregroundStyle(.secondary)
+                    }
+                }
+            }
+            filterTopic
+            if isTagMode {
+                topic("guide.bulk") { row("checklist", "guide.bulk.step") }
+            }
+            itemTopics
+        case .edit(let usesDial, _):
+            addItem
+            topic("guide.repeat") { row("return", "item.name.returnHint") }
+            topic("guide.quantity") {
+                // 現在の入力方式にかかわらず、選べる3通りの操作を案内する
+                row("number.square", "guide.keypad")
+                row("plus.forwardslash.minus", "guide.stepper")
+                row("dial.medium", "guide.dial")
+                Text("guide.quantity.switch")
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if usesDial {
+                    row("slider.horizontal.3", "item.quantity.dialSettings")
+                }
+            }
+            mistakes
+            status
+        }
+        if let destination = backLabel {
+            topic("guide.back") { row("chevron.backward", destination) }
+        }
+    }
+
+    // タグ式はグループ一覧を経由しない
+    private var backLabel: LocalizedStringKey? {
+        switch page {
+        case .packs, .packEdit, .groupEdit, .tags: nil
+        case .groups, .browse(true, _): "back.packs"
+        case .items, .browse(false, _): "back.groups"
+        case .edit: "back.items"
+        }
+    }
+
+    // パックとグループに共通する操作は同じ順序で案内する
+    @ViewBuilder private func editorTopics(isPack: Bool, usesNewLayout: Bool) -> some View {
+        topic("guide.editor.name") {
+            row("pencil", "guide.editor.fields")
+            row("chevron.down", "guide.editor.close")
+        }
+        topic("guide.editor.check") {
+            if usesNewLayout {
+                row("chevron.compact.down", "guide.editor.expand")
+                row("checkmark.circle.fill", "guide.editor.check.on")
+                row("circle", "guide.editor.check.off")
+            } else {
+                row(isPack ? "case" : "square", "guide.editor.toggle")
+            }
+        }
+        if isPack {
+            topic("guide.editor.classify") {
+                row("tag.fill", "guide.pack.classify")
+                row("questionmark.circle", "guide.editor.compare")
+            }
+        }
+        topic(isPack ? "guide.editor.pack.copy" : "guide.editor.group.copy") {
+            row("plus.square.on.square", "guide.editor.copy.step")
+        }
+        if isPack {
+            topic("guide.editor.share") {
+                row(usesNewLayout ? "arrow.up.doc" : "square.and.arrow.up", "guide.editor.file")
+                row(usesNewLayout ? "globe" : sfSymbolName("square.and.arrow.up.on.square", fallback: "square.and.arrow.up"),
+                    "guide.editor.publish")
+            }
+        } else {
+            topic("guide.editor.move") {
+                row("hand.point.up.left.and.text", "guide.editor.move.step")
+                row("plus.square.on.square", "guide.editor.keep")
+            }
+        }
+        topic(isPack ? "guide.pack.delete" : "guide.group.delete") {
+            row("trash", "guide.editor.delete")
+        }
+    }
+
+    // タグ欄の説明も、目的と実際の操作を組み合わせたカードにする
+    @ViewBuilder private var tagTopics: some View {
+        topic("guide.tags.what") {
+            row("tag", "guide.tags.intro")
+            row("line.3.horizontal.decrease.circle", "guide.tags.filter")
+        }
+        topic("guide.tags.find") {
+            row("magnifyingglass", "guide.tags.search")
+            row("plus.circle.fill", "guide.tags.add")
+        }
+        topic("guide.tags.change") {
+            row("hand.tap", "guide.tags.toggle")
+            row("guide.tags.unused") {
+                // 未使用のタグは実際の点線と斜線で示す
+                TagChip(title: "A", isSelected: false, isUnused: true) {}
+                    .allowsHitTesting(false)
+            }
+        }
+        topic("guide.tags.manage") {
+            row("square.and.pencil", "guide.tags.edit")
+        }
+    }
+
+    // ボタンを押す順に、各状態で表示されるアイテムを説明する
+    private var filterTopic: some View {
+        topic("guide.filter") {
+            Text("guide.filter.step")
+            ForEach(RemainingFilter.allCases, id: \.self) { filter in
+                HStack(spacing: 12) {
+                    RemainingFilterBadge(filter: filter)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(filter.title).fontWeight(.semibold)
+                        Group {
+                            switch filter {
+                            case .all: Text("guide.filter.all")
+                            case .unchecked: Text("guide.filter.unchecked")
+                            case .short: Text("guide.filter.short")
+                            }
+                        }
+                        .foregroundStyle(.secondary)
+                    }
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+    }
+
+    private var mistakes: some View {
+        topic("guide.undo") {
+            row("arrow.uturn.backward", "undo.last.change")
+            row("arrow.uturn.forward", "redo.undone.change")
+        }
+    }
+
+    private var deleteRow: some View {
+        row("trash", "guide.delete.step")
+    }
+
+    private var addItem: some View {
+        topic("guide.item.create") {
+            row("plus.circle", "guide.add")
+            switch page {
+            case .items: row("plus.circle", "screen.help.append")
+            case .browse: row("plus", "screen.help.append")
+            default: EmptyView()
+            }
+        }
+    }
+
+    private var itemIntroduction: some View {
+        topic("guide.item.what") {
+            row("circle", "items.things.smallest.pieces")
+        }
+    }
+
+    // アイテム一覧と縦覧では名前、数量、チェックのタップ位置が共通
+    @ViewBuilder private var itemTopics: some View {
+        topic("guide.item.edit") {
+            row("hand.tap", "guide.item.edit.step")
+            row("circle", "guide.item.check")
+        }
+        mistakes
+        topic("guide.item.delete") { deleteRow }
+        status
+    }
+
+    // 見出しと手順を同じカードに収め、読み上げでも見出しを移動できるようにする
+    private func topic<Content: View>(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title)
+                .font(.headline)
+                .accessibilityAddTraits(.isHeader)
+            content()
+                .font(.subheadline)
+        }
+        .padding(.vertical, 6)
+    }
+
+    // 一覧で使うマークと説明を一対一で対応させる
+    @ViewBuilder private var status: some View {
+        switch page {
+        case .packEdit, .groupEdit, .tags:
+            EmptyView()
+        case .packs:
+            topic("guide.pack.status") {
+                row("lacking") { PackStatusIcon(allItemsChecked: false, allSufficientStock: false) }
+                row("enough") { PackStatusIcon(allItemsChecked: false, allSufficientStock: true) }
+                row("pack.items.all.checked") { PackStatusIcon(allItemsChecked: true, allSufficientStock: true) }
+            }
+        case .groups:
+            topic("guide.group.status") {
+                row("square", "lacking")
+                row("circle.square", "enough")
+                row("checkmark.square", "group.items.all.checked")
+            }
+        case .edit(_, true):
+            // 新しい編集画面ではチェック済みが塗りつぶしになり、点線の表示はない
+            topic("guide.item.status") {
+                row("circle", "lacking")
+                row("circle.circle", "enough")
+                row("checkmark.circle.fill", "checked.regardless.count")
+            }
+        case .items, .browse, .edit(_, false):
+            topic("guide.item.status") {
+                row("circle", "lacking")
+                row("circle.circle", "enough")
+                row("checkmark.circle", "checked.regardless.count")
+                row("circle.dashed", "not.needed")
+            }
+        }
+    }
+
+    private func row(_ symbol: String, _ text: LocalizedStringKey) -> some View {
+        row(text) { Image(systemName: symbol).imageScale(.large) }
+    }
+
+    // 合成アイコンも同じ幅に揃え、長い説明は省略せず折り返す
+    private func row<Icon: View>(_ text: LocalizedStringKey, @ViewBuilder icon: () -> Icon) -> some View {
+        HStack(spacing: 12) {
+            icon()
+                .foregroundStyle(Color.accentColor)
+                .frame(width: 36)
+                .accessibilityHidden(true)
+            Text(text)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.vertical, 4)
+    }
+}
