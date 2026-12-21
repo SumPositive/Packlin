@@ -139,20 +139,25 @@ struct AppMain: App {
         WindowGroup {
             Group {
                 if let container = sharedModelContainer {
-                    NavigationStack(path: $navigationStore.path) {
-                        PackListView()
-                            .navigationDestination(for: AppDestination.self) { destination in
-                                switch destination {
-                                case .groupList(let packID):
-                                    GroupListScene(packID: packID)
-                                case .itemList(let packID, let groupID):
-                                    ItemListScene(packID: packID, groupID: groupID)
-                                case .itemEdit(let packID, let groupID, let itemID, let sort):
-                                    ItemEditScene(packID: packID, groupID: groupID, itemID: itemID, sort: sort)
-                                case .itemSortList(let packID, let sort):
-                                    ItemSortListScene(packID: packID, sort: sort)
+                    VStack(spacing: 0) {
+                        // 画面遷移で広告を読み直さないよう、ステータスバー直下に固定する
+                        HeaderBannerView()
+
+                        NavigationStack(path: $navigationStore.path) {
+                            PackListView()
+                                .navigationDestination(for: AppDestination.self) { destination in
+                                    switch destination {
+                                    case .groupList(let packID):
+                                        GroupListScene(packID: packID)
+                                    case .itemList(let packID, let groupID):
+                                        ItemListScene(packID: packID, groupID: groupID)
+                                    case .itemEdit(let packID, let groupID, let itemID, let sort):
+                                        ItemEditScene(packID: packID, groupID: groupID, itemID: itemID, sort: sort)
+                                    case .itemSortList(let packID, let sort):
+                                        ItemSortListScene(packID: packID, sort: sort)
+                                    }
                                 }
-                            }
+                        }
                     }
                     .onAppear {
                         // ModelContextにHistoryServiceを接続してUndo/Redoを反映させる

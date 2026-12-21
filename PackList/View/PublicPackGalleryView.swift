@@ -148,30 +148,29 @@ struct PublicPackGalleryView: View {
     }()
 
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 0) {
-                controlBar
-                Divider()
-                listContent
-                // フッターのバナー広告。パック一覧の上部と同じ帯にして、
-                // 広告面がアプリのUIと地続きに見えないようにする。
-                // 詳細シートには広告を置かないので、この1本だけを出しっぱなしにする
-                // （出し入れするとバナーが作り直されて再リクエストが飛ぶため）
-                // （スクショ撮影時の非表示は HeaderBannerView 側で行う）
-                HeaderBannerView(placement: .bottom)
-                // ※ 一覧の中身はスクショ時も実サーバから取得する（管理者が公開したサンプルを表示）
-            }
-            .background(Color(.systemGroupedBackground))
-            .navigationTitle(Text("public.pack.gallery.title"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) {
-                    Button { dismiss() } label: {
-                        Image(systemName: "chevron.down")
-                            .imageScale(.large)
-                            .symbolRenderingMode(.hierarchical)
+        VStack(spacing: 0) {
+            // 公開パックのシートでも操作ボタンの上に広告を固定する
+            HeaderBannerView()
+
+            NavigationStack {
+                VStack(spacing: 0) {
+                    controlBar
+                    Divider()
+                    listContent
+                    // ※ 一覧の中身はスクショ時も実サーバから取得する（管理者が公開したサンプルを表示）
+                }
+                .background(Color(.systemGroupedBackground))
+                .navigationTitle(Text("public.pack.gallery.title"))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .navigationBarLeading) {
+                        Button { dismiss() } label: {
+                            Image(systemName: "chevron.down")
+                                .imageScale(.large)
+                                .symbolRenderingMode(.hierarchical)
+                        }
+                        .accessibilityIdentifier("publicGallery_close") // スクショ撮影で閉じるのに使う
                     }
-                    .accessibilityIdentifier("publicGallery_close") // スクショ撮影で閉じるのに使う
                 }
             }
         }

@@ -491,21 +491,8 @@ final class RewardedInterstitialAdLoader: NSObject, ObservableObject, FullScreen
     }
 }
 
-/// 画面の端に敷く 320×50 のバナー帯。
-/// Vitalin（体調メモ）・Nenrin（年輪）と同じく、1画面に1本だけ置く。
-/// パック一覧はヘッダー直下（.top）、シート類は下端（.bottom）に使う。
+/// ナビゲーションの上に固定する 320×50 の広告帯
 struct HeaderBannerView: View {
-    /// 帯を画面のどちら側に敷くか。区切り線を出す辺がこれで決まる
-    enum Placement {
-        /// 画面上部（区切り線は帯の下端）
-        case top
-        /// 画面下部（区切り線は帯の上端）
-        case bottom
-    }
-
-    /// 帯の向き。既定はパック一覧と同じ上部
-    var placement: Placement = .top
-
     /// 縦方向の余裕。.compact は iPhone 横向きのように画面が低い状態を指す
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
@@ -521,7 +508,6 @@ struct HeaderBannerView: View {
 
     var body: some View {
         // fastlane snapshot 撮影時は広告を出さない（App Store スクショに広告を映さない）。
-        // safeAreaInset のインセットが確定するよう高さ0の実体を返す
         if SnapshotSupport.isRunningSnapshot {
             Color.clear.frame(height: 0)
         } else {
@@ -543,16 +529,19 @@ struct HeaderBannerView: View {
         verticalSizeClass == .compact
     }
 
-    /// 高さが足りないときは高さ0にして safeAreaInset ごと畳む。
-    /// 50pt＋上下余白の帯が、低い画面では一覧を大きく圧迫するため。
+    /// 高さが足りないときは広告帯を高さ0に畳む
+    /// 50pt＋下余白の帯が、低い画面では一覧を大きく圧迫するため。
     ///
     /// バナー自体は破棄せず畳むだけにする。作り直すと再リクエストが飛び、
     /// 回転を往復するたびに無効トラフィックとみなされ得るため。
     private var heightAwareBody: some View {
-        bannerBody
+        ViewThatFits(in: .horizontal) {
+            // 分割表示で広告幅を確保できないときは帯ごと省く
+            bannerBody
+            Color.clear.frame(height: 0)
+        }
             .frame(height: isHeightConstrained ? 0 : nil)
             .opacity(isHeightConstrained ? 0 : 1)
-            .clipped()
             // 畳んでいる間は広告に触れないようにする
             .allowsHitTesting(!isHeightConstrained)
             .accessibilityHidden(isHeightConstrained)
@@ -591,30 +580,15 @@ struct HeaderBannerView: View {
         // 広告と再試行表示の領域を一致させる
         .frame(width: 320, height: 50)
         .frame(maxWidth: .infinity)
-        // 上下のタップできる要素（ヘッダーのボタン・パック行）との間を空ける。
-        // 誤タップを防ぐだけでなく、広告がアプリの操作面と地続きに
-        // 見えないようにするためにも要る
-        // （Vitalinで間隔が狭く誤タップを招くとして配信停止された経緯を踏まえた対応）
-        .padding(.vertical, 20)
-        // 広告の載る面だけ地を一段沈め、アプリのUIではないと分かるようにする。
-        // 角丸や左右余白を付けるとアプリのカードに見えてしまうため、
-        // 画面端まで届く帯にし、コンテンツ側の区切り線だけで面を分ける
-        .background(AdBandNoiseBackground())
-        .overlay(alignment: dividerAlignment) {
-            // 広告帯とコンテンツの境に引く区切り線。面の境界だけを示す細さに留める
-            Rectangle()
-                .fill(Color.secondary.opacity(0.15))
-                .frame(height: 0.5)
+        // 下の操作ボタンとの間に誤タップ防止の余白を確保する
+        .padding(.bottom, 16)
+        .background {
+            // 広告本体は安全領域に収め、背景だけをステータスバーの背後まで延ばす
+            AdBandNoiseBackground()
+                .ignoresSafeArea(edges: .top)
         }
-    }
-
-    /// 区切り線を引く辺。コンテンツと接する側にだけ線を出す
-    private var dividerAlignment: Alignment {
-        switch placement {
-        case .top:
-            return .bottom
-        case .bottom:
-            return .top
+        .overlay(alignment: .bottom) {
+            Divider().accessibilityHidden(true)
         }
     }
 
