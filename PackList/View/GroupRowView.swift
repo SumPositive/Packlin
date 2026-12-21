@@ -145,7 +145,7 @@ struct GroupRowView: View {
                 }
                 .padding(.leading, nameIndent)
             }
-            // 進み具合のバー（行の最後。下線のすぐ上に置き、グループの区切りを分かりやすくする。パックの行と同じ）
+            // 進み具合のバー（行の最後に置き、グループの区切りを分かりやすくする。パックの行と同じ）
             progressBar
 
             // DEBUG Line
@@ -162,7 +162,7 @@ struct GroupRowView: View {
         //.contentShape(Rectangle()) // 全体をタップ可能領域にする
         .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))// List標準余白を無くす
         // 見出し（アイテム一覧の上のグループ）は、ごく薄く上から下へ濃くなる塗りにして見出しらしく見せる
-        .background(isHeader ? AnyShapeStyle(palette.header.gradient) : AnyShapeStyle(COLOR_ROW_BACK))
+        .background(isHeader ? AnyShapeStyle(palette.header.gradient) : AnyShapeStyle(.clear))
         .background(
             // Row本体に置くとRowサイズが固定化されてしまうため
             GeometryReader { geo in
@@ -175,14 +175,6 @@ struct GroupRowView: View {
                     }
             }
         )
-        .overlay(alignment: .bottom) {
-            if !isHeader {
-                COLOR_LIST_SEPARATOR
-                    .frame(height: LIST_SEPARATOR_THICKNESS)
-                    .ignoresSafeArea(edges: .horizontal)
-                    .padding(.horizontal, LIST_SEPARATOR_INSET)
-            }
-        }
     }
 
 }
@@ -212,11 +204,11 @@ private extension GroupRowView {
         let progress = self.progress
         if 0 < progress.total {
             RowProgressBar(progress: progress,
-                           trackColor: isHeader ? COLOR_ROW_BACK : COLOR_ROW_GROUP)
-                // 下線と同じ幅にそろえる（行の余白の内側にあるので、その分を差し引く）
-                // 見出し行には下線が無いが、ふつうの行と同じ幅にする
-                .padding(.leading, LIST_SEPARATOR_INSET - rowLeadingPadding)
-                .padding(.trailing, LIST_SEPARATOR_INSET - rowTrailingPadding)
+                           trackColor: isHeader ? COLOR_ROW_BACK : nil)
+                // 行の余白の内側にあるので、その分を差し引く
+                // 見出し行も、ふつうの行と同じ幅にする
+                .padding(.leading, ROW_PROGRESS_INSET - rowLeadingPadding)
+                .padding(.trailing, ROW_PROGRESS_INSET - rowTrailingPadding)
                 // 名前・メモとの間を少し空ける（数値の文字の分だけ高さが増えるので、控えめにする）
                 .padding(.top, 4)
         }

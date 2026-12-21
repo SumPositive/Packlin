@@ -271,7 +271,7 @@ struct ItemSortListView: View {
                                 .buttonStyle(.plain)
                                 .listRowSeparator(.hidden)
                                 .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 8))
-                                .listRowBackground(COLOR_ROW_BACK)
+                                .listRowBackground(Rectangle().fill(palette.rowStyle))
                             }
                         }
                         // 指定順だけドラッグで並べ替える（ほかの条件はソート結果なので動かせない）
@@ -282,7 +282,7 @@ struct ItemSortListView: View {
                             RemainingOnlyNote(filter: remainingFilter, hasRemaining: !filteredItems.isEmpty)
                                 .listRowSeparator(.hidden)
                                 .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 8))
-                                .listRowBackground(COLOR_ROW_BACK)
+                                .listRowBackground(Color.clear)
                         }
 
                         // タグ式はグループ一覧が無いので、ここからアイテムを追加する
@@ -298,7 +298,7 @@ struct ItemSortListView: View {
                             .opacity(isBulkMode || !pack.canAddItems() ? 0.45 : 1.0)
                             .listRowSeparator(.hidden)
                             .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 8))
-                            .listRowBackground(COLOR_ROW_BACK)
+                            .listRowBackground(Color.clear)
                             // 高さは AppendAtEndRowView 内側の padding(.vertical, 8) で自動調整される
                             .environment(\.defaultMinListRowHeight, 0)
                         }

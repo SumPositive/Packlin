@@ -86,6 +86,7 @@ struct PackListView: View {
                             .id(pack.id)
                             .listRowSeparator(.hidden)
                             .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
+                            .listRowBackground(Rectangle().fill(palette.rowStyle))
                         }
                         .onMove(perform: movePack)
 
@@ -95,6 +96,7 @@ struct PackListView: View {
                         }
                         .listRowSeparator(.hidden)
                         .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
+                        .listRowBackground(Color.clear)
                         // 高さは AppendAtEndRowView 内側の padding(.vertical, 8) で自動調整される
                         .environment(\.defaultMinListRowHeight, 0)
                     }
@@ -109,7 +111,7 @@ struct PackListView: View {
                 // スクロール位置表示は全画面で出さない
                 .scrollIndicators(.hidden)
                 .listRowSeparator(.hidden)
-                // 区切り線は、Rowの.overlayで表示している
+                // 行の区切りはセルのグラデーションで見せる
                 .padding(.horizontal, 0)
                 .onChange(of: scrollTargetPackID) { _, _ in
                     scrollToNewPackIfReady(scrollProxy)

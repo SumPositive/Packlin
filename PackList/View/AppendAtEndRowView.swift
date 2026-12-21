@@ -80,11 +80,6 @@ struct AppendAtEndRowView: View {
             Color.clear
                 .frame(height: APPEND_AT_END_ROW_TOP_GAP)
         }
-        .background(COLOR_ROW_BACK)
-        .overlay(alignment: .bottom) {
-            COLOR_LIST_SEPARATOR
-                .frame(height: LIST_SEPARATOR_THICKNESS)
-        }
     }
 
     /// カプセルで囲む追加ボタン。左の「まとめて操作」と同じ文字の大きさ・余白にして高さと見た目を揃える

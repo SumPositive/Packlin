@@ -112,7 +112,7 @@ struct ItemListView: View {
                             .id(item.id)
                             .listRowSeparator(.hidden)
                             .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
-                            .listRowBackground(COLOR_ROW_BACK)
+                            .listRowBackground(Rectangle().fill(palette.rowStyle))
                         }
                         .onMove(perform: moveItem)
 
@@ -123,7 +123,7 @@ struct ItemListView: View {
                         .opacity(isBulkMoveMode || !pack.canAddItems() ? 0.45 : 1.0)
                         .listRowSeparator(.hidden)
                         .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
-                        .listRowBackground(COLOR_ROW_BACK)
+                        .listRowBackground(Color.clear)
                         // 高さは AppendAtEndRowView 内側の padding(.vertical, 8) で自動調整される
                         .environment(\.defaultMinListRowHeight, 0)
                     } header: {
@@ -147,7 +147,7 @@ struct ItemListView: View {
                 .background(palette.usesSystemColors ? Color.clear : palette.canvas)
                 // スクロール位置表示は全画面で出さない
                 .scrollIndicators(.hidden)
-                .listRowSeparator(.hidden) // 区切り線は、Rowの.overlayで表示している
+                .listRowSeparator(.hidden)
                 .padding(.horizontal, 8)
                 .environment(\.defaultMinListRowHeight,
                              rowTextLines.usesExtraSmallItemRow

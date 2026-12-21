@@ -125,7 +125,7 @@ struct PackRowView: View {
                 }
                 .padding(.leading, nameIndent)
             }
-            // 進み具合のバー（行の最後。下線のすぐ上に置き、パックの区切りを分かりやすくする）
+            // 進み具合のバー（行の最後に置き、パックの区切りを分かりやすくする）
             progressBar
 
             // DEBUG Line
@@ -137,7 +137,6 @@ struct PackRowView: View {
         // 行コンテナの上下余白を文字サイズに合わせて広げる（大: 12pt、特大: 16pt）
         .padding(.vertical, appRowVerticalPadding(fontScale))
         .padding(.horizontal, rowHorizontalPadding)
-        .background(COLOR_ROW_BACK)
         .background(
             // Row本体に置くとRowサイズが固定化されてしまうため
             GeometryReader { geo in
@@ -150,13 +149,6 @@ struct PackRowView: View {
                     }
             }
         )
-        .overlay(alignment: .bottom) {
-            // 独自の下線
-            COLOR_LIST_SEPARATOR
-                .frame(height: LIST_SEPARATOR_THICKNESS)
-                .ignoresSafeArea(edges: .horizontal)
-                .padding(.horizontal, LIST_SEPARATOR_INSET)
-        }
         .swipeActions(edge: .trailing, allowsFullSwipe: false) { // 左スワイプ・アクション（フルスワイプ即削除を無効化）
             // パック削除（ワンタップでのみ削除されるようにして事故を防ぐ）
             Button {
@@ -237,8 +229,8 @@ private extension PackRowView {
         let progress = self.progress
         if 0 < progress.total {
             RowProgressBar(progress: progress)
-                // 下線と同じ幅にそろえる（行の余白の内側にあるので、その分を差し引く）
-                .padding(.horizontal, LIST_SEPARATOR_INSET - rowHorizontalPadding)
+                // 行の余白の内側にあるので、その分を差し引く
+                .padding(.horizontal, ROW_PROGRESS_INSET - rowHorizontalPadding)
                 // 名前・重量・メモとの間を少し空ける（数値の文字の分だけ高さが増えるので、控えめにする）
                 .padding(.top, 4)
         }

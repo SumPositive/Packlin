@@ -35,9 +35,8 @@ let APP_WIDTH_MAX : CGFloat = 9999     // Free
 let APP_HEIGHT_MIN : CGFloat = 150     // 最小（入力行と履歴1行が見える）
 let APP_HEIGHT_MAX : CGFloat = 9999    // Free
 
-// 行の下線太さ
-let LIST_SEPARATOR_THICKNESS: CGFloat = 0.5 // List区切り線の太さ
-let LIST_SEPARATOR_INSET: CGFloat = 50 // パック・グループ行の下線の左右の余白（行の端から）。進み具合のバーもこの幅にそろえる
+let LIST_SEPARATOR_THICKNESS: CGFloat = 0.5 // フッターの境界線の太さ
+let ROW_PROGRESS_INSET: CGFloat = 50 // パック・グループ行の進み具合のバーの左右の余白（行の端から）
 // 操作ヘッダーはパンくずの有無と文字サイズで高さを決める
 let APP_HEADER_HEIGHT : CGFloat =  44.0  // （標準・自動、パンくずなし）
 let APP_HEADER_HEIGHT_LARGE : CGFloat =  52.0  // （大、パンくずなし）
@@ -207,7 +206,7 @@ let COLOR_ROW_GROUP: Color = Color(UIColor { traitCollection in
         return .systemGray6
     }
 })
-// 行の下線色（ほんのり青みのある薄いグレー。黒・白の線より行のまとまりが柔らかく見える）
+// フッターの境界線の色（ほんのり青みのある薄いグレー）
 let COLOR_LIST_SEPARATOR: Color = Color(UIColor { traitCollection in
     if traitCollection.userInterfaceStyle == .dark {
         return UIColor(red: 0.70, green: 0.78, blue: 0.95, alpha: 0.26)

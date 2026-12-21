@@ -62,6 +62,23 @@ struct PacklinPalette: Equatable {
         usesSystemColors ? AnyShapeStyle(Material.thin) : AnyShapeStyle(header)
     }
 
+    // 一覧のセルは上4割を地の色、下6割を同系色へ変える。数量カプセルが埋もれないよう header より淡く止める
+    // 標準のライトは白から淡いグレー、ダークは黒から濃いグレーにする
+    var rowStyle: AnyShapeStyle {
+        let top = usesSystemColors ? COLOR_ROW_BACK : .white
+        let bottom = usesSystemColors ? Color(.systemGray5) : canvas.mix(with: header, by: 0.5)
+        // 地の色からゆっくり濃くなり、グラデーションの残り1/3で急に濃くなるよう、3乗のカーブに沿って色を置く
+        let stops = (0...6).map { step in
+            let progress = Double(step) / 6
+            return Gradient.Stop(color: top.mix(with: bottom, by: pow(progress, 3)),
+                                 location: 0.4 + progress * 0.6)
+        }
+        return AnyShapeStyle(LinearGradient(stops: stops, startPoint: .top, endPoint: .bottom))
+    }
+
+    // ダーク以外は、セル下端の色に埋もれないよう進み具合のバーの下地を白くする
+    var rowProgressTrack: Color { isDark ? COLOR_ROW_GROUP : .white }
+
     var headerTint: Color { usesSystemColors ? .primary : action }
     var tagText: Color { usesSystemColors ? COLOR_TAG_TEXT : tag }
     var filledQuantity: Color {

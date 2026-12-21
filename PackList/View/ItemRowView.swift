@@ -290,7 +290,6 @@ struct ItemRowView: View {
         .padding(.leading, 0)
         .transition(.move(edge: .top).combined(with: .opacity))
         //.contentShape(Rectangle()) // 全体をタップ可能領域にする
-        .background(COLOR_ROW_BACK)
         .background(
             // Row本体に置くとRowサイズが固定化されてしまうため
             GeometryReader { geo in
@@ -303,13 +302,6 @@ struct ItemRowView: View {
                     }
             }
         )
-        .overlay(alignment: .bottom) {
-            COLOR_LIST_SEPARATOR
-                .frame(height: LIST_SEPARATOR_THICKNESS)
-                .ignoresSafeArea(edges: .horizontal)
-                .padding(.leading, 50)
-                .padding(.trailing, 30)
-        }
         .swipeActions(edge: .trailing, allowsFullSwipe: false) { // 左スワイプ・アクション（フルスワイプ即削除を無効化）
             if !isBulkMoveMode {
                 // 選択モード中はスワイプ操作より選択操作を優先する

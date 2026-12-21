@@ -127,6 +127,7 @@ struct GroupListView: View {
                             .buttonStyle(.plain)
                             .listRowSeparator(.hidden)
                             .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
+                            .listRowBackground(Rectangle().fill(palette.rowStyle))
                             // 行のトップレベルでスワイプ操作を受け付けるようにする
                             .swipeActions(edge: .trailing, allowsFullSwipe: false) { // 左スワイプ・アクション（全スワイプ即削除を避ける）
                                 // グループ削除（行コンテナで定義してスワイプ無効化を防ぐ＋フルスワイプ事故を防止）
@@ -164,6 +165,7 @@ struct GroupListView: View {
                         .opacity(pack.canAddRegularGroup ? 1 : 0.45)
                         .listRowSeparator(.hidden)
                         .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
+                        .listRowBackground(Color.clear)
                         // 高さは AppendAtEndRowView 内側の padding(.vertical, 8) で自動調整される
                         .environment(\.defaultMinListRowHeight, 0)
                     }
@@ -177,7 +179,7 @@ struct GroupListView: View {
                 .environment(\.defaultMinListRowHeight, 0)
                 // スクロール位置表示は全画面で出さない
                 .scrollIndicators(.hidden)
-                .listRowSeparator(.hidden) // 区切り線は、Rowの.overlayで表示している
+                .listRowSeparator(.hidden)
                 //.navigationTitle(pack.name.placeholderText("新しいパック"))
                 .navigationBarBackButtonHidden(true)
                 //.toolbar(.hidden, for: .navigationBar)

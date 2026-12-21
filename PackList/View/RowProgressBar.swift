@@ -2,7 +2,7 @@
 //  RowProgressBar.swift
 //  PackList
 //
-//  パック・グループ行の最後（下線のすぐ上）に出す、細い進み具合のバー
+//  パック・グループ行の最後に出す、細い進み具合のバー
 //  必要数のあるアイテムのうち「チェック済み、または必要数を満たした」ものの割合を出す
 //  色：途中は緑、完了（全部充足、または全部チェック済み）でテーマの操作色
 //
@@ -34,8 +34,8 @@ struct RowProgress {
 struct RowProgressBar: View {
     @Environment(\.packlinPalette) private var palette
     let progress: RowProgress
-    /// 線の下地の色（置く場所の背景に合わせる）
-    var trackColor: Color = COLOR_ROW_GROUP
+    /// 線の下地の色（置く場所の背景に合わせる）。省略時は一覧の行に合わせた配色の色
+    var trackColor: Color? = nil
 
     private var tint: Color {
         progress.isComplete ? palette.action : Color(.systemGreen)
@@ -68,7 +68,7 @@ struct RowProgressBar: View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
                 Capsule()
-                    .fill(trackColor)
+                    .fill(trackColor ?? palette.rowProgressTrack)
                 Capsule()
                     .fill(tint)
                     // 1件でも進んでいれば、丸い端が見える最小幅を確保する
