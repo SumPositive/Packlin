@@ -54,14 +54,19 @@ struct PackImporter {
     /// - バックアップ復元は既存データを失わないよう全件保持するので、ここを通さない
     /// - 通常グループは APP_MAX_PART_ROWS 件まで（タグ式グループは別枠）、アイテムはパック全体で APP_MAX_PACK_ITEMS 個まで
     static func validateLimits(of dto: PackJsonDTO, plan: UsagePlan = .free) throws {
+        try validateGroups(of: dto)
+        // プレミアムではパック単位のアイテム上限も設けない
+        if plan != .plus && APP_MAX_PACK_ITEMS < dto.importedItemCount {
+            throw PackImportLimitError.tooManyItems
+        }
+    }
+
+    // プレビューでは構造だけを確認し、利用枠は保存方法が決まったときに確認する
+    static func validateGroups(of dto: PackJsonDTO) throws {
         // タグ式グループの印は、取り込み時と同じく最初の1つだけを別枠にする
         let tagModeGroupCount = dto.groups.contains { $0.isTagModeGroup == true } ? 1 : 0
         if APP_MAX_PART_ROWS < dto.groups.count - tagModeGroupCount {
             throw PackImportLimitError.tooManyGroups
-        }
-        // プレミアムではパック単位のアイテム上限も設けない
-        if plan != .plus && APP_MAX_PACK_ITEMS < dto.importedItemCount {
-            throw PackImportLimitError.tooManyItems
         }
     }
 

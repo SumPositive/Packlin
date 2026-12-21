@@ -23,6 +23,8 @@ private struct PublicPackLinkAlert: Identifiable {
 struct AppMain: App {
 
     @Environment(\.scenePhase) private var scenePhase
+    // 外部AIから受け取ったファイルをプレビューへ渡す
+    @StateObject private var externalInbox = ExternalPackInbox()
     @StateObject private var navigationStore = NavigationStore()
     /// ChatGPT生成で利用するクレジット残高。アプリ全体で共有するためStateObject化
     @StateObject private var creditStore: CreditStore
@@ -168,6 +170,9 @@ struct AppMain: App {
                             context.undoManager = UndoStackManager(context: context, history: historyService)
                         }
                     }
+                    .sheet(isPresented: $externalInbox.showingFile) {
+                        ExternalPackSheet()
+                    }
                     .modelContainer(container)
                     // 購入の確認と、承認待ち・返金の監視を並行して行う
                     .task { await UsagePlanStore.shared.observePurchases() }
@@ -214,7 +219,12 @@ struct AppMain: App {
             .appFontScale(fontScale)
             // カスタムURL経由でも同じ公開パック取込処理へ渡す
             .onOpenURL { url in
-                handlePublicPackURL(url)
+                // ファイル共有と既存の公開パック用リンクを分ける
+                if url.isFileURL {
+                    externalInbox.open(url)
+                } else {
+                    handlePublicPackURL(url)
+                }
             }
             // Universal Linkから渡されたWeb URLを受け取る
             .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
@@ -238,6 +248,7 @@ struct AppMain: App {
                 )
             }
         }
+        .environmentObject(externalInbox)
         .environmentObject(creditStore)
         .environmentObject(historyService)
         // NavigationStackのパスを共有し、画面入れ替え制御を全画面で行えるようにする

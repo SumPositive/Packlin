@@ -28,6 +28,7 @@ struct PackEditView: View {
     @State private var nameIsFocused: Bool = false
     @State private var memoIsFocused: Bool = false
 
+    @State private var showExternalAI = false
     @State private var shareURL: URL?
     @State private var isPresentingShare = false
     @State private var isTogglingCheck = false
@@ -172,6 +173,14 @@ struct PackEditView: View {
                         // 公開保存（分類方式の下に置く。以前は右上のツールバー）
                         publishRow
                     }
+
+                    // 元のパックから外部AIへ渡す依頼を準備する
+                    Button { showExternalAI = true } label: {
+                        Label("external.edit", systemImage: "wand.and.stars")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .disabled(isTogglingCheck)
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 12)
@@ -213,6 +222,9 @@ struct PackEditView: View {
         // 中身ぴったりの高さで開き、収まらないときだけハンドルを出して全画面へ引き上げられるようにする
         .presentationDetents(sheetDetents)
         .presentationDragIndicator(isSheetOverflowing ? .visible : .hidden)
+        .sheet(isPresented: $showExternalAI) {
+            ExternalPackSheet(pack: pack).appFontScale(fontScale)
+        }
         .sheet(isPresented: $isPresentingShare, onDismiss: cleanupShareResource) {
             if let shareURL {
                 // パックファイルを標準共有シートへ渡す

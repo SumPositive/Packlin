@@ -23,6 +23,7 @@ struct PackListView: View {
     @State private var editingPack: M1Pack?
     @State private var popupAnchor: CGPoint?
     @State private var isShowSetting: Bool = false
+    @State private var showExternalAI = false
     @State private var isShowAiCreateSheet: Bool = false
     @State private var isShowingPackAddPopover = false
     @State private var isShowPublicGallery = false
@@ -165,12 +166,7 @@ struct PackListView: View {
 
                     Spacer(minLength: 0)
 
-                    // タイトル表示は見出しとして常に同じ大きさで見せたいので、Dynamic Typeの拡大縮小に左右されない固定サイズを指定
-                    Text("app.title")
-                        .font(.system(size: 15))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.75)
-                        .layoutPriority(1)
+                    ScreenHeaderTitle(title: "app.title")
                     ScreenHelpButton(page: .packs)
 
                     Spacer(minLength: 0)
@@ -218,6 +214,10 @@ struct PackListView: View {
                                 GALogger.log(.feature_use(name: "ai_create", source: "pack_list_add_popover", detail: "pack"))
                                 isShowAiCreateSheet = true
                             },
+                            onExternalAI: {
+                                isShowingPackAddPopover = false
+                                showExternalAI = true
+                            },
                             onManual: {
                                 isShowingPackAddPopover = false
                                 // これまで通り自分で項目を入力して作成するパターン
@@ -260,6 +260,10 @@ struct PackListView: View {
                 .preferredColorScheme(settingSheetColorScheme)
                 .presentationDetents([.height(SettingView_HEIGHT), .large])
                 .presentationDragIndicator(.visible)
+        }
+        // 自分のAIを使う方法は利用券の残高を問わない
+        .sheet(isPresented: $showExternalAI) {
+            ExternalPackSheet().appFontScale(fontScale)
         }
         // AI新規作成メニューから遷移するシート
         .sheet(isPresented: $isShowAiCreateSheet) {
@@ -404,6 +408,7 @@ private struct PackAddPopoverView: View {
     let fontScale: FontScale
     let showsChappy: Bool
     let onChappy: () -> Void
+    let onExternalAI: () -> Void
     let onManual: () -> Void
     let onPublicGallery: () -> Void
 
@@ -425,6 +430,9 @@ private struct PackAddPopoverView: View {
                 action: onManual
             )
 
+            Divider()
+
+            optionButton(title: "external.create", systemImage: "wand.and.stars", action: onExternalAI)
             Divider()
 
             // 公開パックから取得するフローへ誘導

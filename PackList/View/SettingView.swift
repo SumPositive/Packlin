@@ -1010,7 +1010,6 @@ struct SettingView: View {
         @State private var isInsertionPositionExpanded = false
         @State private var isEditLayoutExpanded = false
         @State private var isStockTermExpanded = false
-        @State private var showFontScaleHelp = false  // 文字サイズのヘルプシート表示有無
 
         /// 以前「標準／大／特大」を選んだ人だけ、戻せるよう選択肢を残す（Deferin・Calclin と同じ方式）
         /// 文字サイズを変えると画面ごと作り直されて @State が初期化されるため、
@@ -1085,10 +1084,8 @@ struct SettingView: View {
                                 Image(systemName: "textformat.size")
                                     .symbolRenderingMode(.hierarchical)
                             }
-                            // 説明が長いので、項目名の右の (?) からシートで読ませる
-                            HelpQuestionButton(accessibilityLabel: "font.size") {
-                                showFontScaleHelp = true
-                            }
+                            // タグと同じ項目別ヘルプを開く
+                            ScreenHelpButton(page: .fontSize, isInline: true)
                         }
                     } control: {
                         // 「自動」の人には選択肢の代わりに、システム設定で変えられることを示す
@@ -1119,10 +1116,7 @@ struct SettingView: View {
                     }
                 }
                 .zIndex(isFontScaleExpanded ? 63 : 0)
-                .helpTextSheet(isPresented: $showFontScaleHelp,
-                               text: "help.font.size",
-                               link: fontScaleSystemNote,
-                               fontScale: fontScale)
+
 
                 // 行の表示行数を切り替える
                 AZAdaptiveControlRow {

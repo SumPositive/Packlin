@@ -263,9 +263,10 @@ struct GroupListView: View {
                         .frame(maxWidth: 55)
                         .padding(.horizontal, 4)
 
-                        Spacer()
+                        Spacer(minLength: 0)
+                        ScreenHeaderTitle(title: "group.list")
                         ScreenHelpButton(page: .groups(showsChappy: creditStore.canUseChappy))
-                        Spacer()
+                        Spacer(minLength: 0)
 
                         // Redoボタン
                         Button {

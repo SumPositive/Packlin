@@ -6,10 +6,40 @@ enum ScreenHelpPage {
     case packEdit(usesNewLayout: Bool)
     case groupEdit(usesNewLayout: Bool)
     case tags
+    case fontSize
+    case externalAI(editing: Bool)
     case groups(showsChappy: Bool)
     case items
     case browse(isTagMode: Bool, options: [ItemSortOption])
     case edit(usesDial: Bool, usesNewLayout: Bool)
+
+    // 画面名または項目名をヘルプシートのタイトルにする
+    var screenTitle: LocalizedStringKey {
+        switch self {
+        case .packs: "pack.list"
+        case .groups: "group.list"
+        case .items, .browse: "item.list"
+        case .edit: "item.edit"
+        case .packEdit: "edit.pack"
+        case .groupEdit: "edit.group"
+        case .tags: "tags"
+        case .fontSize: "font.size"
+        case .externalAI(let editing): editing ? "external.edit" : "external.create"
+        }
+    }
+}
+
+// 初期画面と同じ15ptで画面名を1行に収め、隣のヘルプボタンの幅を確保する
+struct ScreenHeaderTitle: View {
+    let title: LocalizedStringKey
+
+    var body: some View {
+        Text(title)
+            .font(.system(size: 15))
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
+            .layoutPriority(1)
+    }
 }
 
 struct ScreenHelpButton: View {
@@ -22,7 +52,7 @@ struct ScreenHelpButton: View {
     var body: some View {
         Group {
             if isInline {
-                HelpQuestionButton(accessibilityLabel: "screen.help") { showsHelp = true }
+                HelpQuestionButton(accessibilityLabel: page.screenTitle) { showsHelp = true }
             } else {
                 Button {
                     showsHelp = true
@@ -55,11 +85,16 @@ private struct ScreenHelpSheet: View {
             List {
                 topics
             }
+            // タグを含めてすべてのヘルプでタイトル下の余白をそろえる
+            .contentMargins(.top, 4, for: .scrollContent)
             // ヘルプのカード間にも選択中の背景色を使う
             .scrollContentBackground(palette.usesSystemColors ? .automatic : .hidden)
             .background(palette.usesSystemColors ? Color.clear : palette.canvas)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text(page.screenTitle).font(.headline).lineLimit(1).minimumScaleFactor(0.75)
+                }
                 ToolbarItem(placement: .cancellationAction) {
                     Button { dismiss() } label: {
                         Image(systemName: "chevron.down")
@@ -78,7 +113,15 @@ private struct ScreenHelpSheet: View {
                 row("case", "packs.gather.everything.bag.backpack")
             }
             topic("guide.pack.create") {
-                row("guide.pack.create.step") { PackAddIcon() }
+                row("guide.pack.create.intro") { PackAddIcon() }
+                // 追加メニュー（PackAddPopoverView）と同じ記号を使い、導入文の下にインデントして並べる
+                VStack(alignment: .leading, spacing: 0) {
+                    row("hand.tap", "guide.pack.create.manual")
+                    // 外部AIは旧チャッピーの利用券なしでも使える
+                    row("wand.and.stars", "guide.pack.create.ai")
+                    row(sfSymbolName("square.and.arrow.down.on.square", fallback: "square.and.arrow.down"), "guide.pack.create.public")
+                }
+                .padding(.leading, 20)
                 row("guide.pack.append") { PackAddIcon() }
             }
             topic("guide.pack.rename") {
@@ -124,10 +167,15 @@ private struct ScreenHelpSheet: View {
             status
         case .packEdit(let usesNewLayout):
             editorTopics(isPack: true, usesNewLayout: usesNewLayout)
+            topic("external.edit") { row("wand.and.stars", "external.guide") }
         case .groupEdit(let usesNewLayout):
             editorTopics(isPack: false, usesNewLayout: usesNewLayout)
         case .tags:
             tagTopics
+        case .fontSize:
+            fontSizeTopics
+        case .externalAI(let editing):
+            externalTopics(editing: editing)
         case .items:
             itemIntroduction
             addItem
@@ -179,7 +227,7 @@ private struct ScreenHelpSheet: View {
     // タグ式はグループ一覧を経由しない
     private var backLabel: LocalizedStringKey? {
         switch page {
-        case .packs, .packEdit, .groupEdit, .tags: nil
+        case .packs, .packEdit, .groupEdit, .tags, .fontSize, .externalAI: nil
         case .groups, .browse(true, _): "back.packs"
         case .items, .browse(false, _): "back.groups"
         case .edit: "back.items"
@@ -224,6 +272,64 @@ private struct ScreenHelpSheet: View {
         }
         topic(isPack ? "guide.pack.delete" : "guide.group.delete") {
             row("trash", "guide.editor.delete")
+        }
+    }
+
+    // 外部AIの操作手順を、依頼から取り込みまで画面と同じ順に示す
+    @ViewBuilder private func externalTopics(editing: Bool) -> some View {
+        topic("external.request") {
+            row("square.and.pencil", editing ? "external.example.edit" : "external.example")
+            row("doc.on.doc", "external.help.send")
+            if editing { row("lock", "external.privacy") }
+        }
+        topic("external.reply") {
+            row("curlybraces", "external.help.json")
+            // 小さな画面でも横スクロールせずに読める短い例にする
+            Text(verbatim: ExternalPack.exampleJSON)
+                .font(.system(.footnote, design: .monospaced))
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(12)
+                .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 10))
+        }
+        topic("external.receive") {
+            row("doc.on.clipboard", "external.help.paste")
+            row("folder", "external.help.file")
+            if editing { row("arrow.triangle.2.circlepath", "external.help.edit") }
+        }
+        // 実際に回答を取り込めたサービスだけを載せる
+        if !ExternalPack.verifiedApps.isEmpty {
+            topic("external.help.verified") {
+                ForEach(ExternalPack.verifiedApps, id: \.self) { app in
+                    Text(verbatim: "・\(app)")
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                }
+                // 確認済みの一覧と、ほかのAIについての補足を分ける
+                Text("external.help.other")
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        topic("external.skill") {
+            row("shippingbox", "external.skill.hint")
+        }
+    }
+
+    // 設定アプリへのリンクを変更手順のすぐ下に置く
+    @ViewBuilder private var fontSizeTopics: some View {
+        topic("help.font.size.change") {
+            row("textformat.size", "help.font.size.intro")
+            row("gearshape", "help.font.size.steps")
+            Text(AttributedString(localized: "font.size.systemNote").underliningLinks())
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                .multilineTextAlignment(.trailing)
+        }
+        topic("help.font.size.larger") {
+            row("accessibility", "help.font.size.accessibility")
+        }
+        topic("help.font.size.follow") {
+            row("iphone", "help.font.size.auto")
         }
     }
 
@@ -328,7 +434,7 @@ private struct ScreenHelpSheet: View {
     // 一覧で使うマークと説明を一対一で対応させる
     @ViewBuilder private var status: some View {
         switch page {
-        case .packEdit, .groupEdit, .tags:
+        case .packEdit, .groupEdit, .tags, .fontSize, .externalAI:
             EmptyView()
         case .packs:
             topic("guide.pack.status") {

@@ -462,9 +462,10 @@ struct ItemEditView: View {
                     .frame(maxWidth: 55)
                     .padding(.horizontal, 4)
 
-                    Spacer()
+                    Spacer(minLength: 0)
+                    ScreenHeaderTitle(title: "item.edit")
                     ScreenHelpButton(page: .edit(usesDial: quantityUsesDial, usesNewLayout: usesNewEditLayout))
-                    Spacer()
+                    Spacer(minLength: 0)
                     
                     // Redo
                     Button {

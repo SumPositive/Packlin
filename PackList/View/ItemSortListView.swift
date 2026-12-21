@@ -363,9 +363,10 @@ struct ItemSortListView: View {
                         .frame(maxWidth: 55)
                         .padding(.horizontal, 4)
 
-                        Spacer()
+                        Spacer(minLength: 0)
+                        ScreenHeaderTitle(title: "item.list")
                         ScreenHelpButton(page: .browse(isTagMode: isTagMode, options: sortOptions))
-                        Spacer()
+                        Spacer(minLength: 0)
 
                         // Redo
                         Button {

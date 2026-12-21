@@ -24,10 +24,11 @@ struct BackupJsonDTO: Codable {
     }
 }
 
-struct PackJsonDTO: Codable {
+// AIへの依頼後に元の内容が変化していないか比較する
+struct PackJsonDTO: Codable, Equatable {
     /// グループやアイテム構造を内包するDTO
-    struct Group: Codable {
-        struct Item: Codable {
+    struct Group: Codable, Equatable {
+        struct Item: Codable, Equatable {
             /// JSONには含めないが、従来形式との互換性維持のために残しておく
             let id: M3Item.ID?
             /// 並び順はインポート時に採番するためオプショナルに変更
