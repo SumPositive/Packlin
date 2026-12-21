@@ -28,6 +28,7 @@ private enum PacklinDialSettings {
 
 /// 画面遷移用のアイテム編集ビュー
 struct ItemEditView: View {
+    @Environment(\.packlinPalette) private var palette
     let pack: M1Pack
     let group: M2Group
     @Bindable var item: M3Item
@@ -420,7 +421,7 @@ struct ItemEditView: View {
             }
             .appFontScale(fontScale)
         }
-        .background(COLOR_ROW_GROUP)
+        .background(palette.usesSystemColors ? COLOR_ROW_GROUP : palette.canvas)
         //.navigationTitle("アイテム編集")
         .navigationBarBackButtonHidden(true)
         //.navigationBarTitleDisplayMode(.inline)
@@ -508,12 +509,12 @@ struct ItemEditView: View {
             }
             // iPadマルチウィンドウ時の左上システムアイコンに隠れないよう、ヘッダー全体を右へ寄せる
             .padding(.leading, ipadWindowControlInset())
-            .tint(.primary)
+            .tint(palette.headerTint)
             .frame(height: headerHeight)
             .padding(.horizontal, headerHorizontalPadding)
             // ヘッダーの上下余白を控えめにして編集フォームを広く見せる
             .padding(.vertical, 3)
-            .background(.thinMaterial)
+            .background(palette.headerStyle)
             // タイトル・パンくずを「大」までで頭打ち
             .cappedAtLargeFontSize()
         }
@@ -583,7 +584,7 @@ struct ItemEditView: View {
             )
             .appFontScale(fontScale)
             .presentationDetents([.height(moveSheetHeight)])
-            .presentationBackground(Color(.systemGroupedBackground))
+            .presentationBackground(palette.canvas)
         }
         .sheet(isPresented: $isShowingDialSettings) {
             NavigationStack {
@@ -866,15 +867,15 @@ struct ItemEditView: View {
                             .fixedSize()
                     } icon: {
                         Image(systemName: checkStatusSymbol)
-                            // 未チェックの丸は、数量カプセルと同じ色（充足は青、不足はオレンジ）
+                            // 未チェックの丸は、数量カプセルと同じ色（充足はテーマ色、不足はオレンジ）
                             .foregroundStyle(item.check ? Color.white
-                                             : (item.isStockFilled ? QuantityCapsuleState.just : QuantityCapsuleState.under).foregroundStyle)
+                                             : (item.isStockFilled ? QuantityCapsuleState.just : QuantityCapsuleState.under).foregroundStyle(in: palette))
                             .contentTransition(.symbolEffect(.replace))
                     }
                     .font(.body.weight(.semibold))
                     .lineLimit(1)
                 }
-                // チェック済みは青で塗りつぶし、未チェックは枠だけにして、状態の違いをはっきりさせる
+                // チェック済みは操作色で塗りつぶし、未チェックは枠だけにして、状態の違いをはっきりさせる
                 .buttonStyle(CheckStateButtonStyle(isOn: item.check))
                 .accessibilityAddTraits(item.check ? .isSelected : [])
                 // 押したときの手応え（チェックを入れたときは少し強め）
@@ -938,8 +939,8 @@ struct ItemEditView: View {
         .controlSize(.large)
         .padding(.horizontal, contentHorizontalPadding)
         .padding(.vertical, 8)
-        .background(.thinMaterial)
-        // すりガラスの上端に細い線を引き、中身との境目を見せる
+        .background(palette.footerStyle)
+        // 操作帯の上端に細い線を引き、中身との境目を見せる
         .overlay(alignment: .top) {
             Rectangle()
                 .fill(Color(.separator))
@@ -1352,6 +1353,7 @@ struct ItemEditView: View {
 
 /// Popup用の簡易編集ビュー（数量のみ）
 struct ItemQuickEditView: View {
+    @Environment(\.packlinPalette) private var palette
     @Bindable var item: M3Item
 
     @Environment(\.modelContext) private var modelContext
@@ -1416,11 +1418,11 @@ struct ItemQuickEditView: View {
                     ForEach(item.tags, id: \.self) { tag in
                         Text(tag)
                             .font(.caption)
-                            .foregroundStyle(COLOR_TAG_TEXT)
+                            .foregroundStyle(palette.tagText)
                             .lineLimit(1)
                             .padding(.horizontal, 7)
                             .padding(.vertical, 2)
-                            .background(Capsule().fill(COLOR_TAG.opacity(0.16)))
+                            .background(Capsule().fill(palette.tagBackground))
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -1469,6 +1471,7 @@ struct ItemQuickEditView: View {
 // 数量 編集
 /// タグ式のアイテムシート（小さい状態）でも使うので private にしない
 struct ItemQuantityEditor: View {
+    @Environment(\.packlinPalette) private var palette
     @AppStorage(AppStorageKey.fontScale) private var fontScale: FontScale = .default
     @Bindable var item: M3Item
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -1558,13 +1561,10 @@ struct ItemQuantityEditor: View {
     /// 用意数の列（fields の並び：個重量・用意数・必要数）
     private let stockFieldIndex = 1
 
-    /// 用意数の列を囲む枠線の色
-    /// 増減ボタンの青を沈ませないよう、下地は敷かずに線だけで囲む（ダークでは淡すぎて見えないので少し濃くする）
-    private let stockColumnHighlight = Color(UIColor { traitCollection in
-        traitCollection.userInterfaceStyle == .dark
-            ? UIColor.systemBlue.withAlphaComponent(0.55)
-            : UIColor.systemBlue.withAlphaComponent(0.35)
-    })
+    // 用意数の列とステッパの強調色を揃える
+    private var stockColumnHighlight: Color {
+        palette.action.opacity(palette.isDark ? 0.55 : 0.35)
+    }
 
     /// 数量の数字。この画面でいちばん触る所なので、一段大きく太くする
     private var numberFont: Font {
@@ -1719,7 +1719,7 @@ struct ItemQuantityEditor: View {
                         .insetBy(dx: -4, dy: -5)
                     let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
                     shape
-                        // 上だけ淡く青を差し、下（増減ボタンのあたり）は透かしてボタンを沈ませない
+                        // 上だけ淡く色を差し、下（増減ボタンのあたり）は透かしてボタンを沈ませない
                         .fill(LinearGradient(colors: [stockColumnHighlight.opacity(0.22), .clear],
                                              startPoint: .top, endPoint: .center))
                         // 枠線も上を濃く、下へ向かって淡くする
@@ -1780,6 +1780,7 @@ struct ItemQuantityEditor: View {
 
 /// アイテム移動 設定シート
 struct ItemMoveSheetView: View {
+    @Environment(\.packlinPalette) private var palette
     let packs: [M1Pack]
     let itemName: String
     let fontScale: FontScale
@@ -1871,7 +1872,7 @@ struct ItemMoveSheetView: View {
             // スクロール位置表示は全画面で出さない
             .scrollIndicators(.hidden)
             .scrollContentBackground(.hidden)
-            .background(Color(.systemGroupedBackground))
+            .background(palette.canvas)
             //.listSectionSpacing(.compact)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -2000,6 +2001,7 @@ private struct CheckStateButtonStyle: ButtonStyle {
 /// （標準の長押し連続は始まるまでが長いので、自前で数える）
 /// 端の値では押せなくする
 private struct QuantityStepButtons: View {
+    @Environment(\.packlinPalette) private var palette
     /// 何の数か（個重量・在庫数・必要数）。見出しは別の要素なので、VoiceOver にはこちらで名前を渡す
     let title: LocalizedStringKey
     /// 単位（g・個）。VoiceOver で数のあとに読ませる
@@ -2014,18 +2016,9 @@ private struct QuantityStepButtons: View {
     /// 押したままにしてから、続けて増減を始めるまでの時間
     private let repeatDelay: Duration = .milliseconds(300)
 
-    /// 丸の下地。ダークでは淡すぎて見えないので濃くする
-    private let circleFill = Color(UIColor { traitCollection in
-        traitCollection.userInterfaceStyle == .dark
-            ? UIColor.systemBlue.withAlphaComponent(0.32)
-            : UIColor.systemBlue.withAlphaComponent(0.12)
-    })
-    /// 丸の上側（少し明るく濃くして、ふくらみを出す）
-    private let circleFillTop = Color(UIColor { traitCollection in
-        traitCollection.userInterfaceStyle == .dark
-            ? UIColor.systemBlue.withAlphaComponent(0.42)
-            : UIColor.systemBlue.withAlphaComponent(0.20)
-    })
+    // ダークでは下地を少し濃くする
+    private var circleFill: Color { palette.action.opacity(palette.isDark ? 0.32 : 0.12) }
+    private var circleFillTop: Color { palette.action.opacity(palette.isDark ? 0.42 : 0.20) }
 
     var body: some View {
         HStack(spacing: 12) {
@@ -2126,6 +2119,7 @@ private struct QuantityStepButtons: View {
 /// 届いていれば「○ 不足」：押すと用意数を0にする
 /// （アイコンはアイテム行の ◎（そろった）○（足りない）と同じ。押した後になる状態を出す）
 private struct StockFillButton: View {
+    @Environment(\.packlinPalette) private var palette
     @Bindable var item: M3Item
     /// アイコン（◎ ○）だけにする（名称が長いとき）。文字は VoiceOver には読まれる
     var iconOnly = false
@@ -2137,7 +2131,7 @@ private struct StockFillButton: View {
     @State private var clearCount = 0
 
     private var isFilled: Bool { item.isStockFilled }
-    /// ボタンの色は、押した後になる状態の数量カプセルと同じにする（充足は青、不足はオレンジ）
+    /// ボタンの色は、押した後になる状態の数量カプセルと同じにする（充足はテーマ色、不足はオレンジ）
     private var colorState: QuantityCapsuleState { isFilled ? .under : .just }
 
     var body: some View {
@@ -2156,7 +2150,7 @@ private struct StockFillButton: View {
                   systemImage: isFilled ? "circle" : "circle.circle")
                 .iconOnlyLabel(iconOnly)
                 .font(font)
-                .foregroundStyle(colorState.foregroundStyle)
+                .foregroundStyle(colorState.foregroundStyle(in: palette))
                 .contentTransition(.symbolEffect(.replace))
                 .lineLimit(1)
                 .fixedSize()
@@ -2164,7 +2158,7 @@ private struct StockFillButton: View {
                 .padding(.vertical, 7)
                 .background(
                     Capsule(style: .continuous)
-                        .fill(colorState.backgroundStyle(defaultColor: .clear))
+                        .fill(colorState.backgroundStyle(defaultColor: .clear, in: palette))
                 )
                 .contentShape(Capsule())
         }

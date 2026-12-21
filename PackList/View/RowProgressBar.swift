@@ -4,7 +4,7 @@
 //
 //  パック・グループ行の最後（下線のすぐ上）に出す、細い進み具合のバー
 //  必要数のあるアイテムのうち「チェック済み、または必要数を満たした」ものの割合を出す
-//  色：途中は緑、完了（全部充足、または全部チェック済み）で青
+//  色：途中は緑、完了（全部充足、または全部チェック済み）でテーマの操作色
 //
 
 import SwiftUI
@@ -32,17 +32,18 @@ struct RowProgress {
 }
 
 struct RowProgressBar: View {
+    @Environment(\.packlinPalette) private var palette
     let progress: RowProgress
     /// 線の下地の色（置く場所の背景に合わせる）
     var trackColor: Color = COLOR_ROW_GROUP
 
     private var tint: Color {
-        progress.isComplete ? .blue : Color(.systemGreen)
+        progress.isComplete ? palette.action : Color(.systemGreen)
     }
 
-    /// 数値の色。途中は灰色、完了で青（バーの完了の色と連動）
+    /// 数値の色。途中は灰色、完了で操作色（バーの完了の色と連動）
     private var countColor: Color {
-        progress.isComplete ? .blue : COLOR_WEIGHT
+        progress.isComplete ? palette.action : COLOR_WEIGHT
     }
 
     var body: some View {

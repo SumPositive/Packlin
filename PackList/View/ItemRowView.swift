@@ -10,6 +10,7 @@ import SwiftData
 import UIKit
 
 struct ItemRowView: View {
+    @Environment(\.packlinPalette) private var palette
     let item: M3Item
     let isBulkMoveMode: Bool
     let isBulkMoveSelected: Bool
@@ -390,13 +391,13 @@ private extension ItemRowView {
             ForEach(item.tags, id: \.self) { tag in
                 Text(tag)
                     .font(.caption)
-                    .foregroundStyle(COLOR_TAG_TEXT)
+                    .foregroundStyle(palette.tagText)
                     .lineLimit(1)
                     .fixedSize()
                     .padding(.horizontal, 7)
                     .padding(.vertical, 2)
                     .background(
-                        Capsule().fill(COLOR_TAG.opacity(0.16))
+                        Capsule().fill(palette.tagBackground)
                     )
             }
         }

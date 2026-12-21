@@ -7,6 +7,7 @@ import SwiftData
 
 
 struct PackEditView: View {
+    @Environment(\.packlinPalette) private var palette
     @Bindable var pack: M1Pack
 
     @Environment(\.dismiss) private var dismiss
@@ -185,7 +186,7 @@ struct PackEditView: View {
             }
             // スクロール位置表示は全画面で出さない
             .scrollIndicators(.hidden)
-            .background(Color(.systemGroupedBackground))
+            .background(palette.canvas)
             .navigationTitle(Text("edit.pack"))
             .navigationBarTitleDisplayMode(.inline)
             // タイトルの左に小さなアイコンを付け、パックとグループのどちらを編集しているかを見て分かるようにする
@@ -340,7 +341,7 @@ struct PackEditView: View {
                 HStack(spacing: 4) {
                     if mode == .tag {
                         Image(systemName: "tag.fill")
-                            .foregroundStyle(COLOR_TAG)
+                            .foregroundStyle(palette.tag)
                     } else {
                         Image(systemName: "square.stack")
                             .symbolRenderingMode(.hierarchical)
@@ -656,7 +657,7 @@ struct PackEditView: View {
                 .padding(20)
             }
             .scrollIndicators(.hidden)
-            .background(Color(.systemGroupedBackground))
+            .background(palette.canvas)
             .navigationTitle(Text("publish.save"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

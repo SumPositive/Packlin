@@ -6,6 +6,7 @@ import SwiftUI
 import SwiftData
 
 struct GroupListView: View {
+    @Environment(\.packlinPalette) private var palette
     let pack: M1Pack
 
     @Environment(\.modelContext) private var modelContext
@@ -206,6 +207,8 @@ struct GroupListView: View {
                     }
                 }
                 .listStyle(.plain)
+                .scrollContentBackground(palette.usesSystemColors ? .automatic : .hidden)
+                .background(palette.usesSystemColors ? Color.clear : palette.canvas)
                 // List の規定最小行高さを 0 にして、AppendAtEndRowView が
                 // 自然サイズ（コンテンツ + 上下8pt）で収まるようにする。
                 // グループ行自体は GroupRowView 内の minHeight で最低高さを確保している
@@ -304,12 +307,13 @@ struct GroupListView: View {
                 }
                 // iPadマルチウィンドウ時の左上システムアイコンを避けるため、ヘッダーをわずかに右へ寄せる
                 .padding(.leading, ipadWindowControlInset())
-                .tint(.primary)
+                .tint(palette.headerTint)
                 .frame(height: headerHeight)
                 .padding(.horizontal, 16)
                 // ヘッダーの上下余白を控えめにしてコンテンツの見える領域を増やす
                 .padding(.vertical, 3)
-                .background(.thinMaterial)
+                // ライトの操作帯を選択中の配色に揃える
+                .background(palette.headerStyle)
                 // タイトル・パンくずを「大」までで頭打ち
                 .cappedAtLargeFontSize()
             }

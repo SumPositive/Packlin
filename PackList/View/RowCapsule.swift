@@ -58,6 +58,7 @@ enum RowWeightFormatter {
 /// 重量・数量のカプセル
 /// 文字は絶対に折り返さない。収まらないときは外側の ViewThatFits で行レイアウト自体を切り替える
 struct RowCapsule: View {
+    @Environment(\.packlinPalette) private var palette
     let text: String
     let state: QuantityCapsuleState
     /// 充足以外のときの背景色（置く場所の背景に合わせる）
@@ -92,13 +93,13 @@ struct RowCapsule: View {
 
     var body: some View {
         RowSlashText(text: text,
-                     color: isPending ? Color(.tertiaryLabel) : state.foregroundStyle)
+                     color: isPending ? Color(.tertiaryLabel) : state.foregroundStyle(in: palette))
             .font(FONT_WEIGHT)
             .padding(.horizontal, horizontalPadding)
             .padding(.vertical, verticalPadding)
             .background(
                 Capsule()
-                    .fill(state.backgroundStyle(defaultColor: defaultBackground))
+                    .fill(state.backgroundStyle(defaultColor: defaultBackground, in: palette))
             )
     }
 }

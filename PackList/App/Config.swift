@@ -155,7 +155,7 @@ let COLOR_QUANTITY_UNDER: Color = Color(UIColor { traitCollection in
         return UIColor(red: 0.74, green: 0.37, blue: 0.04, alpha: 1.0)
     }
 })
-// 追加操作のアイコンと説明文字の色（チェック・操作と同じ青にそろえる）
+// 追加操作のアイコンと説明文字には共通のアクセント色を使う
 let COLOR_ADD_ACTION: Color = .accentColor
 // 「公開中」バッジの控えめな緑（追加の色を青にしたあとも、公開中の目印は緑のまま残す）
 let COLOR_PUBLISHED_BADGE: Color = Color(UIColor { traitCollection in
@@ -251,7 +251,7 @@ let DEF_weightDisplayInKg = true
 let DEF_linkCheckWithStock = true
 // チェックOFFで在庫数を0にする
 let DEF_linkCheckOffWithZero = true
-// 外観モード（自動／ライト／ダーク）
+// 外観モード（自動／ライト／ミント／ピーチ／ラムネ／ダーク）
 let DEF_appearanceMode: AppearanceMode = .automatic
 // 文字サイズ（自動／標準／大／特大）
 let DEF_fontScale: FontScale = .system
@@ -276,7 +276,7 @@ enum AppStorageKey {
     static let linkCheckWithStock = "setting.linkCheckWithStock"
     // チェックOFFで在庫を0にする
     static let linkCheckOffWithZero = "setting.linkCheckOffWithZero"
-    // 外観モード（自動／ライト／ダーク）
+    // 外観モード（自動／ライト／ミント／ピーチ／ラムネ／ダーク）
     static let appearanceMode = "setting.appearanceMode"
     // 文字サイズ（自動／標準／大／特大）
     static let fontScale = "setting.fontScale"

@@ -46,6 +46,7 @@ struct ScreenHelpButton: View {
 }
 
 private struct ScreenHelpSheet: View {
+    @Environment(\.packlinPalette) private var palette
     let page: ScreenHelpPage
     @Environment(\.dismiss) private var dismiss
 
@@ -54,6 +55,9 @@ private struct ScreenHelpSheet: View {
             List {
                 topics
             }
+            // ヘルプのカード間にも選択中の背景色を使う
+            .scrollContentBackground(palette.usesSystemColors ? .automatic : .hidden)
+            .background(palette.usesSystemColors ? Color.clear : palette.canvas)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

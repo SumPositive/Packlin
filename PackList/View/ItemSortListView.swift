@@ -9,6 +9,7 @@ import FirebaseAnalytics
 
 /// 並べ替え一覧
 struct ItemSortListView: View {
+    @Environment(\.packlinPalette) private var palette
     let pack: M1Pack
     let sortOption: ItemSortOption
 
@@ -216,14 +217,16 @@ struct ItemSortListView: View {
                 List {
                     // 並べ替え条件・検索・タグ一覧は一覧の先頭の行に置き、スクロールで一緒に隠れるようにする
                     searchHeader
-                        .padding(.bottom, 8)
+                        // ナビヘッダーとの間隔をパネル内に取り、検索欄の上まで背景を敷く
+                        .padding(.vertical, 8)
                         .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { bottom in
                             searchHeaderBottom = bottom
                         }
                         .listRowSeparator(.hidden)
                         // 左右の余白はヘッダー内の余白だけにする（右 8pt はアイテムの行にだけ付ける）
                         .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
-                        .listRowBackground(Color.clear)
+                        // 検索パネルにはスクロール領域と同じ背景を使う
+                        .listRowBackground(palette.usesSystemColors ? Color.clear : palette.canvas)
 
                     Section {
                         ForEach(filteredItems) { item in
@@ -302,6 +305,8 @@ struct ItemSortListView: View {
                     }
                 }
                 .listStyle(.plain)
+                .scrollContentBackground(palette.usesSystemColors ? .automatic : .hidden)
+                .background(palette.usesSystemColors ? Color.clear : palette.canvas)
                 // 一覧をスクロールしたらキーボードを閉じる
                 .scrollDismissesKeyboard(.immediately)
                 // 入力中に一覧をタップしたら、行を開かずにキーボードだけ閉じる
@@ -324,7 +329,7 @@ struct ItemSortListView: View {
             }
             .navigationBarBackButtonHidden(true)
             .toolbar(.hidden, for: .navigationBar)
-            .safeAreaInset(edge: .top) {
+            .safeAreaInset(edge: .top, spacing: 0) {
                 // PackListと同じヘッダー構成で、視線移動しやすいボタン配置に揃える
                 VStack(alignment: .center, spacing: 6) {
                     // アイテム編集・アイテム一覧と同じく上下中央揃えにして、ボタン位置を揃える
@@ -411,12 +416,13 @@ struct ItemSortListView: View {
                 }
                 // iPadマルチウィンドウの左上システムアイコンに押し込まれないよう、ヘッダーを右へオフセットする
                 .padding(.leading, ipadWindowControlInset())
-                .tint(.primary)
+                .tint(palette.headerTint)
                 .frame(height: headerHeight)
                 .padding(.horizontal, headerHorizontalPadding)
                 // ヘッダーの上下余白を抑えてリスト領域を広げる
                 .padding(.vertical, 3)
-                .background(.thinMaterial)
+                // ライトの操作帯を選択中の配色に揃える
+                .background(palette.headerStyle)
                 // タイトル・パンくずを「大」までで頭打ち
                 .cappedAtLargeFontSize()
             }
@@ -991,7 +997,7 @@ struct ItemSortListView: View {
                 .padding(.vertical, 8)
                 .background(
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(Color(uiColor: .secondarySystemBackground))
+                        .fill(palette.usesSystemColors ? Color(.secondarySystemBackground) : Color(.systemBackground))
                 )
             }
             .padding(.horizontal, 8)
@@ -1059,12 +1065,12 @@ struct ItemSortListView: View {
                         .padding(.trailing, 4)
                     }
                 }
-                // ハンドルを含めたタグ一覧を1枚のパネルとして見せる（タグボタンの白が映える薄いグレー）
+                // パステル配色ではタグ一覧も検索パネルと同じ淡い色に揃える
                 .padding(.horizontal, 10)
                 .padding(.top, 8)
                 .background(
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(Color(uiColor: .secondarySystemBackground))
+                        .fill(palette.usesSystemColors ? Color(.secondarySystemBackground) : palette.canvas)
                 )
                 .padding(.horizontal, 8)
                 // タグの丸ボタンが大きくなりすぎないよう「大」までで頭打ち

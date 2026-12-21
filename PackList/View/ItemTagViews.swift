@@ -8,8 +8,9 @@
 
 import SwiftUI
 
-/// タグの丸ボタン。選択中は背景と枠をタグ色（COLOR_TAG）にする
+/// タグの丸ボタン。選択中は背景と枠をタグ色にする
 struct TagChip: View {
+    @Environment(\.packlinPalette) private var palette
     let title: String
     let isSelected: Bool
     var isDisabled: Bool = false
@@ -23,13 +24,13 @@ struct TagChip: View {
 
     private var borderColor: Color {
         // ダークでは背景が暗くタグ色が沈むので、枠を濃くする
-        // 未選択の枠もタグ色の系統にして、アイテム一覧のタグ（ラベンダー）とつながりを持たせる
-        return isSelected ? COLOR_TAG.opacity(colorScheme == .dark ? 0.9 : 0.62) : COLOR_TAG.opacity(colorScheme == .dark ? 0.45 : 0.40)
+        // 未選択の枠もタグ色の系統にして、アイテム一覧のタグとつながりを持たせる
+        return isSelected ? palette.tag.opacity(colorScheme == .dark ? 0.9 : 0.62) : palette.tag.opacity(colorScheme == .dark ? 0.45 : 0.40)
     }
 
     /// 選択中の塗り。薄い塗りだと未選択（白）との違いが分かりにくいので、タグ色でしっかり塗る
     private var selectedFill: Color {
-        COLOR_TAG
+        palette.tag
     }
 
     /// 選択中の文字色。濃い塗りの上で読めるよう、ライトは白・ダーク（明るいラベンダーの塗り）は黒にする
@@ -37,19 +38,32 @@ struct TagChip: View {
         colorScheme == .dark ? .black : .white
     }
 
+    // ライトの未選択タグはテーマに合わせた淡色で表示する
+    private var unselectedFill: Color {
+        if isSpecial { return Color(.secondarySystemBackground) }
+        return palette.usesSystemColors ? Color(.systemBackground) : palette.tagBackground
+    }
+
+    // 選択状態とタグの種類に応じて文字の濃さを変える
+    private var chipText: Color {
+        if isSelected { return selectedTextColor }
+        if isSpecial { return .secondary }
+        return palette.usesSystemColors ? .primary : palette.tagText
+    }
+
     private var chipLabel: some View {
         // 選択中も文字は太字にしない（幅が変わると折り返しの詰め込みが組み直され、並びが入れ替わる）
         // 選択はタグ色の塗りつぶしと白抜きの文字で示す（幅は変えない）
         Text(title)
             .font(.subheadline)
-            .foregroundStyle(isSelected ? selectedTextColor : (isSpecial ? Color.secondary : Color.primary))
+            .foregroundStyle(chipText)
             .lineLimit(1)
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
             .background(
                 Capsule(style: .continuous)
                     .fill(isSelected ? selectedFill
-                          : (isSpecial ? Color(.secondarySystemBackground) : Color(.systemBackground)))
+                          : unselectedFill)
             )
             .overlay(
                 Capsule(style: .continuous)

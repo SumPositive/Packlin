@@ -6,6 +6,7 @@ import SwiftUI
 import SwiftData
 
 struct ItemListView: View {
+    @Environment(\.packlinPalette) private var palette
     let pack: M1Pack
     let group: M2Group
 
@@ -136,12 +137,14 @@ struct ItemListView: View {
                             editingGroup = group
                             popupAnchor = nil
                         }
-                        .background(COLOR_ROW_GROUP.gradient)
+                        .background(palette.header.gradient)
                         .cornerRadius(16)
                         .padding(.top, -20) // 上余白を減らす
                     }
                 }
                 .listStyle(.plain)
+                .scrollContentBackground(palette.usesSystemColors ? .automatic : .hidden)
+                .background(palette.usesSystemColors ? Color.clear : palette.canvas)
                 // スクロール位置表示は全画面で出さない
                 .scrollIndicators(.hidden)
                 .listRowSeparator(.hidden) // 区切り線は、Rowの.overlayで表示している
@@ -242,12 +245,13 @@ struct ItemListView: View {
                 }
                 // iPadマルチウィンドウ時の左上システムアイコンに隠れないよう、ヘッダー全体を右へずらす
                 .padding(.leading, ipadWindowControlInset())
-                .tint(.primary)
+                .tint(palette.headerTint)
                 .frame(height: headerHeight)
                 .padding(.horizontal, 16)
                 // ヘッダーの上下余白を抑えてリスト領域を広げる
                 .padding(.vertical, 3)
-                .background(.thinMaterial)
+                // ライトの操作帯を選択中の配色に揃える
+                .background(palette.headerStyle)
                 // タイトル・パンくずを「大」までで頭打ち
                 .cappedAtLargeFontSize()
             }
@@ -326,7 +330,7 @@ struct ItemListView: View {
             )
             .appFontScale(fontScale)
             .presentationDetents([.height(bulkMoveSheetHeight)])
-            .presentationBackground(Color(.systemGroupedBackground))
+            .presentationBackground(palette.canvas)
         }
         .onChange(of: selectedMovePackID) { _, _ in
             if isShowingBulkMoveSheet {

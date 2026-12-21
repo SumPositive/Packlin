@@ -43,6 +43,7 @@ enum InsertionPosition: String, CaseIterable, Identifiable, Codable {
 
 /// 設定画面：以前はPopup表示だったが、PackEditViewと揃えてシート表示に対応
 struct SettingView: View {
+    @Environment(\.packlinPalette) private var palette
 
     @EnvironmentObject private var creditStore: CreditStore
     @Environment(\.dismiss) private var dismiss
@@ -152,6 +153,8 @@ struct SettingView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .padding(.top, -20)
             }
+            // 同じライト同士の切り替えも設定画面で確認できるようにする
+            .background(palette.usesSystemColors ? Color.clear : palette.canvas)
             .navigationTitle(Text("settings"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -270,6 +273,7 @@ struct SettingView: View {
     }
 
     private struct SettingSection<Content: View>: View {
+        @Environment(\.packlinPalette) private var palette
         @Environment(\.colorScheme) private var colorScheme
         private let content: Content
 
@@ -298,7 +302,7 @@ struct SettingView: View {
             if colorScheme == .dark {
                 return Color(uiColor: .systemGray3)
             } else {
-                return Color(uiColor: .systemGray6)
+                return palette.header
             }
         }
 
@@ -1035,7 +1039,7 @@ struct SettingView: View {
         var body: some View {
 
             VStack(alignment: .leading, spacing: 20) {
-                // 外観モード（システム追従／ライト／ダーク）
+                // パステル配色の候補にはヘッダーと操作色の見本を添える
                 AZAdaptiveControlRow {
                     Label {
                         Text("appearance")
@@ -1048,8 +1052,18 @@ struct SettingView: View {
                     AZDropdownPicker(options: AppearanceMode.allCases,
                                      selection: $appearanceMode,
                                      isExpanded: $isAppearanceModeExpanded,
-                                     minWidth: 150) { mode in
-                        Text(mode.localizedKey)
+                                     minWidth: 180) { mode in
+                        HStack(spacing: 6) {
+                            let sample = mode.palette(for: .light)
+                            if mode != .automatic && !sample.usesSystemColors {
+                                Circle()
+                                    .fill(sample.header)
+                                    .overlay(Circle().strokeBorder(sample.action, lineWidth: 2))
+                                    .frame(width: 14, height: 14)
+                                    .accessibilityHidden(true)
+                            }
+                            Text(mode.localizedKey)
+                        }
                     }
                 }
                 .zIndex(isAppearanceModeExpanded ? 64 : 0)

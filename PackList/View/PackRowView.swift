@@ -188,6 +188,7 @@ struct PackRowView: View {
 /// 穴を上にして、取っ手の右端から少し傾いて垂れ下がるように置く
 /// 位置や傾きを調整するときは offset と rotationEffect の値を変える
 struct PackTagModeHangingIcon: View {
+    @Environment(\.packlinPalette) private var palette
     /// タグの縁取りの色（置く場所の背景色に合わせる）
     var outlineColor = Color(.systemBackground)
 
@@ -195,9 +196,9 @@ struct PackTagModeHangingIcon: View {
         // 選択中のタグボタンと同じ見せ方にそろえる（薄いタグ色の塗り＋濃いタグ色の線）
         ZStack {
             Image(systemName: "tag.fill")
-                .foregroundStyle(COLOR_TAG.opacity(0.35))
+                .foregroundStyle(palette.tag.opacity(0.35))
             Image(systemName: "tag")
-                .foregroundStyle(COLOR_TAG_TEXT)
+                .foregroundStyle(palette.tagText)
         }
             .font(.system(size: 10, weight: .semibold))
             // バッグの線と重なっても形が分かるよう、背景色で縁取る
@@ -260,17 +261,18 @@ private extension PackRowView {
 
 /// 一覧とヘルプで同じ状態アイコンを使う
 struct PackStatusIcon: View {
+    @Environment(\.packlinPalette) private var palette
     let allItemsChecked: Bool
     let allSufficientStock: Bool
 
     /// パックのアイコン
     /// 途中：鞄を淡く塗り、線で縁取る（全部充足なら中に○）
-    /// 完了：鞄を青で塗りつぶし、白いチェックを入れる（進み具合のバーの完了と同じ青）
+    /// 完了：鞄を操作色で塗りつぶし、白いチェックを入れる（進み具合のバーの完了と同じ色）
     var body: some View {
         ZStack {
             if allItemsChecked {
                 Image(systemName: "case.fill")
-                    .foregroundStyle(Color.blue)
+                    .foregroundStyle(palette.action)
                 Image(systemName: "checkmark")
                     .imageScale(.small)
                     .fontWeight(.bold)

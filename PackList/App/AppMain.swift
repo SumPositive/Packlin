@@ -201,7 +201,8 @@ struct AppMain: App {
                     }
                 }
             }
-            .preferredColorScheme(appearanceMode.colorScheme)
+            // 配色とライト・ダークの指定を全画面に反映する
+            .modifier(PacklinAppearance(mode: appearanceMode))
             // 入力欄の外をタップしたらキーボードを閉じる（シートやアラートを含む全画面共通）
             .dismissesKeyboardOnOutsideTap()
             // 設定の文字サイズを全画面に適用（自動以外は固定の Dynamic Type を強制）

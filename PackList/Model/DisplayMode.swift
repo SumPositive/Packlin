@@ -119,7 +119,11 @@ enum AppearanceMode: String, CaseIterable, Identifiable, Codable {
     static let `default`: AppearanceMode = .automatic
 
     case automatic
+    // 従来のライトとミントを別々の値で保存する
     case light
+    case mint
+    case peach
+    case ramune
     case dark
 
     var id: String { rawValue }
@@ -130,6 +134,12 @@ enum AppearanceMode: String, CaseIterable, Identifiable, Codable {
             return "auto"
         case .light:
             return "light"
+        case .mint:
+            return "light.mint"
+        case .peach:
+            return "light.peach"
+        case .ramune:
+            return "light.ramune"
         case .dark:
             return "dark"
         }
@@ -139,7 +149,7 @@ enum AppearanceMode: String, CaseIterable, Identifiable, Codable {
         switch self {
         case .automatic:
             return nil
-        case .light:
+        case .light, .mint, .peach, .ramune:
             return .light
         case .dark:
             return .dark

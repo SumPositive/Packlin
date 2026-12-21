@@ -8,6 +8,7 @@ import UIKit
 
 
 struct PackListView: View {
+    @Environment(\.packlinPalette) private var palette
     @Environment(\.modelContext) private var modelContext
     @Environment(\.colorScheme) private var colorScheme
     @EnvironmentObject private var history: UndoStackService
@@ -101,6 +102,8 @@ struct PackListView: View {
                     }
                 }
                 .listStyle(.plain)
+                .scrollContentBackground(palette.usesSystemColors ? .automatic : .hidden)
+                .background(palette.usesSystemColors ? Color.clear : palette.canvas)
                 // List の規定最小行高さを 0 にして、AppendAtEndRowView が
                 // 自然サイズ（コンテンツ + 上下8pt）で収まるようにする。
                 // パック行自体は PackRowView 内の minHeight で最低高さを確保している
@@ -235,10 +238,11 @@ struct PackListView: View {
                 }
                 // iPadのマルチウィンドウで左上のシステムアイコンに隠れないよう、ヘッダー全体を右へずらす
                 .padding(.leading, ipadWindowControlInset())
-                .tint(.primary) // ヘッダ部は.accentColorにしない
+                .tint(palette.headerTint)
                 .frame(height: headerHeight)
                 .padding(.horizontal, 16)
-                .background(.thinMaterial)
+                // ライトの操作帯を選択中の配色に揃える
+                .background(palette.headerStyle)
                 // タイトル・パンくずを「大」までで頭打ち
                 .cappedAtLargeFontSize()
             }

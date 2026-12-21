@@ -5,6 +5,7 @@ import UIKit
 /// 公開パックから取得する画面
 /// 一覧／検索（上位20件ずつ）から選び、自分のパックとして取り込む
 struct PublicPackGalleryView: View {
+    @Environment(\.packlinPalette) private var palette
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @EnvironmentObject private var creditStore: CreditStore
@@ -159,7 +160,7 @@ struct PublicPackGalleryView: View {
                     listContent
                     // ※ 一覧の中身はスクショ時も実サーバから取得する（管理者が公開したサンプルを表示）
                 }
-                .background(Color(.systemGroupedBackground))
+                .background(palette.canvas)
                 .navigationTitle(Text("public.pack.gallery.title"))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
@@ -684,6 +685,7 @@ struct PublicPackGalleryView: View {
 
 /// 公開パックの概要、取込、共有、作者用削除をまとめるシート
 private struct PublicPackDetailSheet: View {
+    @Environment(\.packlinPalette) private var palette
     @Environment(\.dismiss) private var dismiss
 
     let item: PublicPackSummary
@@ -745,7 +747,7 @@ private struct PublicPackDetailSheet: View {
                 }
                 .padding(20)
             }
-            .background(Color(.systemGroupedBackground))
+            .background(palette.canvas)
             .navigationTitle(Text("public.pack.sheet.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

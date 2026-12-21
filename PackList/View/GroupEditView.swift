@@ -6,6 +6,7 @@ import SwiftUI
 import SwiftData
 
 struct GroupEditView: View {
+    @Environment(\.packlinPalette) private var palette
     @Bindable var group: M2Group
 
     @Environment(\.dismiss) private var dismiss
@@ -193,7 +194,7 @@ struct GroupEditView: View {
             }
             // スクロール位置表示は全画面で出さない
             .scrollIndicators(.hidden)
-            .background(Color(.systemGroupedBackground))
+            .background(palette.canvas)
             .navigationTitle(Text("edit.group"))
             .navigationBarTitleDisplayMode(.inline)
             // タイトルの左に小さなアイコンを付け、パックとグループのどちらを編集しているかを見て分かるようにする
@@ -263,7 +264,7 @@ struct GroupEditView: View {
                                onCancel: { isShowingMoveSheet = false })
                 .appFontScale(fontScale)
                 .presentationDetents([.height(moveSheetHeight)])
-                .presentationBackground(Color(.systemGroupedBackground))
+                .presentationBackground(palette.canvas)
         }
     }
 
@@ -582,6 +583,7 @@ struct GroupEditView: View {
 
 /// グループ移動用のシート
 private struct GroupMoveSheetView: View {
+    @Environment(\.packlinPalette) private var palette
     let packs: [M1Pack]
     let groupName: String
     let fontScale: FontScale
@@ -647,7 +649,7 @@ private struct GroupMoveSheetView: View {
             // スクロール位置表示は全画面で出さない
             .scrollIndicators(.hidden)
             .scrollContentBackground(.hidden)
-            .background(Color(.systemGroupedBackground))
+            .background(palette.canvas)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button {
