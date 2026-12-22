@@ -41,9 +41,9 @@ struct RowProgressBar: View {
         progress.isComplete ? palette.action : Color(.systemGreen)
     }
 
-    /// 数値の色。途中は灰色、完了で操作色（バーの完了の色と連動）
+    /// 数値の色。途中はテーマの補助文字色、完了で操作色（バーの完了の色と連動）
     private var countColor: Color {
-        progress.isComplete ? palette.action : COLOR_WEIGHT
+        progress.isComplete ? palette.action : palette.secondaryText
     }
 
     var body: some View {

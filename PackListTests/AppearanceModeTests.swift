@@ -20,10 +20,24 @@ struct AppearanceModeTests {
         #expect(mode.palette(for: .dark) == .dark)
     }
 
+    // 端末がライトでも専用のダーク配色を維持する
+    @Test("ハードボイルドを標準ダークとは別に保存する")
+    func hardBoiledAppearance() {
+        let mode = AppearanceMode.hardBoiled
+        #expect(AppearanceMode(rawValue: "hardBoiled") == mode)
+        #expect(mode.colorScheme == .dark)
+        let palette = mode.palette(for: .light)
+        #expect(palette.isDark)
+        #expect(!palette.usesSystemColors)
+        #expect(palette.action != PacklinPalette.dark.action)
+        #expect(palette.onAction == palette.canvas)
+    }
+
     @Test("明示的に選んだ配色は端末の外観が変わっても維持する")
     func fixedAppearance() {
         let themes: [(AppearanceMode, PacklinPalette)] = [
-            (.light, .light), (.mint, .mint), (.peach, .peach), (.ramune, .ramune), (.dark, .dark)
+            (.light, .light), (.mint, .mint), (.peach, .peach), (.ramune, .ramune), (.dark, .dark),
+            (.hardBoiled, .hardBoiled)
         ]
         for (mode, palette) in themes {
             let scheme: ColorScheme = palette.isDark ? .dark : .light

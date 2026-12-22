@@ -125,6 +125,8 @@ enum AppearanceMode: String, CaseIterable, Identifiable, Codable {
     case peach
     case ramune
     case dark
+    // 標準ダークとは別の設定値で保存する
+    case hardBoiled
 
     var id: String { rawValue }
 
@@ -142,6 +144,8 @@ enum AppearanceMode: String, CaseIterable, Identifiable, Codable {
             return "light.ramune"
         case .dark:
             return "dark"
+        case .hardBoiled:
+            return "dark.hardBoiled"
         }
     }
 
@@ -151,7 +155,7 @@ enum AppearanceMode: String, CaseIterable, Identifiable, Codable {
             return nil
         case .light, .mint, .peach, .ramune:
             return .light
-        case .dark:
+        case .dark, .hardBoiled:
             return .dark
         }
     }

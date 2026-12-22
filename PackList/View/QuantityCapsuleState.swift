@@ -19,7 +19,8 @@ enum QuantityCapsuleState {
             // 不足は淡いオレンジの背景に、濃いめのオレンジの文字で控えめに知らせる
             return COLOR_QUANTITY_UNDER
         case .over:
-            return COLOR_WEIGHT
+            // 超過時は重量と同じ補助文字色を使う
+            return palette.secondaryText
         }
     }
 

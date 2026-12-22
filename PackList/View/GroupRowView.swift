@@ -10,6 +10,7 @@ import SwiftData
 import UIKit
 
 struct GroupRowView: View {
+    // 名前とメモの色を一覧と編集画面でそろえる
     @Environment(\.packlinPalette) private var palette
     let group: M2Group
     let isHeader: Bool
@@ -140,7 +141,7 @@ struct GroupRowView: View {
                         .multilineTextAlignment(.leading)
                         // 改行で指定行数まで切り、残りは末尾トランケートに任せる
                         .lineLimit(memoLineLimit, reservesSpace: false)
-                        .foregroundStyle(COLOR_MEMO)
+                        .foregroundStyle(palette.memoText)
                     Spacer(minLength: 0)
                 }
                 .padding(.leading, nameIndent)
@@ -194,7 +195,7 @@ private extension GroupRowView {
         .multilineTextAlignment(.leading)
         // 行数上限までは折り返し、それ以降は標準の末尾トランケートに任せる
         .lineLimit(nameLineLimit, reservesSpace: false)
-        .foregroundStyle(isNamePlaceholder ? .secondary : COLOR_NAME)
+        .foregroundStyle(isNamePlaceholder ? palette.secondaryText : palette.nameText)
     }
 
     /// 進み具合のバー。必要数のあるアイテムが無いときは出さない

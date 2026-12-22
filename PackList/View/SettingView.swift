@@ -304,7 +304,8 @@ struct SettingView: View {
         }
 
         private var backgroundColor: Color {
-            if colorScheme == .dark {
+            // 標準ダークだけシステムのグレーを使う
+            if palette.usesSystemColors && colorScheme == .dark {
                 return Color(uiColor: .systemGray3)
             } else {
                 return palette.header

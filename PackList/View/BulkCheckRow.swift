@@ -97,13 +97,15 @@ struct BulkCheckRow: View {
 
 /// 「全部チェックする」「全部外す」のボタンの見た目。2つの高さがそろうよう、同じ余白で描く
 private struct BulkCheckButtonStyle: ButtonStyle {
+    // 操作色で塗った部分の文字色を切り替える
+    @Environment(\.packlinPalette) private var palette
     let isPrimary: Bool
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
         configuration.label
-            .foregroundStyle(isPrimary ? Color.white : Color.secondary)
+            .foregroundStyle(isPrimary ? palette.onAction : Color.secondary)
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
             .background(shape.fill(isPrimary ? Color.accentColor : Color.clear))

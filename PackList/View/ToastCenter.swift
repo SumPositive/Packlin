@@ -109,13 +109,13 @@ final class ToastCenter {
     /// アプリの外観設定（ライト／ダーク）と文字サイズに合わせる（別ウィンドウなので引き継がれない）
     private func applyAppearance(to window: UIWindow) {
         let raw = UserDefaults.standard.string(forKey: AppStorageKey.appearanceMode) ?? ""
-        // どのライト配色でもトーストのウィンドウは明るい外観にする
+        // トーストの別ウィンドウにも選択した外観を適用する
         switch AppearanceMode(rawValue: raw) ?? .default {
         case .automatic:
             window.overrideUserInterfaceStyle = .unspecified
         case .light, .mint, .peach, .ramune:
             window.overrideUserInterfaceStyle = .light
-        case .dark:
+        case .dark, .hardBoiled:
             window.overrideUserInterfaceStyle = .dark
         }
         let fontRaw = UserDefaults.standard.string(forKey: AppStorageKey.fontScale) ?? ""

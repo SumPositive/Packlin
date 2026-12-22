@@ -28,6 +28,7 @@ private enum PacklinDialSettings {
 
 /// 画面遷移用のアイテム編集ビュー
 struct ItemEditView: View {
+    // 名前とメモの色を一覧と編集画面でそろえる
     @Environment(\.packlinPalette) private var palette
     let pack: M1Pack
     let group: M2Group
@@ -863,15 +864,16 @@ struct ItemEditView: View {
                     toggleCheck()
                 } label: {
                     // 今の状態を出す。押すとチェックが切り替わる
-                    //  充足：◎ 充足／不足：○ 不足 あとN個／チェック済み：✔︎ チェック済み
+                    //  充足：◎ 充足／不足：○ 不足 あとN個／必要数0：点線の○ 不要／チェック済み：✔︎ チェック済み
                     Label {
                         Text(Self.tightKatakana(String(localized: checkStatusTitle)))
                             // 縮めるのは ShrinkToFitRow に任せ、ここでは縮めない・省略しない
                             .fixedSize()
                     } icon: {
                         Image(systemName: checkStatusSymbol)
-                            // 未チェックの丸は、数量カプセルと同じ色（充足はテーマ色、不足はオレンジ）
-                            .foregroundStyle(item.check ? Color.white
+                            // 未チェックの丸は、数量カプセルと同じ色（充足はテーマ色、不足はオレンジ、不要は灰色）
+                            .foregroundStyle(item.check ? palette.onAction
+                                             : item.need == 0 ? Color.secondary
                                              : (item.isStockFilled ? QuantityCapsuleState.just : QuantityCapsuleState.under).foregroundStyle(in: palette))
                             .contentTransition(.symbolEffect(.replace))
                     }
@@ -889,19 +891,26 @@ struct ItemEditView: View {
                 Spacer(minLength: 8)
 
                 // 用意数を必要数にそろえる「充足にする」／0に戻す「不足にする」
-                StockFillButton(item: item, font: .body.weight(.semibold))
+                // 必要数0（不要）では、どちらも意味が合わないので出さない
+                if 0 < item.need {
+                    StockFillButton(item: item, font: .body.weight(.semibold))
+                }
             }
         }
     }
 
     private var checkStatusTitle: String.LocalizationValue {
         if item.check { return "item.edit.checked" }
+        // 必要数0は今回持っていかないもの。用意数が0でも「充足」とは言わない
+        if item.need == 0 { return "item.edit.unchecked.unneeded" }
         if item.isStockFilled { return "item.edit.unchecked.filled" }
         return "item.edit.unchecked.short \(max(item.need - item.stock, 0))"
     }
 
     private var checkStatusSymbol: String {
         if item.check { return "checkmark.circle.fill" }
+        // アイテム行と同じ点線の丸にする
+        if item.need == 0 { return "circle.dashed" }
         return item.isStockFilled ? "circle.circle" : "circle"
     }
 
@@ -1381,7 +1390,7 @@ struct ItemQuickEditView: View {
     private var nameText: some View {
         item.name.placeholderText("new.item")
             .font(FONT_NAME)
-            .foregroundStyle(item.name.isEmpty ? COLOR_NAME_EMPTY : COLOR_NAME)
+            .foregroundStyle(item.name.isEmpty ? palette.secondaryText : palette.nameText)
             .multilineTextAlignment(.leading)
     }
 
@@ -1411,7 +1420,7 @@ struct ItemQuickEditView: View {
             if !item.memo.isEmpty {
                 Text(item.memo)
                     .font(FONT_MEMO)
-                    .foregroundStyle(COLOR_MEMO)
+                    .foregroundStyle(palette.memoText)
                     .lineLimit(3)
                     .multilineTextAlignment(.leading)
                     .padding(.horizontal, 8)
@@ -1984,15 +1993,17 @@ private extension View {
 }
 
 /// チェックの切り替えボタン（アイテム編集）
-/// チェック済み：青で塗りつぶし、白い文字　未チェック：枠だけ、灰色の文字
+/// チェック済み：操作色で塗りつぶし、配色に合わせた文字　未チェック：枠だけ、灰色の文字
 private struct CheckStateButtonStyle: ButtonStyle {
+    // 操作色で塗った部分の文字色を切り替える
+    @Environment(\.packlinPalette) private var palette
     let isOn: Bool
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
         configuration.label
-            .foregroundStyle(isOn ? Color.white : Color.secondary)
+            .foregroundStyle(isOn ? palette.onAction : Color.secondary)
             .padding(.horizontal, 14)
             .padding(.vertical, 7)
             .background(shape.fill(isOn ? Color.accentColor : Color.clear))

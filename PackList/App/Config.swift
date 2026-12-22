@@ -133,7 +133,6 @@ let APP_MAX_NEED_NUM : Int   = 999      // 個数
 // 文字表示色
 let COLOR_TITLE: Color = .secondary         // App Name
 let COLOR_NAME: Color = .primary
-let COLOR_NAME_EMPTY: Color = .secondary
 // メモは名前・重量より一段薄くして、読む順（名前→数量→メモ）を自然にする
 let COLOR_MEMO: Color = Color(UIColor { traitCollection in
     if traitCollection.userInterfaceStyle == .dark {
@@ -247,7 +246,7 @@ let DEF_weightDisplayInKg = true
 let DEF_linkCheckWithStock = true
 // チェックOFFで在庫数を0にする
 let DEF_linkCheckOffWithZero = true
-// 外観モード（自動／ライト／ミント／ピーチ／ラムネ／ダーク）
+// 外観モード（自動／ライト／ミント／ピーチ／ラムネ／ダーク／ハードボイルド）
 let DEF_appearanceMode: AppearanceMode = .automatic
 // 文字サイズ（自動／標準／大／特大）
 let DEF_fontScale: FontScale = .system
@@ -272,7 +271,7 @@ enum AppStorageKey {
     static let linkCheckWithStock = "setting.linkCheckWithStock"
     // チェックOFFで在庫を0にする
     static let linkCheckOffWithZero = "setting.linkCheckOffWithZero"
-    // 外観モード（自動／ライト／ミント／ピーチ／ラムネ／ダーク）
+    // 外観モード（自動／ライト／ミント／ピーチ／ラムネ／ダーク／ハードボイルド）
     static let appearanceMode = "setting.appearanceMode"
     // 文字サイズ（自動／標準／大／特大）
     static let fontScale = "setting.fontScale"

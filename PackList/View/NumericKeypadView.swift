@@ -435,6 +435,8 @@ private struct CalculatorOperatorKeypad: View {
 
 /// 数字キーと同じ高さで表示する演算子ボタン
 private struct CalculatorOperatorButton: View {
+    // 操作色で塗った部分の文字色を切り替える
+    @Environment(\.packlinPalette) private var palette
     let operation: NumericCalculatorOperator
     let compact: Bool
     let isSelected: Bool
@@ -446,7 +448,7 @@ private struct CalculatorOperatorButton: View {
         Button(action: action) {
             Text(operation.symbol)
                 .font(compact ? .title2.weight(.semibold) : .title.weight(.semibold))
-                .foregroundStyle(isSelected ? Color.white : Color.accentColor)
+                .foregroundStyle(isSelected ? palette.onAction : Color.accentColor)
                 .frame(width: size, height: size)
                 .background(isSelected ? Color.accentColor : Color(.tertiarySystemGroupedBackground))
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))

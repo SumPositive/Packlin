@@ -10,6 +10,7 @@ import SwiftData
 import UIKit
 
 struct ItemRowView: View {
+    // 名前とメモの色を一覧と編集画面でそろえる
     @Environment(\.packlinPalette) private var palette
     let item: M3Item
     let isBulkMoveMode: Bool
@@ -273,7 +274,7 @@ struct ItemRowView: View {
                             .multilineTextAlignment(.leading)
                             // 改行を優先して指定行数に収め、超過はlineLimitに任せる
                             .lineLimit(memoLineLimit, reservesSpace: false)
-                            .foregroundStyle(COLOR_MEMO)
+                            .foregroundStyle(palette.memoText)
                         Spacer(minLength: 0)
                     }
                     .padding(.leading, nameIndent)
@@ -429,7 +430,7 @@ private extension ItemRowView {
         .lineLimit(nameLineLimit)
         // 1行レイアウトの中でも縦に伸びて、折り返した行を全部出す
         .fixedSize(horizontal: false, vertical: true)
-        .foregroundStyle(isNameDimmed ? .secondary : COLOR_NAME)
+        .foregroundStyle(isNameDimmed ? palette.secondaryText : palette.nameText)
         // 見えない空きは読み上げない
         .accessibilityLabel(item.name.isEmpty ? Text("new.item") : Text(verbatim: item.name))
     }
@@ -462,7 +463,7 @@ private extension ItemRowView {
                 // 重量はカプセルにせず小さな灰色の文字にし、カプセル＝数量（押せる所）と見分けやすくする
                 if let weightLabelText {
                     RowSlashText(text: weightLabelText,
-                                 color: COLOR_WEIGHT,
+                                 color: palette.secondaryText,
                                  unitFont: .caption)
                         .font(.callout)
                 }

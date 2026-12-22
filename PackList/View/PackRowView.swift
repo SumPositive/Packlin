@@ -13,6 +13,8 @@ struct PackRowView: View {
     let pack: M1Pack
     let onEdit: (M1Pack, CGPoint) -> Void
 
+    // パック名とメモに選択中の配色を使う
+    @Environment(\.packlinPalette) private var palette
     @Environment(\.modelContext) private var modelContext
     @AppStorage(AppStorageKey.showNeedWeight) private var showNeedWeight: Bool = DEF_showNeedWeight
     @AppStorage(AppStorageKey.weightDisplayInKg) private var weightDisplayInKg: Bool = DEF_weightDisplayInKg
@@ -96,7 +98,7 @@ struct PackRowView: View {
                 pack.name.placeholderText("new.pack")
                     .lineLimit(3, reservesSpace: false)
                     .font(FONT_NAME)
-                    .foregroundStyle(pack.name.isEmpty ? .secondary : COLOR_NAME)
+                    .foregroundStyle(pack.name.isEmpty ? palette.secondaryText : palette.nameText)
                 Spacer()
             }
 
@@ -249,7 +251,7 @@ private extension PackRowView {
         Text(pack.memo)
             .lineLimit(3, reservesSpace: false)
             .font(FONT_MEMO)
-            .foregroundStyle(COLOR_MEMO)
+            .foregroundStyle(palette.memoText)
     }
 }
 
@@ -261,7 +263,7 @@ struct PackStatusIcon: View {
 
     /// パックのアイコン
     /// 途中：鞄を淡く塗り、線で縁取る（全部充足なら中に○）
-    /// 完了：鞄を操作色で塗りつぶし、白いチェックを入れる（進み具合のバーの完了と同じ色）
+    /// 完了：鞄を操作色で塗りつぶし、背景に合わせた色のチェックを入れる（進み具合のバーの完了と同じ色）
     var body: some View {
         ZStack {
             if allItemsChecked {
@@ -270,7 +272,7 @@ struct PackStatusIcon: View {
                 Image(systemName: "checkmark")
                     .imageScale(.small)
                     .fontWeight(.bold)
-                    .foregroundStyle(Color.white)
+                    .foregroundStyle(palette.onAction)
                     .padding(.top, 5)
                     .transition(.scale.combined(with: .opacity))
             } else {
