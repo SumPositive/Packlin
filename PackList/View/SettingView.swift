@@ -56,123 +56,117 @@ struct SettingView: View {
 
     var body: some View {
         NavigationStack {
-            VStack {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 20) {
-                        
-                        // 設定を開くとすぐに現在の利用枠が分かるようにする
-                        SettingSection {
-                            UsagePlanSettings()
-                        }
-
-                        SettingSection {
-                            // カスタム設定
-                            CustomSetView()
-                        }
-                        
-                        SettingSection {
-                            // 全パックを書き出す（バックアップ）
-                            BackupExportView()
-                            Divider()
-                            // 保存パックを読み込む
-                            ShareView()
-                        }
-
-                        SettingSection {
-                            // 作者ニックネーム（公開されます）
-                            AuthorNicknameView()
-                        }
-
-                        SettingSection {
-                            // 情報
-                            InformationView()
-                        }
-                        
-                        SettingSection {
-                            // 応援・寄付
-                            DonationView()
-                        }
-
-                        // Version - SupportID
-                        if let versionLineText {
-                            VStack(spacing: 10) {
-                                HStack {
-                                    Spacer()
-                                    // 画面最下部でアプリバージョンとサポート用ID(userIdの先頭8桁)を一緒に表示する
-                                    Text(versionLineText)
-                                        .font(.footnote.monospaced())
-                                        .foregroundStyle(.secondary)
-                                    Spacer()
-                                }
-                                #if DEBUG
-                                Button {
-                                    // デバッグ中にKeychainへ保存されたSupportID(userId)を削除し、純粋な初期状態へ戻す
-                                    userIdStore.deleteUserIdForDebug()
-                                    showDebugUserIdAlert = true
-                                } label: {
-                                    HStack(spacing: 6) {
-                                        Image(systemName: "trash")
-                                            .symbolRenderingMode(.hierarchical)
-                                        Text(String(localized: "delete.user.id.ai.tickets"))
-                                    }
-                                    .font(.footnote.weight(.semibold))
-                                    .frame(maxWidth: .infinity)
-                                }
-                                .buttonStyle(.borderedProminent)
-                                .tint(.red.opacity(0.7))
-                                .controlSize(.small)
-                                .padding(.bottom, 4)
-
-                                // デバッグ: userId を指定値へ切り替える（管理者アカウントへ戻す等）
-                                HStack(spacing: 6) {
-                                    TextField("user.id.debug.placeholder", text: $debugUserIdInput)
-                                        .textInputAutocapitalization(.never)
-                                        .autocorrectionDisabled(true)
-                                        .font(.footnote.monospaced())
-                                        .textFieldStyle(.roundedBorder)
-                                    Button {
-                                        userIdStore.setUserIdForDebug(debugUserIdInput)
-                                        debugUserIdInput = ""
-                                        showDebugSetUserIdAlert = true
-                                    } label: {
-                                        Text("user.id.debug.set")
-                                            .font(.footnote.weight(.semibold))
-                                    }
-                                    .buttonStyle(.bordered)
-                                    .controlSize(.small)
-                                    .disabled(debugUserIdInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                                }
-                                .padding(.bottom, 4)
-                                #endif
-                            }
-                            .padding(.bottom, 12)
-                        }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    
+                    // 設定を開くとすぐに現在の利用枠が分かるようにする
+                    SettingSection {
+                        UsagePlanSettings()
                     }
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 20)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                    SettingSection {
+                        // カスタム設定
+                        CustomSetView()
+                    }
+                    
+                    SettingSection {
+                        // 全パックを書き出す（バックアップ）
+                        BackupExportView()
+                        Divider()
+                        // 保存パックを読み込む
+                        ShareView()
+                    }
+
+                    SettingSection {
+                        // 作者ニックネーム（公開されます）
+                        AuthorNicknameView()
+                    }
+
+                    SettingSection {
+                        // 情報
+                        InformationView()
+                    }
+                    
+                    SettingSection {
+                        // 応援・寄付
+                        DonationView()
+                    }
+
+                    // Version - SupportID
+                    if let versionLineText {
+                        VStack(spacing: 10) {
+                            HStack {
+                                Spacer()
+                                // 画面最下部でアプリバージョンとサポート用ID(userIdの先頭8桁)を一緒に表示する
+                                Text(versionLineText)
+                                    .font(.footnote.monospaced())
+                                    .foregroundStyle(.secondary)
+                                Spacer()
+                            }
+                            #if DEBUG
+                            Button {
+                                // デバッグ中にKeychainへ保存されたSupportID(userId)を削除し、純粋な初期状態へ戻す
+                                userIdStore.deleteUserIdForDebug()
+                                showDebugUserIdAlert = true
+                            } label: {
+                                HStack(spacing: 6) {
+                                    Image(systemName: "trash")
+                                        .symbolRenderingMode(.hierarchical)
+                                    Text(String(localized: "delete.user.id.ai.tickets"))
+                                }
+                                .font(.footnote.weight(.semibold))
+                                .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .tint(.red.opacity(0.7))
+                            .controlSize(.small)
+                            .padding(.bottom, 4)
+
+                            // デバッグ: userId を指定値へ切り替える（管理者アカウントへ戻す等）
+                            HStack(spacing: 6) {
+                                TextField("user.id.debug.placeholder", text: $debugUserIdInput)
+                                    .textInputAutocapitalization(.never)
+                                    .autocorrectionDisabled(true)
+                                    .font(.footnote.monospaced())
+                                    .textFieldStyle(.roundedBorder)
+                                Button {
+                                    userIdStore.setUserIdForDebug(debugUserIdInput)
+                                    debugUserIdInput = ""
+                                    showDebugSetUserIdAlert = true
+                                } label: {
+                                    Text("user.id.debug.set")
+                                        .font(.footnote.weight(.semibold))
+                                }
+                                .buttonStyle(.bordered)
+                                .controlSize(.small)
+                                .disabled(debugUserIdInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                            }
+                            .padding(.bottom, 4)
+                            #endif
+                        }
+                        .padding(.bottom, 12)
+                    }
                 }
-                // スクロール位置表示は全画面で出さない
-                .scrollIndicators(.hidden)
-                // シートでは端末サイズに追従させるため、幅と高さの固定は行わない
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .padding(.top, -20)
+                .padding(.horizontal, 16)
+                // 上はナビバーのすぐ下から始め（以前の上 -20 と同じ位置）、下だけ余白を取る
+                .padding(.bottom, 20)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
+            // スクロール位置表示は全画面で出さない
+            .scrollIndicators(.hidden)
+            // シートでは端末サイズに追従させるため、幅と高さの固定は行わない
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             // 同じライト同士の切り替えも設定画面で確認できるようにする
-            .background(palette.usesSystemColors ? Color.clear : palette.canvas)
+            .sheetContentBackground()
             .navigationTitle(Text("settings"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    Button {
-                        dismiss()
-                    } label: {
-                        Image(systemName: "chevron.down")
-                            .imageScale(.large)
-                            .symbolRenderingMode(.hierarchical)
-                    }
+                    SheetCloseButton { dismiss() }
                 }
             }
+            // 文字サイズのヘルプなどは、シートを重ねずにこのナビへ積む
+            .sheetNavigationHost()
             #if DEBUG
             .alert(String(localized: "user.id.ai.tickets.deleted"), isPresented: $showDebugUserIdAlert) {
                 Button(role: .cancel) {
@@ -298,7 +292,7 @@ struct SettingView: View {
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .stroke(Color(uiColor: .separator).opacity(colorScheme == .dark ? 0.5 : 0.2), lineWidth: 0.5)
+                    .stroke(outlineColor, lineWidth: palette.usesSystemColors ? 0.5 : 1)
             )
             .shadow(color: shadowColor, radius: 12, x: 0, y: 6)
         }
@@ -307,9 +301,25 @@ struct SettingView: View {
             // 標準ダークだけシステムのグレーを使う
             if palette.usesSystemColors && colorScheme == .dark {
                 return Color(uiColor: .systemGray3)
+            } else if isTintedLight {
+                // ミント・ピーチ・ラムネは面を標準のライトと同じグレーにし、色は輪郭だけに付ける
+                return COLOR_ROW_GROUP
             } else {
                 return palette.header
             }
+        }
+
+        /// ミント・ピーチ・ラムネ（色付きのライト）
+        private var isTintedLight: Bool {
+            !palette.usesSystemColors && !palette.isDark
+        }
+
+        /// 輪郭の色。ミント・ピーチ・ラムネはテーマの操作色、ハードボイルドは漆黒、標準のライトとダークは従来の細い区切り線
+        private var outlineColor: Color {
+            // ハードボイルドは漆黒で縁取り、黒革の面を引き締める
+            if palette.isDark && !palette.usesSystemColors { return .black }
+            if !palette.usesSystemColors { return palette.action.opacity(0.6) }
+            return Color(uiColor: .separator).opacity(colorScheme == .dark ? 0.5 : 0.2)
         }
 
         private var shadowColor: Color {
@@ -1330,7 +1340,8 @@ struct SettingView: View {
                     .buttonStyle(.borderedProminent)
                     .tint(.pink)
                     .padding(.horizontal, 32)
-                    .sheet(isPresented: $showTipSheet) {
+                    // 設定のシートを重ねず、このナビへ積む
+                    .navigationDestination(isPresented: $showTipSheet) {
                         TipSheetView()
                     }
 
@@ -1339,7 +1350,7 @@ struct SettingView: View {
         }
     }
 
-    /// 投げ銭シート（モチメモ独自のコイントス＋カバンへ詰める演出）
+    /// 投げ銭の画面（モチメモ独自のコイントス＋カバンへ詰める演出）。設定のナビへ積み、戻るで閉じる
     struct TipSheetView: View {
         @Environment(\.dismiss) private var dismiss
         @State private var store = TipStore.shared
@@ -1359,70 +1370,57 @@ struct SettingView: View {
         }
 
         var body: some View {
-            NavigationStack {
-                GeometryReader { geo in
-                    ZStack {
-                        sheetContent
-                        if let toss = activeThrow {
-                            // ボタン位置からカバンの口への始点・終点を算出して詰め込み軌道を描く
-                            let startX = toss.buttonIndex == 0
-                                ? geo.size.width * 0.33
-                                : geo.size.width * 0.67
-                            let bagMouthY: CGFloat = 92
-                            TossedCoin(
-                                key: toss.id,
-                                start: CGPoint(x: startX, y: geo.size.height - 130),
-                                end: CGPoint(x: geo.size.width * 0.5, y: bagMouthY),
-                                color: toss.color
-                            ) {
-                                // カバンに「詰める」着弾演出：
-                                //  1) カバンが「ぷくっ」と膨らむ（targetScale）
-                                //  2) フタを少し持ち上げて、口から入った感じを出す
-                                withAnimation(.spring(response: 0.22, dampingFraction: 0.35)) {
-                                    targetScale = 1.22
-                                    lidLift = -8
+            GeometryReader { geo in
+                ZStack {
+                    sheetContent
+                    if let toss = activeThrow {
+                        // ボタン位置からカバンの口への始点・終点を算出して詰め込み軌道を描く
+                        let startX = toss.buttonIndex == 0
+                            ? geo.size.width * 0.33
+                            : geo.size.width * 0.67
+                        let bagMouthY: CGFloat = 92
+                        TossedCoin(
+                            key: toss.id,
+                            start: CGPoint(x: startX, y: geo.size.height - 130),
+                            end: CGPoint(x: geo.size.width * 0.5, y: bagMouthY),
+                            color: toss.color
+                        ) {
+                            // カバンに「詰める」着弾演出：
+                            //  1) カバンが「ぷくっ」と膨らむ（targetScale）
+                            //  2) フタを少し持ち上げて、口から入った感じを出す
+                            withAnimation(.spring(response: 0.22, dampingFraction: 0.35)) {
+                                targetScale = 1.22
+                                lidLift = -8
+                            }
+                            bagBounceTrigger += 1
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.22) {
+                                withAnimation(.spring(response: 0.3, dampingFraction: 0.55)) {
+                                    targetScale = 1.0
+                                    lidLift = 0
                                 }
-                                bagBounceTrigger += 1
-                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.22) {
-                                    withAnimation(.spring(response: 0.3, dampingFraction: 0.55)) {
-                                        targetScale = 1.0
-                                        lidLift = 0
-                                    }
-                                }
-                            } onCompleted: {
-                                let product = toss.product
-                                activeThrow = nil
-                                Task {
-                                    if await store.purchase(product) {
-                                        showThankYou = true
-                                    }
+                            }
+                        } onCompleted: {
+                            let product = toss.product
+                            activeThrow = nil
+                            Task {
+                                if await store.purchase(product) {
+                                    showThankYou = true
                                 }
                             }
                         }
                     }
                 }
-                .navigationTitle(Text("tip.support"))
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .navigationBarLeading) {
-                        Button {
-                            dismiss()
-                        } label: {
-                            Image(systemName: "chevron.down")
-                                .imageScale(.large)
-                                .symbolRenderingMode(.hierarchical)
-                        }
-                    }
-                }
-                .task { await store.loadProducts() }
-                .alert(
-                    String(localized: "thank"),
-                    isPresented: $showThankYou
-                ) {
-                    Button(String(localized: "OK")) { dismiss() }
-                } message: {
-                    Text(String(localized: "thank.support.will.keep.improving.app"))
-                }
+            }
+            .navigationTitle(Text("tip.support"))
+            .navigationBarTitleDisplayMode(.inline)
+            .task { await store.loadProducts() }
+            .alert(
+                String(localized: "thank"),
+                isPresented: $showThankYou
+            ) {
+                Button(String(localized: "OK")) { dismiss() }
+            } message: {
+                Text(String(localized: "thank.support.will.keep.improving.app"))
             }
         }
 

@@ -135,13 +135,20 @@ extension EnvironmentValues {
 // 設定変更時に画面を作り直さず、表示中のシートにも新しい配色を渡す
 struct PacklinAppearance: ViewModifier {
     let mode: AppearanceMode
+    /// false では何もしない（元のシートのナビへ積む画面は、そのシートの配色を引き継ぐ）
+    var isEnabled = true
     @Environment(\.colorScheme) private var colorScheme
 
+    @ViewBuilder
     func body(content: Content) -> some View {
-        let palette = mode.palette(for: colorScheme)
-        content
-            .environment(\.packlinPalette, palette)
-            .accentColor(palette.usesSystemColors ? nil : palette.action)
-            .preferredColorScheme(mode.colorScheme)
+        if isEnabled {
+            let palette = mode.palette(for: colorScheme)
+            content
+                .environment(\.packlinPalette, palette)
+                .accentColor(palette.usesSystemColors ? nil : palette.action)
+                .preferredColorScheme(mode.colorScheme)
+        } else {
+            content
+        }
     }
 }

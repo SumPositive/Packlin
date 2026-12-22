@@ -29,12 +29,13 @@ struct TagManageSheet: View {
     /// 名前を変える画面へ進んでいるタグ（空なら一覧）
     @State private var path: [String] = []
     /// シートの今の高さ
-    @State private var detent: PresentationDetent = .medium
+    @State private var detent: PresentationDetent = .custom(TagSheetDetent.self)
 
-    /// 名前の変更中は、ラージならそのまま、それ以外はキーボード分だけ低くしてシートの上端を動かさない高さ1つにする
+    /// 一覧と名前の変更で同じ高さを使い、遷移してもシートの高さを変えない
+    /// 名前の変更中は今の高さ1つに固定し、キーボードが出入りしても勝手に引き上げられないようにする
     private var detents: Set<PresentationDetent> {
-        guard !path.isEmpty else { return [.medium, .large] }
-        return detent == .large ? [.large] : [.custom(TagRenameDetent.self)]
+        guard !path.isEmpty else { return [.custom(TagSheetDetent.self), .large] }
+        return [detent]
     }
 
     /// 並びは縦覧のタグ一覧と同じ指定順
@@ -98,18 +99,13 @@ struct TagManageSheet: View {
                     }
                 }
             }
+            .sheetContentBackground()
             .navigationTitle(Text("tag.manage.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 // 閉じる（ほかのシートと同じ下向きの山型）
                 ToolbarItem(placement: .topBarLeading) {
-                    Button {
-                        dismiss()
-                    } label: {
-                        Image(systemName: "chevron.down")
-                            .imageScale(.large)
-                            .symbolRenderingMode(.hierarchical)
-                    }
+                    SheetCloseButton { dismiss() }
                 }
             }
             .navigationDestination(for: String.self) { tag in
@@ -124,16 +120,9 @@ struct TagManageSheet: View {
         .onAppear {
             KeyboardHeightTracker.start()
         }
-        // 名前の変更へ進む／一覧へ戻るときに、選んでいる高さを切り替える
-        .onChange(of: path.isEmpty) { _, isList in
-            if isList {
-                if detent != .large { detent = .medium }
-            } else if detent != .large {
-                detent = .custom(TagRenameDetent.self)
-            }
-        }
         .presentationDragIndicator(.visible)
         .presentationContentInteraction(.resizes)
+        .opaqueSheetBackground()
     }
 
     private func rename(_ oldTag: String, to newTag: String) {
@@ -224,6 +213,7 @@ private struct TagRenameView: View {
                 .listRowBackground(Color.clear)
             }
         }
+        .sheetContentBackground()
         .navigationTitle(Text("tag.rename.title"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -254,9 +244,9 @@ private struct TagRenameView: View {
     }
 }
 
-/// 名前の変更中のシートの高さ：ミドルからキーボードの高さを引いて、キーボードが出てもシートの上端を動かさない
-/// 入力欄まで隠れそうなほど低くなるときだけ、最低限の高さを残してシートを持ち上げる
-private struct TagRenameDetent: CustomPresentationDetent {
+/// タグ編集のシートの高さ：ミドルからキーボードの高さを引いて、キーボードが出てもシートの上端を動かさない
+/// キーボードが無い一覧ではミドルと同じ。入力欄まで隠れそうなほど低くなるときだけ、最低限の高さを残してシートを持ち上げる
+private struct TagSheetDetent: CustomPresentationDetent {
     /// ナビゲーションバー・入力欄・説明の1行目が見える高さ
     private static let minimumHeight: CGFloat = 200
 

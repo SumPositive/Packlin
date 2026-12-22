@@ -250,6 +250,7 @@ struct PackListView: View {
                 .appFontScale(fontScale)
                 .preferredColorScheme(settingSheetColorScheme)
                 .presentationDetents([.height(SettingView_HEIGHT), .large])
+                .opaqueSheetBackground()
                 .presentationDragIndicator(.visible)
         }
         // 自分のAIで作るシート

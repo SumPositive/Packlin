@@ -160,59 +160,26 @@ struct PublicPackGalleryView: View {
                     listContent
                     // ※ 一覧の中身はスクショ時も実サーバから取得する（管理者が公開したサンプルを表示）
                 }
-                .background(palette.canvas)
+                .sheetContentBackground()
                 .navigationTitle(Text("public.pack.gallery.title"))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .navigationBarLeading) {
-                        Button { dismiss() } label: {
-                            Image(systemName: "chevron.down")
-                                .imageScale(.large)
-                                .symbolRenderingMode(.hierarchical)
-                        }
+                        SheetCloseButton { dismiss() }
                         .accessibilityIdentifier("publicGallery_close") // スクショ撮影で閉じるのに使う
                     }
+                }
+                // 詳細と広告ゲートは、シートを重ねずにこのナビへ積む
+                .navigationDestination(item: $sharingItem) { item in
+                    detailPage(item)
+                }
+                .navigationDestination(item: $pendingImportItem) { item in
+                    adGatePage(item)
                 }
             }
         }
         .appFontScale(fontScale)
-        // 詳細、取込、共有、作者用削除を1つのシートへまとめる
-        .sheet(item: $sharingItem) { item in
-            PublicPackDetailSheet(
-                item: item,
-                onImport: {
-                    // 詳細シートを閉じてから広告ゲートまたは取込処理を開始する
-                    sharingItem = nil
-                    Task { @MainActor in
-                        try? await Task.sleep(nanoseconds: 250_000_000)
-                        handleImportTapped(item)
-                    }
-                },
-                onDelete: {
-                    // 削除確認は詳細シート内で完了済み
-                    sharingItem = nil
-                    Task { await deletePack(item) }
-                }
-            )
-                .appFontScale(fontScale)
-                .presentationDetents([.large])
-                .presentationDragIndicator(.visible)
-        }
-        // 3回ごとの取込で表示するリワード広告ゲート。
-        // 視聴完了なら取込＋回数を進める。広告が見られないときは取込のみ（回数は進めず次回再挑戦）。
-        .sheet(item: $pendingImportItem) { item in
-            ImportAdGateSheet(
-                onRewarded: {
-                    Task { await importPack(item, countsTowardAdGate: true) }
-                },
-                onSkippedNoAd: {
-                    Task { await importPack(item, countsTowardAdGate: false) }
-                }
-            )
-            .appFontScale(fontScale)
-            .presentationDetents([.medium, .large])
-            .presentationDragIndicator(.visible)
-        }
+        .opaqueSheetBackground()
         .task {
             // 初回表示で先頭ページを読み込む
             if items.isEmpty {
@@ -512,6 +479,40 @@ struct PublicPackGalleryView: View {
     /// 取込ボタンが押されたときの入口。
     /// この取込が PUBLIC_PACK_IMPORT_AD_INTERVAL の倍数番目（3・6・9…回目）なら
     /// リワード広告ゲートを挟み、視聴完了後に取込する。それ以外はそのまま取込む。
+    /// 詳細、取込、共有、作者用削除をまとめた画面
+    private func detailPage(_ item: PublicPackSummary) -> some View {
+        PublicPackDetailSheet(
+            item: item,
+            onImport: {
+                // 詳細から一覧へ戻してから広告ゲートまたは取込処理を開始する
+                sharingItem = nil
+                Task { @MainActor in
+                    // 戻る動きが終わってから次の画面を積む
+                    try? await Task.sleep(for: .milliseconds(450))
+                    handleImportTapped(item)
+                }
+            },
+            onDelete: {
+                // 削除確認は詳細画面内で完了済み
+                sharingItem = nil
+                Task { await deletePack(item) }
+            }
+        )
+    }
+
+    /// 3回ごとの取込で表示するリワード広告ゲート。
+    /// 視聴完了なら取込＋回数を進める。広告が見られないときは取込のみ（回数は進めず次回再挑戦）。
+    private func adGatePage(_ item: PublicPackSummary) -> some View {
+        ImportAdGateSheet(
+            onRewarded: {
+                Task { await importPack(item, countsTowardAdGate: true) }
+            },
+            onSkippedNoAd: {
+                Task { await importPack(item, countsTowardAdGate: false) }
+            }
+        )
+    }
+
     private func handleImportTapped(_ item: PublicPackSummary) {
         if rowStatus[item.id] != nil { return }
         Task {
@@ -693,7 +694,8 @@ struct PublicPackGalleryView: View {
 
 }
 
-/// 公開パックの概要、取込、共有、作者用削除をまとめるシート
+/// 公開パックの概要、取込、共有、作者用削除をまとめる画面
+/// 公開パックのシートを重ねず、そのナビへ積む（戻るで一覧へ）
 private struct PublicPackDetailSheet: View {
     @Environment(\.packlinPalette) private var palette
     @Environment(\.dismiss) private var dismiss
@@ -733,43 +735,32 @@ private struct PublicPackDetailSheet: View {
     }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 20) {
-                    summarySection
-                    importButton
-                    Divider()
-                    shareSection
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 20) {
+                summarySection
+                importButton
+                Divider()
+                shareSection
 
-                    if item.isMine {
-                        Divider()
-                        Button(role: .destructive) {
-                            showDeleteConfirm = true
-                        } label: {
-                            Label("delete", systemImage: "trash")
-                                .font(.body.weight(.semibold))
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 6)
-                        }
-                        .buttonStyle(.bordered)
-                        .tint(.red)
+                if item.isMine {
+                    Divider()
+                    Button(role: .destructive) {
+                        showDeleteConfirm = true
+                    } label: {
+                        Label("delete", systemImage: "trash")
+                            .font(.body.weight(.semibold))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 6)
                     }
-                }
-                .padding(20)
-            }
-            .background(palette.canvas)
-            .navigationTitle(Text("public.pack.sheet.title"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) {
-                    Button { dismiss() } label: {
-                        Image(systemName: "chevron.down")
-                            .imageScale(.large)
-                            .symbolRenderingMode(.hierarchical)
-                    }
+                    .buttonStyle(.bordered)
+                    .tint(.red)
                 }
             }
+            .padding(20)
         }
+        .sheetContentBackground()
+        .navigationTitle(Text("public.pack.sheet.title"))
+        .navigationBarTitleDisplayMode(.inline)
         .overlay {
             if showShareHelp {
                 shareHelpDialog

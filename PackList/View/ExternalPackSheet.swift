@@ -53,6 +53,8 @@ struct ExternalPackSheet: View {
 
     @State private var sharedPrompt: SharedPrompt?
     var pack: M1Pack? = nil
+    /// パック編集のシートから開くときは、シートを重ねずにそのナビへ積む
+    var isPushed = false
     @EnvironmentObject private var inbox: ExternalPackInbox
     @EnvironmentObject private var navigation: NavigationStore
     @Environment(\.dismiss) private var dismiss
@@ -68,7 +70,7 @@ struct ExternalPackSheet: View {
     @State private var source: PackJsonDTO?
 
     var body: some View {
-        NavigationStack {
+        SheetNavigationContainer(isPushed: isPushed) {
             Group {
                 if let preview {
                     review(preview)
@@ -76,18 +78,26 @@ struct ExternalPackSheet: View {
                     composer
                 }
             }
+            .sheetContentBackground()
             .navigationTitle(preview != nil ? Text("external.preview") :
                 (pack == nil ? Text("external.create") : Text("external.edit")))
             .navigationBarTitleDisplayMode(.inline)
+            // 積んだときの作成・修正はナビの戻るで元のシートへ戻る。確認画面では入力へ戻るボタンに替える
+            .navigationBarBackButtonHidden(isPushed && preview != nil)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    // 作成・修正は下矢印で閉じ、確認画面からは入力内容を残して戻る
-                    Button {
-                        if preview != nil { preview = nil } else { dismiss() }
-                    } label: {
-                        Image(systemName: preview == nil ? "chevron.down" : "chevron.backward")
+                if !isPushed || preview != nil {
+                    ToolbarItem(placement: .cancellationAction) {
+                        // 作成・修正は下矢印で閉じ、確認画面からは入力内容を残して戻る
+                        Button {
+                            if preview != nil { preview = nil } else { dismiss() }
+                        } label: {
+                            // ほかのシートの閉じるボタンと同じ大きさにそろえる
+                            Image(systemName: preview == nil ? "chevron.down" : "chevron.backward")
+                                .imageScale(.large)
+                                .symbolRenderingMode(.hierarchical)
+                        }
+                        .accessibilityLabel(preview == nil ? Text("screen.help.close") : Text("external.help.back"))
                     }
-                    .accessibilityLabel(preview == nil ? Text("screen.help.close") : Text("external.help.back"))
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     ScreenHelpButton(page: .externalAI(editing: pack != nil))
@@ -109,7 +119,10 @@ struct ExternalPackSheet: View {
                 case .failure(let error): errorText = error.localizedDescription
                 }
             }
+            // ヘルプはシートを重ねず、このナビへ積む
+            .sheetNavigationHost()
         }
+        .opaqueSheetBackground()
         .sheet(item: $sharedPrompt) { prompt in
             ActivityView(activityItems: [prompt.text])
         }

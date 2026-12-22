@@ -3825,6 +3825,7 @@
       }
     },
     "done" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10433,6 +10434,59 @@
         }
       }
     },
+    "guide.pack.create.ai" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit eigener KI erstellen: Bitte deine gewohnte KI um einen Pack"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create with my AI: ask your usual AI to make a pack"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crear con mi IA: pide a tu IA habitual que cree un pack"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créer avec mon IA : demandez à votre IA habituelle de créer un pack"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crea con la mia IA: chiedi alla tua IA abituale di creare un pack"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分のAIで作成：いつも使っているAIに作成を依頼することができます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 AI로 만들기: 평소 쓰는 AI에 팩 만들기를 요청하세요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用自己的 AI 建立：請常用的 AI 建立行李包"
+          }
+        }
+      }
+    },
     "guide.pack.create.intro" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10535,59 +10589,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "自己建立：自己輸入內容來建立"
-          }
-        }
-      }
-    },
-    "guide.pack.create.ai" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mit eigener KI erstellen: Bitte deine gewohnte KI um einen Pack"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Create with my AI: ask your usual AI to make a pack"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Crear con mi IA: pide a tu IA habitual que cree un pack"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Créer avec mon IA : demandez à votre IA habituelle de créer un pack"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Crea con la mia IA: chiedi alla tua IA abituale di creare un pack"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "自分のAIで作成：いつも使っているAIに作成を依頼することができます"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "내 AI로 만들기: 평소 쓰는 AI에 팩 만들기를 요청하세요"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "用自己的 AI 建立：請常用的 AI 建立行李包"
           }
         }
       }
@@ -13279,59 +13280,6 @@
         }
       }
     },
-    "item.edit.unchecked.unneeded" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nicht nötig"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not needed"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No necesario"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non nécessaire"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non necessario"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "不要"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "불필요"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "不需要"
-          }
-        }
-      }
-    },
     "item.edit.unchecked.short %lld" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13381,6 +13329,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不足，還差%lld個"
+          }
+        }
+      }
+    },
+    "item.edit.unchecked.unneeded" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht nötig"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not needed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No necesario"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non nécessaire"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non necessario"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不要"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "불필요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不需要"
           }
         }
       }

@@ -20,6 +20,8 @@ struct HelpTextSheet: View {
     var link: AttributedString? = nil
     /// 中身の高さを親へ返す（シートを中身ぴったりの高さで開くため）
     var onMeasured: (CGFloat) -> Void = { _ in }
+    /// 元シートのナビへ積むときは、閉じるボタンの代わりにナビの戻るを使う
+    var isPushed = false
 
     @Environment(\.dismiss) private var dismiss
 
@@ -29,19 +31,21 @@ struct HelpTextSheet: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                // 閉じる（ほかのシートと同じ左上の下向きの山型）
-                Button {
-                    dismiss()
-                } label: {
-                    Image(systemName: "chevron.down")
-                        .imageScale(.large)
-                        .symbolRenderingMode(.hierarchical)
-                        .frame(width: 44, height: 44, alignment: .leading)
-                        .contentShape(Rectangle())
+                if !isPushed {
+                    // 閉じる（ほかのシートと同じ左上の下向きの山型）
+                    Button {
+                        dismiss()
+                    } label: {
+                        Image(systemName: "chevron.down")
+                            .imageScale(.large)
+                            .symbolRenderingMode(.hierarchical)
+                            .frame(width: 44, height: 44, alignment: .leading)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.borderless)
+                    // 44pt のタップ範囲のうち上の余白ぶんを詰め、説明との間を空けすぎない
+                    .padding(.vertical, -8)
                 }
-                .buttonStyle(.borderless)
-                // 44pt のタップ範囲のうち上の余白ぶんを詰め、説明との間を空けすぎない
-                .padding(.vertical, -8)
                 if let sections {
                     // 見出しとその範囲が分かるよう、見出しごとにカードで囲む
                     ForEach(sections) { section in
@@ -66,8 +70,9 @@ struct HelpTextSheet: View {
                         .padding(12)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(
+                            // ほかのシートのカードと同じ色にする
                             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                .fill(Color(.secondarySystemBackground))
+                                .fill(Color(.secondarySystemGroupedBackground))
                         )
                     }
                 } else {
@@ -92,6 +97,8 @@ struct HelpTextSheet: View {
                 onMeasured(height + chromeHeight)
             }
         }
+        // ほかのシートと同じテーマの地の色にする
+        .sheetContentBackground()
     }
 }
 
@@ -138,6 +145,8 @@ private struct HelpTextSheetModifier: ViewModifier {
     let fontScale: FontScale
     /// 中身の高さ（実測）
     @State private var contentHeight: CGFloat = 0
+    // シートの中ではシートを重ねず、元シートのナビへ積む
+    @Environment(\.sheetPush) private var sheetPush
 
     /// シートを開く高さ。中身が分かるまでは半画面ぶんで待つ
     private var sheetHeight: CGFloat {
@@ -147,17 +156,26 @@ private struct HelpTextSheetModifier: ViewModifier {
     }
 
     func body(content: Content) -> some View {
-        content.sheet(isPresented: $isPresented) {
-            HelpTextSheet(text: text, sections: sections, link: link) { height in
-                contentHeight = height
+        content
+            .onChange(of: isPresented) { _, presented in
+                guard presented, let sheetPush else { return }
+                isPresented = false
+                sheetPush(AnyView(
+                    HelpTextSheet(text: text, sections: sections, link: link, isPushed: true)
+                        .navigationBarTitleDisplayMode(.inline)
+                ))
             }
-            // シートは親の文字サイズを引き継がないので明示適用する
-            .appFontScale(fontScale)
-            // 中身の高さぴったりで開く（足りなければ引き上げられる）
-            .presentationDetents([.height(sheetHeight), .large])
-            // 背面が透けないよう不透過にする
-            .presentationBackground(Color(.systemBackground))
-        }
+            .sheet(isPresented: sheetPush == nil ? $isPresented : .constant(false)) {
+                HelpTextSheet(text: text, sections: sections, link: link) { height in
+                    contentHeight = height
+                }
+                // シートは親の文字サイズを引き継がないので明示適用する
+                .appFontScale(fontScale)
+                // 中身の高さぴったりで開く（足りなければ引き上げられる）
+                .presentationDetents([.height(sheetHeight), .large])
+                // 背面が透けないよう不透過にする
+                .opaqueSheetBackground()
+            }
     }
 }
 

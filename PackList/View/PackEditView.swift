@@ -34,6 +34,8 @@ struct PackEditView: View {
     @State private var isTogglingCheck = false
     @State private var isClassifyModeExpanded = false
     @State private var showClassifyModeHelp = false  // 分類方式のヘルプシート表示有無
+    /// ヘルプなどをこのシートのナビへ積んでいる間 true
+    @State private var isPushingHelp = false
     /// シート中身（ScrollView の内側）の実測高さ。シートを中身ぴったりで開くために使う
     @State private var contentHeight: CGFloat = 0
 
@@ -72,8 +74,14 @@ struct PackEditView: View {
         return min(contentHeight + sheetChromeHeight, sheetMaxFittedHeight)
     }
 
+    /// シートを重ねずにこのナビへ画面を積んでいるか（積んでいる間はシートを全画面へ引き上げる）
+    private var isNavigatingInSheet: Bool {
+        isPushingHelp || showExternalAI || showPublishHelp
+    }
+
     private var sheetDetents: Set<PresentationDetent> {
-        isSheetOverflowing ? [.height(sheetHeight), .large] : [.height(sheetHeight)]
+        if isNavigatingInSheet { return [.large] }
+        return isSheetOverflowing ? [.height(sheetHeight), .large] : [.height(sheetHeight)]
     }
 
     // 公開保存まわり
@@ -195,7 +203,7 @@ struct PackEditView: View {
             }
             // スクロール位置表示は全画面で出さない
             .scrollIndicators(.hidden)
-            .background(palette.canvas)
+            .sheetContentBackground()
             .navigationTitle(Text("edit.pack"))
             .navigationBarTitleDisplayMode(.inline)
             // タイトルの左に小さなアイコンを付け、パックとグループのどちらを編集しているかを見て分かるようにする
@@ -218,13 +226,19 @@ struct PackEditView: View {
             .toolbar {
                 navigationToolbar
             }
+            // このシートから開く画面は、シートを重ねずにこのナビへ積む
+            .navigationDestination(isPresented: $showExternalAI) {
+                ExternalPackSheet(pack: pack, isPushed: true)
+            }
+            .navigationDestination(isPresented: $showPublishHelp) {
+                publishHelpPage
+            }
+            .sheetNavigationHost(isPushing: $isPushingHelp)
         }
         // 中身ぴったりの高さで開き、収まらないときだけハンドルを出して全画面へ引き上げられるようにする
         .presentationDetents(sheetDetents)
-        .presentationDragIndicator(isSheetOverflowing ? .visible : .hidden)
-        .sheet(isPresented: $showExternalAI) {
-            ExternalPackSheet(pack: pack).appFontScale(fontScale)
-        }
+        .presentationDragIndicator(isSheetOverflowing || isNavigatingInSheet ? .visible : .hidden)
+        .opaqueSheetBackground()
         .sheet(isPresented: $isPresentingShare, onDismiss: cleanupShareResource) {
             if let shareURL {
                 // パックファイルを標準共有シートへ渡す
@@ -575,14 +589,7 @@ struct PackEditView: View {
     @ToolbarContentBuilder
     private var navigationToolbar: some ToolbarContent {
         ToolbarItem(placement: .navigationBarLeading) {
-            Button {
-                // 閉じる
-                dismiss()
-            } label: {
-                Image(systemName: "chevron.down")
-                    .imageScale(.large)
-                    .symbolRenderingMode(.hierarchical)
-            }
+            SheetCloseButton { dismiss() }
         }
     }
 
@@ -622,9 +629,6 @@ struct PackEditView: View {
             RoundedRectangle(cornerRadius: EditStyle.cornerRadius, style: .continuous)
                 .fill(Color(.secondarySystemGroupedBackground))
         )
-        .sheet(isPresented: $showPublishHelp) {
-            publishHelpSheet
-        }
     }
 
     /// 公開中の全画面プログレス
@@ -651,44 +655,28 @@ struct PackEditView: View {
         .contentShape(Rectangle())
     }
 
-    /// 公開保存のヘルプ（シート表示）
-    private var publishHelpSheet: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    Text("publish.help.line1")
-                    Text("publish.help.line2")
-                    Text("publish.help.line3")
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Image(systemName: "exclamationmark.triangle.fill")
-                        Text("publish.help.caution")
-                    }
-                    .foregroundStyle(.red)
+    /// 公開保存のヘルプ（このシートのナビへ積む）
+    private var publishHelpPage: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Text("publish.help.line1")
+                Text("publish.help.line2")
+                Text("publish.help.line3")
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                    Text("publish.help.caution")
                 }
-                .font(.callout)
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(20)
+                .foregroundStyle(.red)
             }
-            .scrollIndicators(.hidden)
-            .background(palette.canvas)
-            .navigationTitle(Text("publish.save"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) {
-                    Button {
-                        showPublishHelp = false
-                    } label: {
-                        Image(systemName: "chevron.down")
-                            .imageScale(.large)
-                            .symbolRenderingMode(.hierarchical)
-                    }
-                }
-            }
+            .font(.callout)
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(20)
         }
-        .appFontScale(fontScale)
-        .presentationDetents([.medium, .large])
-        .presentationDragIndicator(.visible)
+        .scrollIndicators(.hidden)
+        .sheetContentBackground()
+        .navigationTitle(Text("publish.save"))
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     /// チェック・トグルが遅延する場合があるのでプログレス付きで開始する

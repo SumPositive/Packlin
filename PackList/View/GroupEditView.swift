@@ -50,8 +50,14 @@ struct GroupEditView: View {
         return min(visibleBottom + sheetChromeHeight, sheetMaxFittedHeight)
     }
 
+    /// シートを重ねずにこのナビへ画面を積んでいるか（積んでいる間はシートを全画面へ引き上げる）
+    private var isNavigatingInSheet: Bool {
+        isPushingHelp || isShowingMoveSheet
+    }
+
     private var sheetDetents: Set<PresentationDetent> {
-        isSheetOverflowing ? [.height(sheetHeight), .large] : [.height(sheetHeight)]
+        if isNavigatingInSheet { return [.large] }
+        return isSheetOverflowing ? [.height(sheetHeight), .large] : [.height(sheetHeight)]
     }
     // 不揮発保存：移動シート用の最終選択状態
     @AppStorage("groupEdit.move.lastPackID") private var lastMovePackID: String = ""
@@ -63,6 +69,8 @@ struct GroupEditView: View {
     @Query(sort: [SortDescriptor(\M1Pack.order)]) private var packs: [M1Pack]
 
     @State private var isShowingMoveSheet = false
+    /// ヘルプなどをこのシートのナビへ積んでいる間 true
+    @State private var isPushingHelp = false
     @State private var selectedPackID: String
     @State private var keepSourceGroup = false
     @State private var moveInsertPosition: MoveInsertPosition = .end
@@ -194,7 +202,7 @@ struct GroupEditView: View {
             }
             // スクロール位置表示は全画面で出さない
             .scrollIndicators(.hidden)
-            .background(palette.canvas)
+            .sheetContentBackground()
             .navigationTitle(Text("edit.group"))
             .navigationBarTitleDisplayMode(.inline)
             // タイトルの左に小さなアイコンを付け、パックとグループのどちらを編集しているかを見て分かるようにする
@@ -216,20 +224,19 @@ struct GroupEditView: View {
             }
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    Button {
-                        // 閉じる
-                        dismiss()
-                    } label: {
-                        Image(systemName: "chevron.down")
-                            .imageScale(.large)
-                            .symbolRenderingMode(.hierarchical)
-                    }
+                    SheetCloseButton { dismiss() }
                 }
             }
+            // 移動とヘルプは、シートを重ねずにこのナビへ積む
+            .navigationDestination(isPresented: $isShowingMoveSheet) {
+                moveView
+            }
+            .sheetNavigationHost(isPushing: $isPushingHelp)
         }
         // 旧デザインは従来どおり高さ 500、新デザインは中身ぴったりで開く（収まらないときだけ全画面へ引き上げられる）
         .presentationDetents(sheetDetents)
-        .presentationDragIndicator(isSheetOverflowing ? .visible : .hidden)
+        .presentationDragIndicator(isSheetOverflowing || isNavigatingInSheet ? .visible : .hidden)
+        .opaqueSheetBackground()
         .onAppear {
             // === Fix 7: lifecycle 不均衡対策 ===
             // 二重 onAppear（NavigationStack のプッシュ復帰時など）を考慮し、
@@ -248,35 +255,22 @@ struct GroupEditView: View {
             // 二重 onDisappear でも transactionDepth が壊れない。
             endUndoGroupingIfNeeded()
         }
-        .sheet(isPresented: $isShowingMoveSheet) {
-            GroupMoveSheetView(packs: sortedPacks,
-                               groupName: group.name,
-                               fontScale: fontScale,
-                               selectedPackID: $selectedPackID,
-                               keepOriginal: $keepSourceGroup,
-                               insertPosition: $moveInsertPosition,
-                               disableConfirm: selectedPack.map { destination in
-                                   // 同じパック内の移動以外は両方の上限を確認する
-                                   !(destination.id == group.parent?.id && !keepSourceGroup) &&
-                                   (!destination.canAddRegularGroup || !destination.canAddItems(group.child.count))
-                               } ?? true,
-                               onConfirm: handleMoveConfirmation,
-                               onCancel: { isShowingMoveSheet = false })
-                .appFontScale(fontScale)
-                .presentationDetents([.height(moveSheetHeight)])
-                .presentationBackground(palette.canvas)
-        }
     }
 
-    private var moveSheetHeight: CGFloat {
-        switch fontScale {
-        case .large:
-            return 430
-        case .xLarge:
-            return 500
-        default:
-            return 360
-        }
+    /// 移動先を選ぶ画面（このシートのナビへ積む）
+    private var moveView: some View {
+        GroupMoveSheetView(packs: sortedPacks,
+                           groupName: group.name,
+                           fontScale: fontScale,
+                           selectedPackID: $selectedPackID,
+                           keepOriginal: $keepSourceGroup,
+                           insertPosition: $moveInsertPosition,
+                           disableConfirm: selectedPack.map { destination in
+                               // 同じパック内の移動以外は両方の上限を確認する
+                               !(destination.id == group.parent?.id && !keepSourceGroup) &&
+                               (!destination.canAddRegularGroup || !destination.canAddItems(group.child.count))
+                           } ?? true,
+                           onConfirm: handleMoveConfirmation)
     }
 
     /// === Fix 7: Undo グループの安全な開始 ===
@@ -585,7 +579,7 @@ struct GroupEditView: View {
     }
 }
 
-/// グループ移動用のシート
+/// グループ移動の画面（グループ編集のシートのナビへ積む。戻るで取りやめる）
 private struct GroupMoveSheetView: View {
     @Environment(\.packlinPalette) private var palette
     let packs: [M1Pack]
@@ -596,7 +590,6 @@ private struct GroupMoveSheetView: View {
     @Binding var insertPosition: GroupEditView.MoveInsertPosition
     let disableConfirm: Bool
     let onConfirm: () -> Void
-    let onCancel: () -> Void
 
     private var sortedPacks: [M1Pack] {
         // パック一覧もorder順で扱う
@@ -619,68 +612,56 @@ private struct GroupMoveSheetView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            Form {
-                Section("to") {
-                    // 送り先のパック選択
-                    Picker(selection: $selectedPackID) {
-                        ForEach(sortedPacks, id: \.id) { pack in
-                            pack.name.truncTail(20)
-                                .placeholderText("new.pack")
-                                .tag(pack.id)
-                        }
-                    } label: {
-                        Label("", systemImage: "case")
-                            .foregroundStyle(.secondary)
+        Form {
+            Section("to") {
+                // 送り先のパック選択
+                Picker(selection: $selectedPackID) {
+                    ForEach(sortedPacks, id: \.id) { pack in
+                        pack.name.truncTail(20)
+                            .placeholderText("new.pack")
+                            .tag(pack.id)
                     }
-                    .pickerStyle(.menu)
+                } label: {
+                    Label("", systemImage: "case")
+                        .foregroundStyle(.secondary)
+                }
+                .pickerStyle(.menu)
 
-                    // 挿入位置（先頭 or 末尾）
-                    Picker("insert.position", selection: $insertPosition) {
-                        ForEach(GroupEditView.MoveInsertPosition.allCases) { position in
-                            Text(position.titleKey)
-                                .tag(position)
-                        }
+                // 挿入位置（先頭 or 末尾）
+                Picker("insert.position", selection: $insertPosition) {
+                    ForEach(GroupEditView.MoveInsertPosition.allCases) { position in
+                        Text(position.titleKey)
+                            .tag(position)
                     }
-                    .pickerStyle(.segmented)
                 }
+                .pickerStyle(.segmented)
+            }
 
-                Section("from") {
-                    // 元のグループを残す（複製）かどうか
-                    Toggle("make.copy", isOn: $keepOriginal)
-                }
+            Section("from") {
+                // 元のグループを残す（複製）かどうか
+                Toggle("make.copy", isOn: $keepOriginal)
             }
-            // スクロール位置表示は全画面で出さない
-            .scrollIndicators(.hidden)
-            .scrollContentBackground(.hidden)
-            .background(palette.canvas)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) {
-                    Button {
-                        onCancel()
-                    } label: {
-                        Image(systemName: "chevron.down")
-                            .imageScale(.large)
-                            .symbolRenderingMode(.hierarchical)
-                    }
-                }
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button(LocalizedStringKey(keepOriginal ? "copy.2" : "move.2"), action: onConfirm)
-                        .disabled(disableConfirm)
-                        .buttonStyle(.borderedProminent)
-                        .tint(.accentColor)
-                        .padding(.horizontal, 16)
-                }
-                ToolbarItem(placement: .principal) {
-                    titleText
-                        .font(titleFont)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.65)
-                        .frame(maxWidth: .infinity)
-                }
-            }
-            .navigationTitle("")
-            .navigationBarTitleDisplayMode(.inline)
         }
+        // スクロール位置表示は全画面で出さない
+        .scrollIndicators(.hidden)
+        .sheetContentBackground()
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button(LocalizedStringKey(keepOriginal ? "copy.2" : "move.2"), action: onConfirm)
+                    .disabled(disableConfirm)
+                    .buttonStyle(.borderedProminent)
+                    .tint(.accentColor)
+                    .padding(.horizontal, 16)
+            }
+            ToolbarItem(placement: .principal) {
+                titleText
+                    .font(titleFont)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.65)
+                    .frame(maxWidth: .infinity)
+            }
+        }
+        .navigationTitle("")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }

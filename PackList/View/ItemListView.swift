@@ -331,7 +331,7 @@ struct ItemListView: View {
             )
             .appFontScale(fontScale)
             .presentationDetents([.height(bulkMoveSheetHeight)])
-            .presentationBackground(palette.canvas)
+            .opaqueSheetBackground()
         }
         .onChange(of: selectedMovePackID) { _, _ in
             if isShowingBulkMoveSheet {

@@ -35,7 +35,8 @@ struct UsagePlanSettings: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .sheet(isPresented: $showingPlans) { UsagePlanSheet() }
+        // 設定のシートを重ねず、このナビへ積む
+        .navigationDestination(isPresented: $showingPlans) { UsagePlanSheet(isPushed: true) }
     }
 }
 
@@ -111,11 +112,14 @@ extension UsagePlanStore {
 private struct UsagePlanSheet: View {
     let addingPacks: Int
     let addingItems: Int
+    /// 設定のシートから開くときは、シートを重ねずにそのナビへ積む
+    let isPushed: Bool
 
     // 追加操作から開いた場合は切り替え後も今回の件数で判定する
-    init(addingPacks: Int = 0, addingItems: Int = 0) {
+    init(addingPacks: Int = 0, addingItems: Int = 0, isPushed: Bool = false) {
         self.addingPacks = addingPacks
         self.addingItems = addingItems
+        self.isPushed = isPushed
     }
 
     @Query private var packs: [M1Pack]
@@ -126,7 +130,7 @@ private struct UsagePlanSheet: View {
 
     var body: some View {
         let usage = PlanUsage(packs)
-        NavigationStack {
+        SheetNavigationContainer(isPushed: isPushed) {
             List {
                 Section {
                     UsageMeters(usage: usage, addingPacks: addingPacks, addingItems: addingItems)
@@ -183,11 +187,15 @@ private struct UsagePlanSheet: View {
                     if store.isBusy { ProgressView() }
                 }
             }
+            .sheetContentBackground()
             .navigationTitle("plan.title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("done") { dismiss() }
+                // ほかのシートと同じ左上の閉じるボタン。積んだときはナビの戻るで設定へ戻る
+                if !isPushed {
+                    ToolbarItem(placement: .topBarLeading) {
+                        SheetCloseButton { dismiss() }
+                    }
                 }
             }
             .alert("plan.title", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
@@ -195,7 +203,9 @@ private struct UsagePlanSheet: View {
             } message: { Text(message ?? "") }
             .onAppear { if store.plan != .plus { store.loadProduct() } }
         }
-        .modifier(PacklinAppearance(mode: appearanceMode))
+        // UIKit から単独で開くときだけ配色を渡す（積むときは設定のシートの配色を引き継ぐ）
+        .modifier(PacklinAppearance(mode: appearanceMode, isEnabled: !isPushed))
+        .opaqueSheetBackground()
     }
 
     // 買い切り価格はストアから取得した現地通貨で表示する

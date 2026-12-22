@@ -588,7 +588,7 @@ struct ItemEditView: View {
             )
             .appFontScale(fontScale)
             .presentationDetents([.height(moveSheetHeight)])
-            .presentationBackground(palette.canvas)
+            .opaqueSheetBackground()
         }
         .sheet(isPresented: $isShowingDialSettings) {
             NavigationStack {
@@ -599,19 +599,14 @@ struct ItemEditView: View {
                 .toolbar {
                     // 閉じる（ほかのシートと同じ左上の下向きの山型。設定はその場で反映済み）
                     ToolbarItem(placement: .topBarLeading) {
-                        Button {
-                            isShowingDialSettings = false
-                        } label: {
-                            Image(systemName: "chevron.down")
-                                .imageScale(.large)
-                                .symbolRenderingMode(.hierarchical)
-                        }
+                        SheetCloseButton { isShowingDialSettings = false }
                     }
                 }
             }
             // AZDial設定はプリセットボタンの文字欠けを防ぐため「大」までで頭打ち
             .cappedAtLargeFontSize()
             .appFontScale(dialSettingsFontScale)
+            .opaqueSheetBackground()
         }
         .onChange(of: selectedPackID) { _, _ in
             guard isShowingMoveSheet else { return }
@@ -1887,20 +1882,11 @@ struct ItemMoveSheetView: View {
             }
             // スクロール位置表示は全画面で出さない
             .scrollIndicators(.hidden)
-            .scrollContentBackground(.hidden)
-            .background(palette.canvas)
+            .sheetContentBackground()
             //.listSectionSpacing(.compact)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button {
-                        // 閉じる
-                        //dismiss()
-                        onCancel()
-                    } label: {
-                        Image(systemName: "chevron.down")
-                            .imageScale(.large)
-                            .symbolRenderingMode(.hierarchical)
-                    }
+                    SheetCloseButton { onCancel() }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     // 移動 or 複写

@@ -113,16 +113,12 @@ struct BulkTagSheet: View {
                 .padding(16)
             }
             .scrollIndicators(.hidden)
-            .background(Color(.systemGroupedBackground))
+            .sheetContentBackground()
             .navigationTitle(Text(LocalizedStringKey(mode == .add ? "bulk.tag.title" : "bulk.untag.title")))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    Button { dismiss() } label: {
-                        Image(systemName: "chevron.down")
-                            .imageScale(.large)
-                            .symbolRenderingMode(.hierarchical)
-                    }
+                    SheetCloseButton { dismiss() }
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button(LocalizedStringKey(mode == .add ? "bulk.tag.apply" : "bulk.untag.apply")) {
@@ -209,15 +205,12 @@ struct BulkCopyPackSheet: View {
                     Text(String(format: String(localized: "bulk.copy.message"), itemCount))
                 }
             }
+            .sheetContentBackground()
             .navigationTitle(Text("bulk.copy.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    Button { dismiss() } label: {
-                        Image(systemName: "chevron.down")
-                            .imageScale(.large)
-                            .symbolRenderingMode(.hierarchical)
-                    }
+                    SheetCloseButton { dismiss() }
                 }
             }
         }

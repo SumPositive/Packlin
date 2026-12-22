@@ -48,14 +48,24 @@ struct ScreenHelpButton: View {
     var isInline = false
     @State private var showsHelp = false
     @AppStorage(AppStorageKey.fontScale) private var fontScale: FontScale = .default
+    // シートの中ではシートを重ねず、元シートのナビへ積む
+    @Environment(\.sheetPush) private var sheetPush
+
+    private func openHelp() {
+        if let sheetPush {
+            sheetPush(AnyView(ScreenHelpSheet(page: page, isPushed: true)))
+        } else {
+            showsHelp = true
+        }
+    }
 
     var body: some View {
         Group {
             if isInline {
-                HelpQuestionButton(accessibilityLabel: page.screenTitle) { showsHelp = true }
+                HelpQuestionButton(accessibilityLabel: page.screenTitle) { openHelp() }
             } else {
                 Button {
-                    showsHelp = true
+                    openHelp()
                 } label: {
                     Image(systemName: "questionmark.circle")
                         .font(.body.weight(.medium))
@@ -70,6 +80,7 @@ struct ScreenHelpButton: View {
         .sheet(isPresented: $showsHelp) {
             ScreenHelpSheet(page: page)
                 .appFontScale(fontScale)
+                .opaqueSheetBackground()
                 .presentationDragIndicator(.visible)
         }
     }
@@ -78,28 +89,28 @@ struct ScreenHelpButton: View {
 private struct ScreenHelpSheet: View {
     @Environment(\.packlinPalette) private var palette
     let page: ScreenHelpPage
+    // 元シートのナビへ積むときは、閉じるボタンの代わりにナビの戻るを使う
+    var isPushed = false
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
+        SheetNavigationContainer(isPushed: isPushed) {
             List {
                 topics
             }
             // タグを含めてすべてのヘルプでタイトル下の余白をそろえる
             .contentMargins(.top, 4, for: .scrollContent)
             // ヘルプのカード間にも選択中の背景色を使う
-            .scrollContentBackground(palette.usesSystemColors ? .automatic : .hidden)
-            .background(palette.usesSystemColors ? Color.clear : palette.canvas)
+            .sheetContentBackground()
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .principal) {
                     Text(page.screenTitle).font(.headline).lineLimit(1).minimumScaleFactor(0.75)
                 }
-                ToolbarItem(placement: .cancellationAction) {
-                    Button { dismiss() } label: {
-                        Image(systemName: "chevron.down")
+                if !isPushed {
+                    ToolbarItem(placement: .topBarLeading) {
+                        SheetCloseButton { dismiss() }
                     }
-                    .accessibilityLabel(Text("screen.help.close"))
                 }
             }
         }

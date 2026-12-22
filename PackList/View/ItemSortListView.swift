@@ -491,6 +491,7 @@ struct ItemSortListView: View {
             .appFontScale(fontScale)
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
+            .opaqueSheetBackground()
         }
         .sheet(isPresented: $isShowingBulkUntagSheet) {
             BulkTagSheet(pack: pack, items: selectedBulkItems, mode: .remove) { tags in
@@ -500,6 +501,7 @@ struct ItemSortListView: View {
             .appFontScale(fontScale)
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
+            .opaqueSheetBackground()
         }
         .sheet(isPresented: $isShowingBulkCopySheet) {
             BulkCopyPackSheet(sourcePack: pack, itemCount: selectedBulkItems.count) { destination in
@@ -511,6 +513,7 @@ struct ItemSortListView: View {
             .appFontScale(fontScale)
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
+            .opaqueSheetBackground()
         }
         .alert("bulk.delete.title", isPresented: $isConfirmingBulkDelete) {
             Button("delete", role: .destructive) {

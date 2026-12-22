@@ -10,7 +10,7 @@ func isUnavailableAuthorNickname(_ nickname: String) -> Bool {
 
 /// 公開パック一覧・検索の1件（他ユーザー向け。作者ニックネームを含む）
 /// createdAt/updatedAt はUI表示に使わないため、デコード対象から外して日付フォーマット差異を避ける
-struct PublicPackSummary: Decodable, Identifiable {
+struct PublicPackSummary: Decodable, Identifiable, Hashable {
     let id: String
     let name: String
     let memo: String
