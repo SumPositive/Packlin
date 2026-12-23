@@ -23,6 +23,12 @@ struct PackListView: View {
     @State private var isShowSetting: Bool = false
     @State private var showExternalAI = false
     @State private var isShowingPackAddPopover = false
+    // 合成前の選択は専用シート内だけで管理する
+    @State private var isCombiningPacks = false
+    // 合成シートが閉じた後に開くパック
+    @State private var combinedPackID: M1Pack.ID?
+    // 追加メニューを閉じても利用プランの案内は一覧側で表示し続ける
+    @State private var isShowingUsagePlan = false
     @State private var isShowPublicGallery = false
     @State private var scrollTargetPackID: M1Pack.ID?
     @State private var scrollTargetPackAnchor: UnitPoint = .bottom
@@ -214,6 +220,10 @@ struct PackListView: View {
                                 // これまで通り自分で項目を入力して作成するパターン
                                 addPack()
                             },
+                            onCombine: {
+                                isShowingPackAddPopover = false
+                                isCombiningPacks = true
+                            },
                             onPublicGallery: {
                                 isShowingPackAddPopover = false
                                 // 公開パックの一覧・検索から取り込むフローへ誘導
@@ -237,6 +247,19 @@ struct PackListView: View {
                 // タイトル・パンくずを「大」までで頭打ち
                 .cappedAtLargeFontSize()
             }
+        }
+        .sheet(isPresented: $isCombiningPacks, onDismiss: {
+            // 作成時だけ通常のパックと同じ画面で中身を確認する
+            guard let id = combinedPackID else { return }
+            combinedPackID = nil
+            navigationStore.path.append(AppDestination.groupList(packID: id))
+        }) {
+            PackCombinationSheet(onCreate: createCombinedPack)
+                .appFontScale(fontScale)
+        }
+        .sheet(isPresented: $isShowingUsagePlan) {
+            UsagePlanSheet(addingPacks: 1, addingItems: 1)
+                .appFontScale(fontScale)
         }
         // Pack編集はポップアップからシート表示へ移行
         .sheet(item: $editingPack) { pack in
@@ -268,9 +291,31 @@ struct PackListView: View {
         }
     }
 
+    // 保存直前にも購入状態を確認し、合成全体を一度の操作で取り消せるようにする
+    private func createCombinedPack(name: String, result: PackCombination) {
+        guard UsagePlanStore.shared.plan == .plus else { return }
+        let atHead = insertionPosition == .head
+        let packs = Array(sortedPacks)
+        history.perform(context: modelContext) {
+            let order = sparseOrderForInsertion(items: packs, index: atHead ? 0 : packs.count) {
+                normalizeSparseOrders(packs)
+            }
+            let pack = result.insert(name: name, order: order, into: modelContext)
+            combinedPackID = pack.id
+            scrollTargetPackAnchor = atHead ? .top : .bottom
+            scrollTargetPackID = pack.id
+        }
+    }
+
+    // ヘッダーと末尾のどちらから追加しても、最初のアイテム1件を含めて判定する
+    private func canAddPack() -> Bool {
+        UsagePlanStore.shared.allow(modelContext, packs: 1, items: 1) {
+            isShowingUsagePlan = true
+        }
+    }
+
     private func addPack() {
-        // 新しいタグ式パックには最初のアイテムが1件入る
-        guard UsagePlanStore.shared.allow(modelContext, packs: 1, items: 1) else { return }
+        guard canAddPack() else { return }
         // 新規追加の位置設定ごとの利用頻度を匿名で集計する
         GALogger.log(.operation(name: "add", target: "pack", source: "header", detail: insertionPosition.rawValue, count: nil))
         var newPackID: M1Pack.ID?
@@ -311,8 +356,7 @@ struct PackListView: View {
 
     /// 末尾追加セル用：常に末尾へ追加して編集シートを開く
     private func addPackAtEndAndEdit() {
-        // 新しいタグ式パックには最初のアイテムが1件入る
-        guard UsagePlanStore.shared.allow(modelContext, packs: 1, items: 1) else { return }
+        guard canAddPack() else { return }
         // 末尾追加専用セルの利用頻度を集計する
         GALogger.log(.operation(name: "add", target: "pack", source: "append_end_row", detail: "tail", count: nil))
         var newPack: M1Pack?
@@ -393,6 +437,7 @@ private struct PackAddPopoverView: View {
     let fontScale: FontScale
     let onExternalAI: () -> Void
     let onManual: () -> Void
+    let onCombine: () -> Void
     let onPublicGallery: () -> Void
 
     var body: some View {
@@ -416,6 +461,11 @@ private struct PackAddPopoverView: View {
                 identifier: "packAdd_publicGallery",  // スクショ撮影用
                 action: onPublicGallery
             )
+            Divider()
+
+            // 公開パックの下にプレミアムの合成機能を置く
+            optionButton(title: "combine.title", systemImage: "square.stack.3d.up",
+                         identifier: "packAdd_combine", requiresPremium: true, action: onCombine)
         }
         .padding(14)
         .frame(minWidth: 260, idealWidth: 300, maxWidth: 340)
@@ -426,6 +476,7 @@ private struct PackAddPopoverView: View {
         title: LocalizedStringKey,
         systemImage: String,
         identifier: String = "",
+        requiresPremium: Bool = false,
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
@@ -443,6 +494,11 @@ private struct PackAddPopoverView: View {
                     .multilineTextAlignment(.leading)
 
                 Spacer(minLength: 0)
+                if requiresPremium && UsagePlanStore.shared.plan != .plus {
+                    Image(systemName: "lock.fill")
+                        .font(.caption)
+                        .accessibilityLabel(Text("plan.plus"))
+                }
             }
             .contentShape(Rectangle())
             .padding(.vertical, 10)

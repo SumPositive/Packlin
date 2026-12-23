@@ -84,12 +84,16 @@ private struct UsageMeters: View {
 
 // 画面やシートの階層を問わず、変更前に現在の使用量と切り替え先を示す
 extension UsagePlanStore {
-    func allow(_ context: ModelContext, packs: Int = 0, items: Int = 0) -> Bool {
+    func allow(_ context: ModelContext, packs: Int = 0, items: Int = 0,
+               onLimit: (() -> Void)? = nil) -> Bool {
         if plan == .plus || (packs <= 0 && items <= 0) { return true }
         do {
             let usage = PlanUsage(try context.fetch(FetchDescriptor<M1Pack>()))
             if plan.allows(usage, packs: packs, items: items) { return true }
-            if let presenter = UIApplication.topMostViewController() {
+            // 表示元がシートを管理できる場合は、閉じかけのポップオーバーを経由しない
+            if let onLimit {
+                onLimit()
+            } else if let presenter = UIApplication.topMostViewController() {
                 let sheet = UsagePlanSheet(addingPacks: packs, addingItems: items)
                     .modelContainer(context.container)
                 presenter.present(UIHostingController(rootView: sheet), animated: true)
@@ -109,7 +113,7 @@ extension UsagePlanStore {
     }
 }
 
-private struct UsagePlanSheet: View {
+struct UsagePlanSheet: View {
     let addingPacks: Int
     let addingItems: Int
     /// 設定のシートから開くときは、シートを重ねずにそのナビへ積む
@@ -203,7 +207,7 @@ private struct UsagePlanSheet: View {
             } message: { Text(message ?? "") }
             .onAppear { if store.plan != .plus { store.loadProduct() } }
         }
-        // UIKit から単独で開くときだけ配色を渡す（積むときは設定のシートの配色を引き継ぐ）
+        // 単独で開くときだけ配色を渡し、設定から開くときはその配色を引き継ぐ
         .modifier(PacklinAppearance(mode: appearanceMode, isEnabled: !isPushed))
         .opaqueSheetBackground()
     }
@@ -236,6 +240,8 @@ private struct UsagePlanSheet: View {
                         Text(String(format: String(localized: "plan.capacity"), limit.packs, limit.items))
                     } else {
                         Text("plan.unlimited")
+                        // プレミアムで作成できる合成パックを案内する
+                        Label("combine.title", systemImage: "square.stack.3d.up")
                     }
                 }
                 .font(.subheadline)

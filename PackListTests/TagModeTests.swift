@@ -54,6 +54,56 @@ struct TagModeTests {
         return pack
     }
 
+    @Test("合成では元のパックを変えず、グループ名と既存タグを引き継ぐ")
+    func combinePacks() throws {
+        let fixture = try makeFixture()
+        let context = fixture.context
+        let first = makeTagModePack(in: context)
+        let shirt = try #require(first.itemsInManualOrder.first)
+        shirt.memo = "白"
+        shirt.weight = 120
+        shirt.check = true
+        shirt.stock = 1
+        let second = M1Pack(name: "夏")
+        context.insert(second)
+        let group = M2Group(name: "着替え", parent: second)
+        context.insert(group)
+        context.insert(M3Item(name: "シャツ", need: 3, tags: ["必須"], parent: group))
+
+        // 同じ入力で3通りの扱いを確認する
+        let packs = [first, second]
+        #expect(PackCombination(packs: packs, rule: .separate).entries.map(\.need) == [1, 1, 3])
+        #expect(PackCombination(packs: packs, rule: .maximum).entries.map(\.need) == [3, 1])
+        let result = PackCombination(packs: packs, rule: .sum)
+        let combined = result.insert(name: "旅行", order: 2000, into: context)
+        try context.save()
+        #expect(combined.classifyMode == .tag)
+        #expect(combined.itemsInManualOrder.map(\.need) == [4, 1])
+        let copy = try #require(combined.itemsInManualOrder.first)
+        #expect(copy.tags == ["衣類", "必須", "着替え"])
+        #expect(copy.memo == "白")
+        #expect(copy.weight == 120)
+        #expect(copy.id != shirt.id)
+        #expect(!copy.check && copy.stock == 0)
+        #expect(shirt.check && shirt.stock == 1 && shirt.need == 1)
+        #expect(shirt.tags == ["衣類", "必須"])
+    }
+
+    @Test("合成時に空欄をまとめず、必要数の上限を超えた分を残す")
+    func combineOverflow() throws {
+        let fixture = try makeFixture()
+        let first = makeTagModePack(in: fixture.context)
+        let second = makeTagModePack(in: fixture.context)
+        // 両方のパックの2行目を無名にする
+        for pack in [first, second] {
+            pack.itemsInManualOrder.last?.name = ""
+        }
+        first.itemsInManualOrder.first?.need = APP_MAX_NEED_NUM
+        let result = PackCombination(packs: [first, second], rule: .sum)
+        #expect(result.entries.map(\.need) == [APP_MAX_NEED_NUM, 1, 1, 1])
+        #expect(result.entries.map(\.name) == ["シャツ", "", "シャツ", ""])
+    }
+
     @Test("全パック合計ではタグの重複や数量を数えない")
     func planUsageAcrossPacks() throws {
         let fixture = try makeFixture()

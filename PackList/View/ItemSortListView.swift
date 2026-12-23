@@ -39,15 +39,10 @@ struct ItemSortListView: View {
     /// selectedTag とは同時に選ばない
     @State private var isUntaggedSelected = false
 
-    /// タグ一覧の表示高さ（pt）。ハンドルの上下ドラッグで滑らかに変え、離したときに保存する（0 は既定の2行ぶん）
-    @AppStorage(AppStorageKey.itemBrowseTagAreaHeight) private var storedTagAreaHeight: Double = 0
     /// タグボタン1行分の実測高さ（0 は未測定）
     @State private var tagChipHeight: CGFloat = 0
     /// タグ一覧全体の実測高さ（0 は未測定）
     @State private var tagContentHeight: CGFloat = 0
-    /// ドラッグ開始時の高さと、ドラッグ中の高さ（ドラッグ中だけ値を持つ）
-    @State private var tagHeightAtDragStart: CGFloat?
-    @State private var liveTagAreaHeight: CGFloat?
     /// タグ式の「まとめて」選択モード
     @State private var isBulkMode = false
     @State private var selectedBulkIDs: Set<M3Item.ID> = []
@@ -219,7 +214,10 @@ struct ItemSortListView: View {
                     searchHeader
                         // ナビヘッダーとの間隔をパネル内に取り、検索欄の上まで背景を敷く
                         .padding(.vertical, 8)
-                        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { bottom in
+                        // 検索中だけ覆いの位置を更新し、高さ変更のたびに一覧全体を再計算しない
+                        .onGeometryChange(for: CGFloat.self) { [isSearchFocused] geometry in
+                            isSearchFocused ? geometry.frame(in: .global).maxY : 0
+                        } action: { bottom in
                             searchHeaderBottom = bottom
                         }
                         .listRowSeparator(.hidden)
@@ -898,45 +896,6 @@ struct ItemSortListView: View {
         return max(tagAreaMinHeight, min(tagContentHeight, maxRows))
     }
 
-    private var tagAreaVisibleHeight: CGFloat {
-        let preferred = liveTagAreaHeight
-            ?? (0 < storedTagAreaHeight ? CGFloat(storedTagAreaHeight) : tagAreaHeight(for: 2))
-        return min(max(preferred, tagAreaMinHeight), tagAreaMaxHeight)
-    }
-
-    /// タグ一覧の高さを変えるハンドル。上下ドラッグで指に合わせて滑らかに伸び縮みする（1行〜tagMaxRows行）
-    /// グローバル座標で指の移動量を測るので、ハンドル自身が動いても指との連動が崩れない
-    private var tagResizeHandle: some View {
-        Capsule()
-            .fill(Color(.tertiaryLabel))
-            .frame(width: 44, height: 5)
-            // 掴みやすいよう、つまみの上下を広めに取ってタッチ範囲を横いっぱいにする
-            .frame(maxWidth: .infinity, minHeight: 28)
-            .contentShape(Rectangle())
-            .gesture(
-                DragGesture(minimumDistance: 0, coordinateSpace: .global)
-                    .onChanged { value in
-                        let start = tagHeightAtDragStart ?? tagAreaVisibleHeight
-                        if tagHeightAtDragStart == nil { tagHeightAtDragStart = start }
-                        let target = min(max(start + value.translation.height, tagAreaMinHeight), tagAreaMaxHeight)
-                        // 端に当たった瞬間だけ軽く知らせる
-                        if let live = liveTagAreaHeight, live != target,
-                           target == tagAreaMinHeight || target == tagAreaMaxHeight {
-                            UISelectionFeedbackGenerator().selectionChanged()
-                        }
-                        liveTagAreaHeight = target
-                    }
-                    .onEnded { _ in
-                        if let liveTagAreaHeight {
-                            storedTagAreaHeight = Double(liveTagAreaHeight)
-                        }
-                        liveTagAreaHeight = nil
-                        tagHeightAtDragStart = nil
-                    }
-            )
-            .accessibilityLabel(Text("tag.list.resize.a11y"))
-    }
-
     /// タグとアイテムを検索
     private var searchHeader: some View {
         VStack(spacing: 6) {
@@ -1015,7 +974,10 @@ struct ItemSortListView: View {
             if !pack.allTags.isEmpty {
                 let tags = visibleTags
                 let untaggedIndex = untaggedChipIndex(in: tags)
-                VStack(spacing: 0) {
+                // ドラッグ中はタグ欄の枠だけを更新し、タグの抽出と並べ直しを避ける
+                ResizableTagArea(minHeight: tagAreaMinHeight,
+                                 maxHeight: tagAreaMaxHeight,
+                                 defaultHeight: tagAreaHeight(for: 2)) {
                     ScrollView(.vertical) {
                         // 行末に空きがあれば、後ろにある収まる幅のタグを繰り上げて詰める（並び順より詰め込みを優先）
                         AZFlowLayout(spacing: 8,
@@ -1047,30 +1009,20 @@ struct ItemSortListView: View {
                             tagContentHeight = height
                         }
                     }
-                    .frame(height: tagAreaVisibleHeight)
-                    .scrollIndicators(.hidden)
-
-                    // 下端の行：中央にハンドル（1行に収まらないときだけ）、右端にタグの「編集」
-                    ZStack(alignment: .trailing) {
-                        if tagAreaHeight(for: 1) + 1 < tagContentHeight {
-                            tagResizeHandle
-                        } else {
-                            Color.clear.frame(height: 28)
+                } editButton: {
+                    Button {
+                        isSearchFocused = false
+                        isShowingTagManager = true
+                    } label: {
+                        // Label だとアイコンと文字の間が広いので、HStack で詰める
+                        HStack(spacing: 2) {
+                            Image(systemName: "square.and.pencil")
+                            Text("tag.manage.button")
                         }
-                        Button {
-                            isSearchFocused = false
-                            isShowingTagManager = true
-                        } label: {
-                            // Label だとアイコンと文字の間が広いので、HStack で詰める
-                            HStack(spacing: 2) {
-                                Image(systemName: "square.and.pencil")
-                                Text("tag.manage.button")
-                            }
-                        }
-                        .font(.footnote)
-                        .buttonStyle(.borderless)
-                        .padding(.trailing, 4)
                     }
+                    .font(.footnote)
+                    .buttonStyle(.borderless)
+                    .padding(.trailing, 4)
                 }
                 // パステル配色ではタグ一覧も検索パネルと同じ淡い色に揃える
                 .padding(.horizontal, 10)
@@ -1397,5 +1349,136 @@ struct RemainingFilterBadge: View {
         sortSideCircle(RemainingOnlyIcon(filter: filter, onFilledBackground: true),
                        color: filter.tint,
                        fill: filter.isActive ? filter.tint : nil)
+    }
+}
+
+/// タグ一覧の表示枠とハンドル
+private struct ResizableTagArea<TagContent: View, EditButton: View>: View {
+    // 高さの変化を親のリスト行にもアニメーションの途中で反映する
+    private struct ViewportHeight: ViewModifier, Animatable {
+        var height: CGFloat
+
+        var animatableData: CGFloat {
+            get { height }
+            set { height = newValue }
+        }
+
+        func body(content: Content) -> some View {
+            content.frame(height: height)
+        }
+    }
+
+    let minHeight: CGFloat
+    let maxHeight: CGFloat
+    let defaultHeight: CGFloat
+    // ViewModifier の Content と区別するためタグ一覧の型を TagContent とする
+    @ViewBuilder let content: TagContent
+    @ViewBuilder let editButton: EditButton
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    // 表示中の高さと最大化前の高さを分けて保存する
+    @AppStorage(AppStorageKey.itemBrowseTagAreaHeight) private var storedTagAreaHeight: Double = 0
+    @AppStorage(AppStorageKey.itemBrowseTagAreaRestoreHeight) private var restoreHeight: Double = 0
+    @State private var displayedHeight: CGFloat?
+    // ドラッグが中断された場合も移動量を自動で戻す
+    @GestureState private var dragOffset: CGFloat = 0
+
+    private func boundedHeight(_ height: CGFloat) -> CGFloat {
+        min(max(height, minHeight), maxHeight)
+    }
+
+    private var restingHeight: CGFloat {
+        // タグが少ない場合も、実際に表示している高さから動かす
+        boundedHeight(displayedHeight ?? (0 < storedTagAreaHeight ? CGFloat(storedTagAreaHeight) : defaultHeight))
+    }
+
+    private var visibleHeight: CGFloat {
+        boundedHeight(restingHeight + dragOffset)
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            content
+                .modifier(ViewportHeight(height: visibleHeight))
+                .scrollIndicators(.hidden)
+                .scrollBounceBehavior(.basedOnSize)
+
+            // 1行に収まるときも編集ボタンの位置を保つ
+            ZStack(alignment: .trailing) {
+                if minHeight + 1 < maxHeight {
+                    resizeHandle
+                } else {
+                    Color.clear.frame(height: 28)
+                }
+                editButton
+            }
+        }
+        // 表示の更新と保存を分け、ドラッグ中は書き込まない
+        .onChange(of: displayedHeight) { _, height in
+            if let height { storedTagAreaHeight = Double(height) }
+        }
+    }
+
+    private func toggleExpanded() {
+        // 復元先が未設定か、絞り込みで最大高さ以上になった場合は2行か1行に戻す
+        let previous = 0 < restoreHeight ? CGFloat(restoreHeight) : defaultHeight
+        let collapsed = previous < maxHeight ? boundedHeight(previous) : minHeight
+        let target = restingHeight < maxHeight ? maxHeight : collapsed
+        setHeight(target, animation: reduceMotion ? nil : .easeInOut(duration: 0.35))
+    }
+
+    private func setHeight(_ height: CGFloat, animation: Animation? = nil) {
+        // ドラッグで最大まで広げた場合も、タップで直前の高さに戻せるようにする
+        if height == maxHeight && restingHeight < maxHeight {
+            restoreHeight = Double(restingHeight)
+        }
+        withAnimation(animation) { displayedHeight = height }
+    }
+
+    private struct ResizeHandleShape: Shape {
+        var bend: CGFloat
+
+        // タップ時は高さの変化に合わせて水平な形を経由する
+        var animatableData: CGFloat {
+            get { bend }
+            set { bend = newValue }
+        }
+
+        func path(in rect: CGRect) -> Path {
+            let offset = rect.height * bend / 2
+            return Path { path in
+                path.move(to: CGPoint(x: rect.minX, y: rect.midY - offset))
+                path.addLine(to: CGPoint(x: rect.midX, y: rect.midY + offset))
+                path.addLine(to: CGPoint(x: rect.maxX, y: rect.midY - offset))
+            }
+        }
+    }
+
+    private var resizeHandle: some View {
+        // タップで広げられるときは下向き、最大時は上向きにする
+        ResizeHandleShape(bend: visibleHeight < maxHeight ? 1 : -1)
+            .stroke(Color(.tertiaryLabel), style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
+            .frame(width: 40, height: 4)
+            .frame(maxWidth: .infinity, minHeight: 28)
+            .contentShape(Rectangle())
+            // 親のスクロールより優先し、画面上での指の移動量に合わせる
+            .highPriorityGesture(
+                DragGesture(minimumDistance: 3, coordinateSpace: .global)
+                    .updating($dragOffset) { value, offset, _ in
+                        offset = value.translation.height
+                    }
+                    .onEnded { value in
+                        setHeight(boundedHeight(restingHeight + value.translation.height))
+                    }
+                    // ドラッグ後にタップが重複して発火しないようにする
+                    .exclusively(before: TapGesture().onEnded { toggleExpanded() })
+            )
+            // ドラッグ中に上下の端に達した瞬間だけ知らせる
+            .sensoryFeedback(.selection, trigger: visibleHeight) { _, height in
+                dragOffset != 0 && (height == minHeight || height == maxHeight)
+            }
+            .accessibilityLabel(Text("tag.list.resize.a11y"))
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { toggleExpanded() }
     }
 }

@@ -278,6 +278,16 @@ flowchart TD
 - 一覧のシェブロン位置は固定し、内容側に最低4ptの間隔を確保
 - Dynamic Typeで文字が拡大しても、固定要素同士が重ならないレイアウトにする
 
+### 8.4 シート内の画面遷移
+
+シートからヘルプや設定などの別画面を開くときは、原則としてシートを重ねず、表示中のシートの `NavigationStack` 内で遷移する。戻る操作で元の画面に戻り、入力内容や選択状態を維持する。
+
+- 遷移先が決まっている場合は `.navigationDestination` を使う
+- 共通のヘルプボタンなどから開く場合は、`NavigationStack` の直下のビューに `.sheetNavigationHost()` を付け、環境値 `sheetPush` で遷移する
+- 単独シートと遷移先を兼ねる画面は `SheetNavigationContainer(isPushed:)` を使い、単独表示時だけ閉じるボタンを置く
+
+実装例は `PackList/View/PackCombinationSheet.swift`、共通処理は `PackList/View/SheetNavigation.swift` を参照
+
 ## 9. 編集・並べ替え・Undo
 
 ### 9.1 スパース順序
@@ -529,6 +539,7 @@ AnalyticsパラメータはFirebaseの上限に収まるよう短く正規化す
 - 外部入力をサニタイズしてから保存しているか
 - 一連の変更を1回のUndoで戻せるか
 - 小画面、特大文字、多言語でUIが欠けないか
+- シートから開く画面は原則として同じシート内で遷移し、戻ったときに入力や選択が残るか
 - Viewから直接APIやKeychainへアクセスしていないか
 - APIの新機能をv2へ追加し、旧APIの契約を変更していないか
 - 認証情報やAIへの依頼文をAnalyticsへ送っていないか

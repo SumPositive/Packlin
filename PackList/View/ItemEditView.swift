@@ -673,8 +673,20 @@ struct ItemEditView: View {
 
     @ViewBuilder
     private var nameSection: some View {
-        // 名称
-        EditorSection(title: "name") {
+        EditorSection {
+            // 連続追加のたびに選択中のパック全体の件数を名称の右端に表示する
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                EditSectionTitle("name")
+                Spacer(minLength: 8)
+                HStack(spacing: 4) {
+                    Text("public.pack.field.item.count")
+                    Text(pack.itemCount, format: .number)
+                        .monospacedDigit()
+                }
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .accessibilityElement(children: .combine)
+            }
             PacklinMemoEditor(
                 placeholder: "new.item",
                 text: $item.name,

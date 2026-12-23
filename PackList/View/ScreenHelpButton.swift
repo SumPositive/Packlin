@@ -3,6 +3,7 @@ import SwiftUI
 
 enum ScreenHelpPage {
     case packs
+    case combination
     case packEdit(usesNewLayout: Bool)
     case groupEdit(usesNewLayout: Bool)
     case tags
@@ -17,6 +18,7 @@ enum ScreenHelpPage {
     var screenTitle: LocalizedStringKey {
         switch self {
         case .packs: "pack.list"
+        case .combination: "combine.title"
         case .groups: "group.list"
         case .items, .browse: "item.list"
         case .edit: "item.edit"
@@ -119,6 +121,16 @@ private struct ScreenHelpSheet: View {
     // 一覧では用語の説明を先頭に置き、その後に目的別の操作を並べる
     @ViewBuilder private var topics: some View {
         switch page {
+        case .combination:
+            // 同じ数量の例で3つの処理の違いを説明する
+            topic("combine.title") {
+                row("square.stack.3d.up", "combine.steps")
+                row("tag", "combine.details")
+            }
+            topic("combine.duplicates") {
+                row("number", "combine.example")
+                row("text.alignleft", "combine.priority")
+            }
         case .packs:
             topic("guide.pack.what") {
                 row("case", "packs.gather.everything.bag.backpack")
@@ -130,6 +142,7 @@ private struct ScreenHelpSheet: View {
                     row("hand.tap", "guide.pack.create.manual")
                     row("wand.and.stars", "guide.pack.create.ai")
                     row(sfSymbolName("square.and.arrow.down.on.square", fallback: "square.and.arrow.down"), "guide.pack.create.public")
+                    row("square.stack.3d.up", "combine.info")
                 }
                 .padding(.leading, 20)
                 row("guide.pack.append") { PackAddIcon() }
@@ -234,7 +247,7 @@ private struct ScreenHelpSheet: View {
     // タグ式はグループ一覧を経由しない
     private var backLabel: LocalizedStringKey? {
         switch page {
-        case .packs, .packEdit, .groupEdit, .tags, .fontSize, .externalAI: nil
+        case .packs, .combination, .packEdit, .groupEdit, .tags, .fontSize, .externalAI: nil
         case .groups, .browse(true, _): "back.packs"
         case .items, .browse(false, _): "back.groups"
         case .edit: "back.items"
@@ -441,7 +454,7 @@ private struct ScreenHelpSheet: View {
     // 一覧で使うマークと説明を一対一で対応させる
     @ViewBuilder private var status: some View {
         switch page {
-        case .packEdit, .groupEdit, .tags, .fontSize, .externalAI:
+        case .combination, .packEdit, .groupEdit, .tags, .fontSize, .externalAI:
             EmptyView()
         case .packs:
             topic("guide.pack.status") {
