@@ -125,6 +125,35 @@ final class M1Pack {
         existingGroupForCopy(named: name) != nil || canAddRegularGroup
     }
 
+    /// 一括コピーとパック比較で共通の追加処理。件数確認と履歴の記録は呼び出し側で行う
+    func appendCopies(of items: [M3Item], sourcePackName: String, in modelContext: ModelContext) {
+        guard !items.isEmpty else { return }
+        let group: M2Group
+        if self.classifyMode == .tag {
+            group = self.groupForNewItem()
+        } else if let existing = self.existingGroupForCopy(named: sourcePackName) {
+            group = existing
+        } else {
+            group = M2Group(name: sourcePackName, order: self.nextGroupOrder(), parent: self)
+            modelContext.insert(group)
+        }
+        var order = group.nextItemOrder()
+        for source in items {
+            // 進捗（チェック・在庫）は引き継がない（パック複製と同じ）
+            let copied = M3Item(name: source.name,
+                                memo: source.memo,
+                                check: false,
+                                stock: 0,
+                                need: source.need,
+                                weight: source.weight,
+                                tags: source.tags,
+                                order: order,
+                                parent: group)
+            modelContext.insert(copied)
+            order += ORDER_SPARSE
+        }
+    }
+
     /// 新しく作ったパックに、最初の中身を1つ入れておく（空のパックを開いて何をすればよいか迷わないように）
     /// タグ式は新しいアイテム、グループ式は新しいグループ。名前は空で、一覧では「新しいアイテム」などと表示される
     /// modelContext へ insert した後に呼ぶこと

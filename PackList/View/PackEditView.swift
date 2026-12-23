@@ -31,6 +31,10 @@ struct PackEditView: View {
     @State private var showExternalAI = false
     // PDFの設定とプレビューも編集シートのナビで開く
     @State private var showPDF = false
+    // 編集中のパックを比較元に固定する
+    @State private var showComparison = false
+    // 削除を確定するまでは編集画面を閉じない
+    @State private var showDeleteConfirmation = false
     @State private var shareURL: URL?
     @State private var isPresentingShare = false
     @State private var isTogglingCheck = false
@@ -78,7 +82,7 @@ struct PackEditView: View {
 
     /// シートを重ねずにこのナビへ画面を積んでいるか（積んでいる間はシートを全画面へ引き上げる）
     private var isNavigatingInSheet: Bool {
-        isPushingHelp || showExternalAI || showPublishHelp || showPDF
+        isPushingHelp || showExternalAI || showPublishHelp || showPDF || showComparison
     }
 
     private var sheetDetents: Set<PresentationDetent> {
@@ -183,6 +187,10 @@ struct PackEditView: View {
                         // 公開保存（分類方式の下に置く。以前は右上のツールバー）
                         publishRow
                     }
+
+                    // 削除はほかの操作と離し、編集画面の最下部に置く
+                    deleteActionButton
+                        .frame(maxWidth: .infinity, alignment: .trailing)
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 12)
@@ -227,6 +235,9 @@ struct PackEditView: View {
             .navigationDestination(isPresented: $showPDF) {
                 PackPDFView(pack: pack)
             }
+            .navigationDestination(isPresented: $showComparison) {
+                PackComparisonView(source: pack)
+            }
             .navigationDestination(isPresented: $showPublishHelp) {
                 publishHelpPage
             }
@@ -234,13 +245,20 @@ struct PackEditView: View {
         }
         // 中身ぴったりの高さで開き、収まらないときだけハンドルを出して全画面へ引き上げられるようにする
         .presentationDetents(sheetDetents)
-        .presentationDragIndicator(isSheetOverflowing || isNavigatingInSheet ? .visible : .hidden)
+        // 比較中は最大の高さでハンドルを隠し、スクロール時の誤操作で閉じないようにする
+        .presentationDragIndicator(!showComparison && (isSheetOverflowing || isNavigatingInSheet) ? .visible : .hidden)
+        .interactiveDismissDisabled(showComparison)
         .opaqueSheetBackground()
         .sheet(isPresented: $isPresentingShare, onDismiss: cleanupShareResource) {
             if let shareURL {
                 // パックファイルを標準共有シートへ渡す
                 ActivityView(activityItems: [shareURL])
             }
+        }
+        .packDeletionAlert(for: pack, isPresented: $showDeleteConfirmation) {
+            // 削除だけを取り消せるように直前の編集を確定する
+            endUndoGroupingIfNeeded()
+            dismiss()
         }
         // 初回公開時：作者ニックネーム入力（プライバシー注意も併記）
         .alert("publish.nickname.title", isPresented: $showNicknamePrompt) {
@@ -283,6 +301,14 @@ struct PackEditView: View {
                 publishingOverlay
             }
         }
+        // 比較中のコピーは、パック名やメモの編集とは別に取り消せるようにする
+        .onChange(of: showComparison) { _, comparing in
+            if comparing {
+                endUndoGroupingIfNeeded()
+            } else {
+                beginUndoGroupingIfNeeded()
+            }
+        }
         .onChange(of: pack.classifyMode) { oldMode, newMode in
             // グループ式→タグ式では、既存のグループ名をタグにしてアイテムに付ける（シート全体で1つの Undo に入る）
             if oldMode == .group && newMode == .tag {
@@ -300,9 +326,11 @@ struct PackEditView: View {
         }
         .onDisappear() {
             // === Fix 7: lifecycle 不均衡対策 ===
-            // 末尾のスペースと改行を除去（編集内容の正規化）
-            pack.name = pack.name.trimTrailSpacesAndNewlines
-            pack.memo = pack.memo.trimTrailSpacesAndNewlines
+            // 削除済みのパックには書き込まない
+            if pack.modelContext != nil && !pack.isDeleted {
+                pack.name = pack.name.trimTrailSpacesAndNewlines
+                pack.memo = pack.memo.trimTrailSpacesAndNewlines
+            }
             // begin したときだけ end する。これにより onAppear なしの onDisappear や
             // 二重 onDisappear でも transactionDepth が壊れない。
             endUndoGroupingIfNeeded()
@@ -432,7 +460,7 @@ struct PackEditView: View {
                                     action: exportPack)
             }
 
-            // PDFとAIも同じ丸アイコンにし、削除は右下に置く
+            // 下段はPDF、AI、比較の順で並べる
             compactActionButton(title: "pdf.title",
                                 locked: UsagePlanStore.shared.plan != .plus,
                                 tint: .accentColor,
@@ -447,22 +475,32 @@ struct PackEditView: View {
                                 action: { showExternalAI = true })
                 .disabled(isTogglingCheck)
 
-            compactActionButton(title: "delete",
-                                systemImage: "trash",
-                                tint: .red) {
-                // シートを強制的に閉じてから削除処理へ進める
-                dismiss()
-                // Packを削除する（消したら名前が読めなくなるので、先に控えておく）
-                let name = pack.name
-                pack.delete()
-                ToastCenter.shared.show(.deleted(name: name, placeholder: "new.pack"))
+            compactActionButton(title: "compare.title",
+                                locked: UsagePlanStore.shared.plan != .plus,
+                                tint: .accentColor,
+                                action: { showComparison = true }) {
+                Image(systemName: "arrow.left.arrow.right")
             }
+            .disabled(isTogglingCheck)
+            .accessibilityIdentifier("packEdit_compare")
         }
         .padding(10)
         .background(
             RoundedRectangle(cornerRadius: EditStyle.cornerRadius, style: .continuous)
                 .fill(Color(.secondarySystemGroupedBackground))
         )
+        .buttonStyle(.borderless)
+    }
+
+    // 削除ボタンのタップ範囲はアイコンとラベルの周囲だけにする
+    private var deleteActionButton: some View {
+        compactActionButton(title: "delete", systemImage: "trash", tint: .red) {
+            // 確認画面は下からスライドさせずに表示する
+            var transaction = Transaction()
+            transaction.disablesAnimations = true
+            withTransaction(transaction) { showDeleteConfirmation = true }
+        }
+        .fixedSize()
         .buttonStyle(.borderless)
     }
 

@@ -3835,6 +3835,907 @@
         }
       }
     },
+    "compare.confirm" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld Einträge nach „%2$@“ kopieren? Häkchen und vorbereitete Mengen werden zurückgesetzt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy %1$lld item(s) to “%2$@”? Checkmarks and packed quantities will be reset on the copies."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Copiar %1$lld elementos a «%2$@»? Se reiniciarán las marcas y cantidades preparadas en las copias."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copier %1$lld éléments dans « %2$@ » ? Les coches et les quantités préparées des copies seront réinitialisées."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiare %1$lld elementi in «%2$@»? Le spunte e le quantità preparate saranno azzerate nelle copie."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld件を「%2$@」にコピーしますか？コピーしたアイテムはチェックを外し、用意数を0にします"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld개 항목을 ‘%2$@’에 복사할까요? 복사본의 체크와 준비 수량은 초기화됩니다"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要複製 %1$lld 件物品到「%2$@」嗎？複本的勾選狀態與已備數量會重設"
+          }
+        }
+      }
+    },
+    "compare.copy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copier"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コピー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "복사"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "複製"
+          }
+        }
+      }
+    },
+    "compare.empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine benannten Gegenstände"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No named items to compare"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay artículos con nombre"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun élément nommé à comparer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun elemento con nome da confrontare"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前のあるアイテムがありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이름이 있는 항목이 없습니다"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有已命名的物品可比較"
+          }
+        }
+      }
+    },
+    "compare.example" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn nur A einen Schirm enthält, tippe bei B auf +. Prüfe Ziel und Anzahl und tippe auf „Kopieren“. Alle gleichnamigen Einträge werden kopiert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If only A has an umbrella, tap + in column B. Check the destination and item count, then tap Copy. All entries with that name are copied."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si solo A tiene un paraguas, toca + en B. Comprueba el destino y la cantidad y toca Copiar. Se copian todas las entradas del mismo nombre."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si seul A contient un parapluie, touchez + dans B. Vérifiez la destination et le nombre, puis touchez Copier. Toutes les entrées de ce nom sont copiées."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se solo A ha un ombrello, tocca + nella colonna B. Verifica la destinazione e il numero di voci, quindi tocca Copia. Vengono copiate tutte le voci con quel nome."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aにだけ「傘」がある場合、Bの列の「＋」をタップします。コピー先と件数を確認し、「コピー」をタップします。同じ名前のアイテムが複数あれば、すべて元の行のままコピーされます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A에만 우산이 있으면 B열의 +를 탭하세요. 대상과 개수를 확인하고 복사를 탭하면 이름이 같은 항목이 모두 복사됩니다"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果只有 A 有雨傘，請點選 B 欄的「＋」。確認目的地與件數後，點選「複製」。所有同名物品都會分別複製"
+          }
+        }
+      }
+    },
+    "compare.failed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopieren nicht möglich. Prüfe die Einträge und die Anzahl der Gruppen im Zielpack."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t copy. Check the items and the destination pack’s group limit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo copiar. Revisa los artículos y el límite de grupos del pack de destino."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copie impossible. Vérifiez les éléments et la limite de groupes du pack de destination."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia non riuscita. Controlla gli elementi e il limite di gruppi del pack di destinazione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コピーできませんでした。アイテムの変更やコピー先のグループ数の上限を確認してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "복사할 수 없습니다. 항목 변경 사항과 대상 팩의 그룹 수 제한을 확인하세요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法複製。請確認物品異動與目標清單的群組數上限"
+          }
+        }
+      }
+    },
+    "compare.filter" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anfangs siehst du alle Einträge. Schalte den Filter ein, um nur fehlende Gegenstände und unterschiedliche Mengen zu sehen. Gewicht, Notizen und Häkchen zählen nicht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All items are shown at first. Turn this on to show only items missing from one pack or with different quantities. Weight, notes and checkmarks are ignored."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al principio se muestra todo. Activa esta opción para ver solo lo que falta o tiene cantidades distintas. No se comparan pesos, notas ni marcas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Au départ, tout est affiché. Activez ce filtre pour voir uniquement les éléments absents d’un pack ou de quantités différentes. Poids, notes et coches sont ignorés."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All’inizio vedi tutte le voci. Attiva il filtro per vedere solo quelle mancanti o con quantità diverse. Peso, note e spunte vengono ignorati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最初はすべて表示します。オンにすると、片方にしかないアイテムと必要数が違うアイテムだけが残ります。個重量・メモ・チェック状態は比較しません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "처음에는 모두 표시됩니다. 켜면 한쪽에만 있거나 필요 수량이 다른 항목만 표시됩니다. 무게, 메모, 체크 상태는 비교하지 않습니다"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "預設顯示全部。開啟後只顯示單邊才有或需求數量不同的物品。不比較重量、備註或勾選狀態"
+          }
+        }
+      }
+    },
+    "compare.help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das aktuelle Pack ist A. Wähle Pack B, um die benötigten Mengen zu vergleichen. Mit + kopierst du fehlende Gegenstände."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The current pack is A. Select pack B to compare quantities needed. Tap + to copy a missing item into the other pack."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El pack actual es A. Elige el pack B para comparar las cantidades necesarias. Toca + para copiar lo que falta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le pack actuel est A. Choisissez le pack B pour comparer les quantités requises. Touchez + pour copier un élément manquant."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il pack attuale è A. Scegli il pack B per confrontare le quantità necessarie. Tocca + per copiare un elemento mancante."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "編集中のパックがAです。比較するパックBを選ぶと、必要数を並べて確認できます。片方にしかないアイテムは「＋」でもう一方にコピーできます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "편집 중인 팩이 A입니다. 팩 B를 선택해 필요 수량을 비교하세요. +를 탭하면 한쪽에만 있는 항목을 다른 팩에 복사할 수 있습니다"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目前編輯的清單是 A。選擇清單 B 即可比較需求數量。點選「＋」可將缺少的物品複製到另一份清單"
+          }
+        }
+      }
+    },
+    "compare.minimum" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Vergleich brauchst du mindestens zwei Packs"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You need at least two packs to compare"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Necesitas al menos dos packs"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il faut au moins deux packs pour comparer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servono almeno due pack per il confronto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比較にはパックが2つ以上必要です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비교하려면 팩이 2개 이상 필요합니다"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "至少需要兩份清單才能比較"
+          }
+        }
+      }
+    },
+    "compare.only" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur Unterschiede"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Differences only"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo diferencias"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Différences uniquement"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo differenze"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "違いだけ表示"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "차이만 표시"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只顯示差異"
+          }
+        }
+      }
+    },
+    "compare.progress" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anzahl, Stückgewicht, Notizen und Tags bleiben erhalten. Häkchen und vorbereitete Mengen werden in der Kopie zurückgesetzt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copies keep the quantity needed, unit weight, notes and tags. Checkmarks are cleared and packed quantities reset to zero."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se conservan la cantidad necesaria, el peso unitario, las notas y las etiquetas. Se borran las marcas y la cantidad preparada vuelve a cero."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les copies conservent la quantité requise, le poids unitaire, les notes et les étiquettes. Les cases sont décochées et les quantités préparées remises à zéro."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le copie mantengono quantità richiesta, peso unitario, note e tag. Le spunte vengono rimosse e le quantità preparate azzerate."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "必要数・個重量・メモ・タグを引き継ぎます。コピーしたアイテムはチェックが外れ、用意数は0になります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "필요 수량, 단위 무게, 메모와 태그는 유지됩니다. 복사본의 체크는 해제되고 준비 수량은 0이 됩니다"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保留需求數量、單件重量、備註與標籤。複本的勾選狀態會清除，已備數量會歸零"
+          }
+        }
+      }
+    },
+    "compare.reselect" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gehe zurück, um ein anderes Pack B zu wählen. Pack A bleibt ausgewählt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go back from the results to choose a different pack B. Pack A stays selected."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelve desde los resultados para elegir otro pack B. El pack A sigue seleccionado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revenez en arrière pour changer de pack B. Le pack A reste sélectionné."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Torna indietro dai risultati per scegliere un altro pack B. Il pack A resta selezionato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比較結果から左上の戻るボタンで、Aを固定したまま別のパックBを選べます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "결과에서 뒤로 가면 A는 그대로 두고 다른 팩 B를 선택할 수 있습니다"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從比較結果返回即可重新選擇清單 B，清單 A 會保持不變"
+          }
+        }
+      }
+    },
+    "compare.rules" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gleiche Namen werden pro Pack addiert. Zwei Einträge mit 2 und 3 Hemden ergeben 5. Einträge ohne Namen werden ausgelassen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quantities for identical names are added within each pack. Two shirt entries with 2 and 3 appear as 5. Unnamed items are skipped."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En cada pack se suman las cantidades del mismo nombre. Dos entradas de 2 y 3 camisas se muestran como 5. Se omiten las entradas sin nombre."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les quantités sont additionnées par nom dans chaque pack. Deux entrées de 2 et 3 chemises donnent 5. Les éléments sans nom sont ignorés."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In ogni pack si sommano le quantità con lo stesso nome. Due voci da 2 e 3 camicie danno 5. Le voci senza nome sono escluse."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パックごとに名前が同じものをまとめます。例えば「シャツ」が2枚と3枚の2行なら、必要数は5と表示します。名前が空の行は除きます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "팩마다 같은 이름의 필요 수량을 합산합니다. 셔츠가 2벌과 3벌이면 5로 표시됩니다. 이름이 없는 항목은 제외됩니다"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每份清單會加總同名物品的需求數量。例如兩筆襯衫分別為 2 件與 3 件，會顯示 5。未命名的物品會略過"
+          }
+        }
+      }
+    },
+    "compare.same" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Unterschiede"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No differences"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin diferencias"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune différence"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna differenza"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイテム名と必要数に違いはありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "항목 이름과 필요 수량이 같습니다"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "物品名稱與需求數量相同"
+          }
+        }
+      }
+    },
+    "compare.second" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pack B auswählen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select pack B"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selecciona el pack B"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sélectionnez le pack B"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seleziona il pack B"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パックBを選択"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "팩 B 선택"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇清單 B"
+          }
+        }
+      }
+    },
+    "compare.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Packs vergleichen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compare packs"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparar packs"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparer des packs"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confronta pack"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パックを比較"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "팩 비교"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比較清單"
+          }
+        }
+      }
+    },
+    "compare.undo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schließe den Editor und tippe in der Packliste auf „Rückgängig“, um die letzte Kopie rückgängig zu machen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To undo the last copy, close the editor and tap Undo in the pack list."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para deshacer la última copia, cierra el editor y toca Deshacer en la lista de packs."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour annuler la dernière copie, fermez l’éditeur et touchez Annuler dans la liste des packs."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per annullare l’ultima copia, chiudi l’editor e tocca Annulla nell’elenco dei pack."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コピーを取り消すには、パック編集を閉じてパック一覧の「取り消し」をタップします"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "복사를 취소하려면 편집 화면을 닫고 팩 목록에서 실행 취소를 탭하세요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "若要復原複製，請關閉編輯畫面，然後在清單列表點選「復原」"
+          }
+        }
+      }
+    },
+    "compare.zero" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0 bedeutet, dass der Gegenstand eingetragen ist, aber nicht benötigt wird. + bedeutet, dass er fehlt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0 means the item is listed but none are needed. + means the item is missing."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0 indica que el artículo está registrado pero no se necesita. + indica que falta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0 indique que l’élément est présent mais non requis. + indique son absence."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0 indica una voce presente ma non necessaria. + indica una voce mancante."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「0」は登録済みで必要数が0、「＋」はそのパックに未登録という意味です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0은 등록되어 있지만 필요 수량이 0인 경우이고, +는 등록되지 않은 경우입니다"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「0」表示已登錄但需求數量為零，「＋」表示該清單沒有此物品"
+          }
+        }
+      }
+    },
     "copy" : {
       "localizations" : {
         "de" : {
@@ -11459,49 +12360,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tippe links in der Zeile auf die Tasche und ändere „Packname“"
+            "value" : "Tippe auf die Tasche links oder wische die Zeile ganz nach rechts, um den Packnamen zu bearbeiten"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap the bag on the left of the row and edit “Pack name”"
+            "value" : "Tap the bag on the left or swipe the row all the way to the right to edit the pack name"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toca la bolsa a la izquierda de la fila y cambia «Nombre del pack»"
+            "value" : "Toca la bolsa de la izquierda o desliza la fila hasta el extremo derecho para editar el nombre del pack"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touchez le sac à gauche de la ligne et modifiez « Nom du pack »"
+            "value" : "Touchez le sac à gauche ou balayez la ligne complètement vers la droite pour modifier le nom du pack"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tocca la borsa a sinistra nella riga e modifica «Nome pack»"
+            "value" : "Tocca la borsa a sinistra o scorri la riga fino in fondo a destra per modificare il nome del pack"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "行の左にあるかばんをタップし、「パック名」を書き換えます"
+            "value" : "左のかばんをタップするか、行を右に最後までスワイプしてパック編集を開き、「パック名」を書き換えます"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "행 왼쪽의 가방을 누르고 ‘팩 이름’을 수정하세요"
+            "value" : "왼쪽 가방을 탭하거나 행을 오른쪽 끝까지 쓸어 팩 이름을 수정하세요"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "點一下該列左側的提袋，修改「行李包名稱」"
+            "value" : "點一下左側的提袋，或將該列向右滑到底，即可修改行李包名稱"
           }
         }
       }
@@ -16596,6 +17497,112 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "pack (%1$lld) [%2$@]"
+          }
+        }
+      }
+    },
+    "pack.delete.title %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "[%@] löschen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete [%@]?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar [%@]?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer [%@] ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminare [%@]?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "[%@]を削除します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "[%@]을(를) 삭제할까요?"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要刪除 [%@] 嗎？"
+          }
+        }
+      }
+    },
+    "pack.delete.undo %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit %@ kannst du es wiederherstellen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap %@ to restore it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes restaurarlo con %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez %@ pour le restaurer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocca %@ per ripristinarlo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ で復元できます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 버튼으로 복원할 수 있습니다."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點一下 %@ 即可復原。"
           }
         }
       }

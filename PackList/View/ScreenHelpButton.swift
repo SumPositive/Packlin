@@ -4,6 +4,7 @@ import SwiftUI
 enum ScreenHelpPage {
     case packs
     case combination
+    case comparison
     case packEdit(usesNewLayout: Bool)
     case groupEdit(usesNewLayout: Bool)
     case tags
@@ -19,6 +20,7 @@ enum ScreenHelpPage {
         switch self {
         case .packs: "pack.list"
         case .combination: "combine.title"
+        case .comparison: "compare.title"
         case .groups: "group.list"
         case .items, .browse: "item.list"
         case .edit: "item.edit"
@@ -126,6 +128,24 @@ private struct ScreenHelpSheet: View {
     // 一覧では用語の説明を先頭に置き、その後に目的別の操作を並べる
     @ViewBuilder private var topics: some View {
         switch page {
+        case .comparison:
+            // 比較の流れに沿って、数量の読み方とコピー先を説明する
+            topic("compare.second") {
+                row("arrow.left.arrow.right", "compare.help")
+                row("chevron.backward", "compare.reselect")
+            }
+            topic("needed") {
+                row("number", "compare.rules")
+                row("0.circle", "compare.zero")
+            }
+            topic("compare.only") {
+                row("line.3.horizontal.decrease.circle", "compare.filter")
+            }
+            topic("compare.copy") {
+                row("plus.circle", "compare.example")
+                row("checklist", "compare.progress")
+                row("arrow.uturn.backward", "compare.undo")
+            }
         case .combination:
             // 同じ数量の例で3つの処理の違いを説明する
             topic("combine.title") {
@@ -202,6 +222,10 @@ private struct ScreenHelpSheet: View {
             // 購入前でも手順を確認できるよう、対象プランを見出しに示す
             topic("pdf.title", premium: true) { row("printer", "pdf.help") }
             topic("external.edit") { row("wand.and.stars", "external.guide") }
+            // 比較はパック編集の操作パネルから開く
+            topic("compare.title", premium: true) {
+                row("arrow.left.arrow.right", "compare.help")
+            }
         case .groupEdit(let usesNewLayout):
             editorTopics(isPack: false, usesNewLayout: usesNewLayout)
         case .tags:
@@ -261,7 +285,7 @@ private struct ScreenHelpSheet: View {
     // タグ式はグループ一覧を経由しない
     private var backLabel: LocalizedStringKey? {
         switch page {
-        case .packs, .combination, .packEdit, .groupEdit, .tags, .fontSize, .externalAI: nil
+        case .packs, .combination, .comparison, .packEdit, .groupEdit, .tags, .fontSize, .externalAI: nil
         case .groups, .browse(true, _): "back.packs"
         case .items, .browse(false, _): "back.groups"
         case .edit: "back.items"
@@ -504,7 +528,7 @@ private struct ScreenHelpSheet: View {
     // 一覧で使うマークと説明を一対一で対応させる
     @ViewBuilder private var status: some View {
         switch page {
-        case .combination, .packEdit, .groupEdit, .tags, .fontSize, .externalAI:
+        case .combination, .comparison, .packEdit, .groupEdit, .tags, .fontSize, .externalAI:
             EmptyView()
         case .packs:
             topic("guide.pack.status") {

@@ -22,6 +22,8 @@ struct PackRowView: View {
     @AppStorage(AppStorageKey.fontScale) private var fontScale: FontScale = .default
 
     @State private var rowFrame: CGRect?
+    // スワイプした行のパックを削除する前に確認する
+    @State private var showDeleteConfirmation = false
     /// 名前の書き出し位置（アイコンボタンの幅）。2行目の重量・メモをここへそろえる
     @State private var nameIndent: CGFloat = 30
 
@@ -151,13 +153,22 @@ struct PackRowView: View {
                     }
             }
         )
-        .swipeActions(edge: .trailing, allowsFullSwipe: false) { // 左スワイプ・アクション（フルスワイプ即削除を無効化）
-            // パック削除（ワンタップでのみ削除されるようにして事故を防ぐ）
+        // 右へスワイプすると、かばんのタップと同じパック編集を開く
+        .swipeActions(edge: .leading, allowsFullSwipe: true) {
             Button {
-                // 消したら名前が読めなくなるので、先に控えておく
-                let name = pack.name
-                pack.delete()
-                ToastCenter.shared.show(.deleted(name: name, placeholder: "new.pack"))
+                onEdit(pack, CGPoint(x: rowFrame?.midX ?? 0, y: rowFrame?.minY ?? 0))
+            } label: {
+                Label("edit.pack", systemImage: "square.and.pencil")
+            }
+            .tint(.blue)
+        }
+        .swipeActions(edge: .trailing, allowsFullSwipe: false) { // 左スワイプ・アクション（フルスワイプ即削除を無効化）
+            // 確認が済むまで行を残す
+            Button {
+                // 確認画面は下からスライドさせずに表示する
+                var transaction = Transaction()
+                transaction.disablesAnimations = true
+                withTransaction(transaction) { showDeleteConfirmation = true }
             } label: {
                 Label("delete", systemImage: "trash")
             }
@@ -175,8 +186,95 @@ struct PackRowView: View {
             }
             .tint(.blue)
         }
+        .packDeletionAlert(for: pack, isPresented: $showDeleteConfirmation)
     }
 
+}
+
+extension View {
+    // 一覧と編集画面で削除の確認と取り消し処理を共通化する
+    func packDeletionAlert(for pack: M1Pack, isPresented: Binding<Bool>,
+                           beforeDelete: @escaping () -> Void = {}) -> some View {
+        modifier(PackDeletionAlert(pack: pack, isPresented: isPresented, beforeDelete: beforeDelete))
+    }
+}
+
+// 標準アラートの本文で画像が失われないよう、SwiftUIで確認画面を描画する
+private struct PackDeletionAlert: ViewModifier {
+    let pack: M1Pack
+    @Binding var isPresented: Bool
+    let beforeDelete: () -> Void
+    @State private var confirmed = false
+
+    func body(content: Content) -> some View {
+        content.fullScreenCover(isPresented: $isPresented, onDismiss: deleteIfConfirmed) {
+            ZStack {
+                Color.black.opacity(0.4).ignoresSafeArea()
+                VStack(alignment: .leading, spacing: 16) {
+                    // 削除対象を明示し、未入力なら一覧と同じ仮の名前を使う
+                    let name = pack.name.trimmingCharacters(in: .whitespacesAndNewlines)
+                    let title = name.isEmpty ? String(localized: "new.pack") : name
+                    Text("pack.delete.title \(title)")
+                        .font(.headline)
+                        .accessibilityAddTraits(.isHeader)
+                    // 一覧の取り消しボタンと同じ画像を各言語の文中に配置する
+                    Text("pack.delete.undo \(Image(systemName: "arrow.uturn.backward"))")
+                        .font(.body)
+                        .symbolRenderingMode(.hierarchical)
+                        .foregroundStyle(.secondary)
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 8) { actions }
+                        VStack(spacing: 8) { actions }
+                    }
+                }
+                .padding(20)
+                .frame(maxWidth: 340)
+                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 32))
+                .padding(.horizontal, 16)
+            }
+            .presentationBackground(.clear)
+            .accessibilityAction(.escape) { close() }
+        }
+    }
+
+    // 文字が大きい場合はボタンを縦に並べる
+    @ViewBuilder private var actions: some View {
+        Button(role: .cancel) { close() } label: {
+            Text("cancel").fixedSize(horizontal: true, vertical: false).frame(maxWidth: .infinity)
+        }
+        .keyboardShortcut(.cancelAction)
+        .buttonStyle(.bordered)
+        .buttonBorderShape(.capsule)
+        .controlSize(.large)
+        Button(role: .destructive) { close(confirm: true) } label: {
+            Text("delete").fixedSize(horizontal: true, vertical: false).frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.bordered)
+        .buttonBorderShape(.capsule)
+        .controlSize(.large)
+    }
+
+    // 確認画面だけを先に閉じ、編集シートの終了と重ならないようにする
+    private func close(confirm: Bool = false) {
+        confirmed = confirm
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) { isPresented = false }
+    }
+
+    private func deleteIfConfirmed() {
+        guard confirmed else { return }
+        confirmed = false
+        guard let context = pack.modelContext else { return }
+        let name = pack.name
+        beforeDelete()
+        // 配下のグループとアイテムもまとめて復元できるようにする
+        let undoManager = context.undoManager
+        undoManager?.groupingBegin()
+        pack.delete()
+        undoManager?.groupingEnd()
+        ToastCenter.shared.show(.deleted(name: name, placeholder: "new.pack"))
+    }
 }
 
 /// タグ式パックの目印。バッグ（case、imageScale .large）の上端にオーバーレイで重ねる

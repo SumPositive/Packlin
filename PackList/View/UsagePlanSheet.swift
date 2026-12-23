@@ -255,6 +255,8 @@ struct UsagePlanSheet: View {
                         Text("plan.unlimited")
                         // プレミアムで作成できる合成パックを案内する
                         Label("combine.title", systemImage: "square.stack.3d.up")
+                        // 2パックの比較と片方向のコピー
+                        Label("compare.title", systemImage: "arrow.left.arrow.right")
                         // PDFの保存と印刷も買い切りに含める
                         Label("pdf.title", systemImage: "printer")
                         // 保存済みパックの横断検索を案内する

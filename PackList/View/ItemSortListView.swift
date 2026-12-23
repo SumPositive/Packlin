@@ -809,30 +809,8 @@ struct ItemSortListView: View {
               destination.classifyMode == .tag || destination.canReceiveCopyIntoGroup(named: pack.name) else { return }
         GALogger.log(.operation(name: "copy", target: "item", source: "bulk_action", detail: destination.classifyMode.rawValue, count: items.count))
         history.perform(context: modelContext) {
-            let group: M2Group
-            if destination.classifyMode == .tag {
-                group = destination.groupForNewItem()
-            } else if let existing = destination.existingGroupForCopy(named: pack.name) {
-                group = existing
-            } else {
-                group = M2Group(name: pack.name, order: destination.nextGroupOrder(), parent: destination)
-                modelContext.insert(group)
-            }
-            var order = group.nextItemOrder()
-            for source in items {
-                // 進捗（チェック・在庫）は引き継がない（パック複製と同じ）
-                let copied = M3Item(name: source.name,
-                                    memo: source.memo,
-                                    check: false,
-                                    stock: 0,
-                                    need: source.need,
-                                    weight: source.weight,
-                                    tags: source.tags,
-                                    order: order,
-                                    parent: group)
-                modelContext.insert(copied)
-                order += ORDER_SPARSE
-            }
+            // 比較画面と同じ規則でコピー先を決め、進捗を初期化する
+            destination.appendCopies(of: items, sourcePackName: pack.name, in: modelContext)
         }
         bulkResultMessage = String(format: String(localized: "bulk.copy.done"),
                                    items.count,
