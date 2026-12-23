@@ -29,6 +29,8 @@ struct PackEditView: View {
     @State private var memoIsFocused: Bool = false
 
     @State private var showExternalAI = false
+    // PDFの設定とプレビューも編集シートのナビで開く
+    @State private var showPDF = false
     @State private var shareURL: URL?
     @State private var isPresentingShare = false
     @State private var isTogglingCheck = false
@@ -76,7 +78,7 @@ struct PackEditView: View {
 
     /// シートを重ねずにこのナビへ画面を積んでいるか（積んでいる間はシートを全画面へ引き上げる）
     private var isNavigatingInSheet: Bool {
-        isPushingHelp || showExternalAI || showPublishHelp
+        isPushingHelp || showExternalAI || showPublishHelp || showPDF
     }
 
     private var sheetDetents: Set<PresentationDetent> {
@@ -181,14 +183,6 @@ struct PackEditView: View {
                         // 公開保存（分類方式の下に置く。以前は右上のツールバー）
                         publishRow
                     }
-
-                    // 元のパックから外部AIへ渡す依頼を準備する
-                    Button { showExternalAI = true } label: {
-                        Label("external.edit", systemImage: "wand.and.stars")
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.bordered)
-                    .disabled(isTogglingCheck)
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 12)
@@ -229,6 +223,9 @@ struct PackEditView: View {
             // このシートから開く画面は、シートを重ねずにこのナビへ積む
             .navigationDestination(isPresented: $showExternalAI) {
                 ExternalPackSheet(pack: pack, isPushed: true)
+            }
+            .navigationDestination(isPresented: $showPDF) {
+                PackPDFView(pack: pack)
             }
             .navigationDestination(isPresented: $showPublishHelp) {
                 publishHelpPage
@@ -391,26 +388,9 @@ struct PackEditView: View {
     }
 
     private var actionBar: some View {
-        Group {
-            if usesNewEditLayout {
-                // 新デザイン：文字を欠けさせず、全部同じ文字サイズのまま1行に収める
-                ShrinkToFitRow {
-                    actionBarButtons
-                }
-            } else {
-                actionBarButtons
-            }
-        }
-        .padding(10)
-        .background(
-            RoundedRectangle(cornerRadius: EditStyle.cornerRadius, style: .continuous)
-                .fill(Color(.secondarySystemGroupedBackground))
-        )
-        .buttonStyle(.borderless)
-    }
-
-    private var actionBarButtons: some View {
-        HStack(spacing: 6) {
+        // 新旧どちらのレイアウトも6つの操作を3列2段にそろえる
+        let column = GridItem(.flexible(), spacing: 6, alignment: .top)
+        return LazyVGrid(columns: Array(repeating: column, count: 3), spacing: 6) {
             // 新デザインでは、チェックは上の「全部チェック」の行で行う
             if !usesNewEditLayout {
                 checkActionButton
@@ -452,7 +432,20 @@ struct PackEditView: View {
                                     action: exportPack)
             }
 
-            Spacer(minLength: 0)
+            // PDFとAIも同じ丸アイコンにし、削除は右下に置く
+            compactActionButton(title: "pdf.title",
+                                locked: UsagePlanStore.shared.plan != .plus,
+                                tint: .accentColor,
+                                action: { showPDF = true }) {
+                Image(systemName: "printer")
+            }
+            .disabled(isTogglingCheck)
+
+            compactActionButton(title: "external.edit",
+                                systemImage: "wand.and.stars",
+                                tint: .accentColor,
+                                action: { showExternalAI = true })
+                .disabled(isTogglingCheck)
 
             compactActionButton(title: "delete",
                                 systemImage: "trash",
@@ -465,12 +458,17 @@ struct PackEditView: View {
                 ToastCenter.shared.show(.deleted(name: name, placeholder: "new.pack"))
             }
         }
+        .padding(10)
+        .background(
+            RoundedRectangle(cornerRadius: EditStyle.cornerRadius, style: .continuous)
+                .fill(Color(.secondarySystemGroupedBackground))
+        )
+        .buttonStyle(.borderless)
     }
 
     /// 旧デザインの「チェックON／OFF」ボタン（操作の欄に並べる）
     private var checkActionButton: some View {
         compactActionButton(title: LocalizedStringKey(allItemsChecked ? "check.off" : "check"),
-                            fixedWidth: 108,
                             twoLineTitle: checkTwoLineTitle,
                             tint: .accentColor,
                             action: startCheckToggle) {
@@ -505,7 +503,7 @@ struct PackEditView: View {
     }
 
     private func compactActionButton<Icon: View>(title: LocalizedStringKey,
-                                                 fixedWidth: CGFloat? = nil,
+                                                 locked: Bool = false,
                                                  twoLineTitle: (LocalizedStringKey, LocalizedStringKey)? = nil,
                                                  tint: Color,
                                                  action: @escaping () -> Void,
@@ -518,6 +516,18 @@ struct PackEditView: View {
                 EditActionIcon(tint: tint) {
                     iconView
                 }
+                // 鍵はアイコンに重ねてラベルの幅を確保する
+                .overlay(alignment: .topTrailing) {
+                    if locked {
+                        Image(systemName: "lock.fill")
+                            .font(.caption2)
+                            .foregroundStyle(tint)
+                            .padding(3)
+                            .background(Color(.secondarySystemGroupedBackground), in: Circle())
+                            .offset(x: 5, y: -3)
+                            .accessibilityLabel(Text("plan.plus"))
+                    }
+                }
                 if let twoLineTitle {
                     VStack(spacing: 0) {
                         Text(twoLineTitle.0)
@@ -528,26 +538,17 @@ struct PackEditView: View {
                     .minimumScaleFactor(0.7)
                     .multilineTextAlignment(.center)
                 } else {
-                    // 幅の狭い端末（SE など）で長い言語が入りきらないときは、はみ出さずに文字を縮める
-                    // （はみ出すとシートの中身ごと横に広がり、左右の余白が無くなるため）
-                    // 新デザインは縮めず省略もしない（文字サイズは ShrinkToFitRow が全ボタンまとめて下げる）
-                    if usesNewEditLayout {
-                        Text(title)
-                            .font(.caption.weight(.semibold))
-                            .lineLimit(1)
-                            .fixedSize(horizontal: true, vertical: false)
-                    } else {
-                        Text(title)
-                            .font(.caption.weight(.semibold))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                    }
+                    // 幅の狭い端末や長い翻訳では中央揃えで折り返す
+                    Text(title)
+                        .font(.caption.weight(.semibold))
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.75)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            // 幅に余裕があれば fixedWidth まで広げ、足りなければ縮める（チェックの文字切り替えでボタン幅が揺れないよう上限で揃える）
-            .frame(minWidth: 52, idealWidth: fixedWidth, maxWidth: fixedWidth)
+            .frame(maxWidth: .infinity)
             .padding(.vertical, 6)
-            .padding(.horizontal, 6)
             .contentShape(Rectangle())
         }
         .tint(tint)

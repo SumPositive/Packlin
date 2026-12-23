@@ -242,6 +242,8 @@ struct UsagePlanSheet: View {
                         Text("plan.unlimited")
                         // プレミアムで作成できる合成パックを案内する
                         Label("combine.title", systemImage: "square.stack.3d.up")
+                        // PDFの保存と印刷も買い切りに含める
+                        Label("pdf.title", systemImage: "printer")
                     }
                 }
                 .font(.subheadline)

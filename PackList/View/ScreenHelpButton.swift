@@ -90,6 +90,11 @@ struct ScreenHelpButton: View {
 
 private struct ScreenHelpSheet: View {
     @Environment(\.packlinPalette) private var palette
+    // 文中のバッジにも画面と同じ配色・文字サイズ・解像度を使う
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.displayScale) private var displayScale
+    @Environment(\.locale) private var locale
     let page: ScreenHelpPage
     // 元シートのナビへ積むときは、閉じるボタンの代わりにナビの戻るを使う
     var isPushed = false
@@ -142,7 +147,10 @@ private struct ScreenHelpSheet: View {
                     row("hand.tap", "guide.pack.create.manual")
                     row("wand.and.stars", "guide.pack.create.ai")
                     row(sfSymbolName("square.and.arrow.down.on.square", fallback: "square.and.arrow.down"), "guide.pack.create.public")
-                    row("square.stack.3d.up", "combine.info")
+                    row(message: combinationMessage) {
+                        Image(systemName: "square.stack.3d.up").imageScale(.large)
+                    }
+                    .accessibilityLabel(Text("\(Text("combine.info")) \(Text("plan.plus"))"))
                 }
                 .padding(.leading, 20)
                 row("guide.pack.append") { PackAddIcon() }
@@ -187,6 +195,8 @@ private struct ScreenHelpSheet: View {
             status
         case .packEdit(let usesNewLayout):
             editorTopics(isPack: true, usesNewLayout: usesNewLayout)
+            // 購入前でも手順を確認できるよう、対象プランを見出しに示す
+            topic("pdf.title", premium: true) { row("printer", "pdf.help") }
             topic("external.edit") { row("wand.and.stars", "external.guide") }
         case .groupEdit(let usesNewLayout):
             editorTopics(isPack: false, usesNewLayout: usesNewLayout)
@@ -439,12 +449,48 @@ private struct ScreenHelpSheet: View {
         status
     }
 
+    // 説明が折り返されても文末に続くよう、バッジを文中の画像として配置する
+    private var combinationMessage: Text {
+        let renderer = ImageRenderer(content: premiumBadge
+            .fixedSize()
+            .environment(\.colorScheme, colorScheme)
+            .environment(\.dynamicTypeSize, dynamicTypeSize)
+            .environment(\.locale, locale))
+        renderer.scale = displayScale
+        guard let image = renderer.uiImage else {
+            return Text("\(Text("combine.info")) \(Text("plan.plus"))")
+        }
+        let badge = Text(Image(uiImage: image).renderingMode(.original)).baselineOffset(-3)
+        return Text("\(Text("combine.info")) \(badge)")
+    }
+
+    // 見出しと説明行で共通のプレミアムバッジ
+    private var premiumBadge: some View {
+        HStack(spacing: 2) {
+            Image(systemName: "crown.fill").accessibilityHidden(true)
+            Text("plan.plus")
+        }
+        .font(.caption2.weight(.semibold))
+        .foregroundStyle(.primary)
+        .padding(.horizontal, 5)
+        .padding(.vertical, 2)
+        .background(Color.orange.opacity(0.2), in: Capsule())
+        .layoutPriority(1)
+    }
+
     // 見出しと手順を同じカードに収め、読み上げでも見出しを移動できるようにする
-    private func topic<Content: View>(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) -> some View {
+    private func topic<Content: View>(_ title: LocalizedStringKey, premium: Bool = false,
+                                      @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title)
-                .font(.headline)
-                .accessibilityAddTraits(.isHeader)
+            HStack(spacing: 8) {
+                Text(title).font(.headline)
+                if premium {
+                    Spacer(minLength: 0)
+                    premiumBadge
+                }
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
             content()
                 .font(.subheadline)
         }
@@ -491,12 +537,17 @@ private struct ScreenHelpSheet: View {
 
     // 合成アイコンも同じ幅に揃え、長い説明は省略せず折り返す
     private func row<Icon: View>(_ text: LocalizedStringKey, @ViewBuilder icon: () -> Icon) -> some View {
+        row(message: Text(text), icon: icon)
+    }
+
+    // 文中にバッジがある行も通常の説明と同じ位置にそろえる
+    private func row<Icon: View>(message: Text, @ViewBuilder icon: () -> Icon) -> some View {
         HStack(spacing: 12) {
             icon()
                 .foregroundStyle(Color.accentColor)
                 .frame(width: 36)
                 .accessibilityHidden(true)
-            Text(text)
+            message
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.vertical, 4)
