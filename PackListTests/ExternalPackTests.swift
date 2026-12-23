@@ -68,15 +68,19 @@ struct ExternalPackTests {
         #expect(result.dto.classifyMode == "group")
     }
 
-    @Test("番号がない回答と通常の共有ファイルは新規追加だけにする")
+    @Test("照合できない回答と共有ファイルは修正時だけ再依頼を求める")
     func newOnly() throws {
         let raw = #"{"name":"出張","items":[{"name":"服"}]}"#
-        let result = try ExternalPack.preview(raw, source: source)
-        #expect(result.removed == nil)
         let native = String(decoding: try JSONEncoder().encode(source), as: UTF8.self)
-        let imported = try ExternalPack.preview(native, source: source)
-        #expect(imported.removed == nil)
-        #expect(imported.dto.importedItemCount == 2)
+        // 新規作成ではどちらもこれまでどおり取り込める
+        for text in [raw, native] {
+            #expect(throws: ExternalPack.Failure.reference) {
+                _ = try ExternalPack.preview(text, source: source)
+            }
+            let result = try ExternalPack.preview(text)
+            #expect(result.removed == nil)
+            #expect(result.dto.importedItemCount == (text == raw ? 1 : 2))
+        }
     }
 
     @Test("不正な回答やバックアップを単体のパックとして取り込まない")

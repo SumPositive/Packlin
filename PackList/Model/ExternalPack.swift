@@ -114,6 +114,8 @@ struct ExternalPack: Codable {
             guard let dto = try? decoder.decode(PackJsonDTO.self, from: data),
                   dto.productName == PACK_JSON_DTO_PRODUCT_NAME, dto.copyright == PACK_JSON_DTO_COPYRIGHT,
                   dto.version == PACK_JSON_DTO_VERSION else { throw Failure.format }
+            // 通常の共有ファイルは元のアイテムと照合できない
+            guard source == nil else { throw Failure.reference }
             return Preview(dto: dto, removed: nil)
         }
         guard let response = try? decoder.decode(Self.self, from: data),
@@ -185,7 +187,8 @@ struct ExternalPack: Codable {
             createdAt: source?.createdAt ?? Date(), groups: output,
             classifyMode: tagMode ? PackClassifyMode.tag.rawValue : PackClassifyMode.group.rawValue)
         let missing = old.indices.filter { !used.contains($0 + 1) }.map { old[$0].1.name }
-        // 照合できなかった回答で既存の進捗を丸ごと消さない
-        return Preview(dto: dto, removed: source != nil && (old.isEmpty || !used.isEmpty) ? missing : nil)
+        // 元のアイテムがあるのに一件も照合できない場合は再依頼を案内する
+        guard old.isEmpty || !used.isEmpty else { throw Failure.reference }
+        return Preview(dto: dto, removed: source == nil ? nil : missing)
     }
 }

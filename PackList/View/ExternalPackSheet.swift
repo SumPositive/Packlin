@@ -110,7 +110,7 @@ struct ExternalPackSheet: View {
                 Button("OK") { errorText = nil }
             } message: { Text(errorText ?? "") }
             .confirmationDialog("external.confirm", isPresented: $confirming, titleVisibility: .visible) {
-                Button("external.replace", role: .destructive) { save(replace: true) }
+                Button("external.replace", role: .destructive) { save() }
                 Button("cancel", role: .cancel) {}
             }
             .fileImporter(isPresented: $showPicker, allowedContentTypes: [.json, .plainText, PACK_FILE_UTTYPE]) { result in
@@ -173,7 +173,8 @@ struct ExternalPackSheet: View {
             } header: {
                 Text("external.receive")
             } footer: {
-                Text("external.formats")
+                // 修正時は新規追加専用の共有ファイルを案内しない
+                Text(LocalizedStringKey(pack == nil ? "external.formats" : "external.guide"))
             }
             // スキルはアプリに同梱し、ネットワーク接続なしでも配布できる
             if let url = Bundle.main.url(forResource: "packlin", withExtension: "zip") {
@@ -241,9 +242,11 @@ struct ExternalPackSheet: View {
         }
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 10) {
-                Button("plan.pending.add") { save(replace: false) }.buttonStyle(.borderedProminent)
-                if pack != nil && result.removed != nil {
-                    Button("external.replace") { confirming = true }.buttonStyle(.bordered)
+                // 修正時は元のパックへの反映だけを提示し、上書き前に確認する
+                if pack != nil {
+                    Button("external.replace") { confirming = true }.buttonStyle(.borderedProminent)
+                } else {
+                    Button("plan.pending.add") { save() }.buttonStyle(.borderedProminent)
                 }
             }
             .frame(maxWidth: .infinity)
@@ -273,6 +276,9 @@ struct ExternalPackSheet: View {
     }
 
     private func parse(_ text: String) {
+        // 再取り込みに失敗しても前の回答を反映できないようにする
+        confirming = false
+        preview = nil
         do {
             let result = try ExternalPack.preview(text, source: source)
             try PackImporter.validateGroups(of: result.dto)
@@ -281,13 +287,14 @@ struct ExternalPackSheet: View {
     }
 
     // 上書きは明示的な確認後だけ行い、同名でも自動的に置き換えない
-    private func save(replace: Bool) {
+    private func save() {
         guard let preview else { return }
         let dto = preview.dto
-        let target = replace ? pack : nil
+        // 修正画面から新しいパックを作成しない
+        let target = pack
         // 別の画面で編集された内容を古い回答で消さない
-        if replace {
-            guard let target, target.modelContext != nil, !target.isDeleted,
+        if let target {
+            guard target.modelContext != nil, !target.isDeleted,
                   preview.removed != nil, target.exportRepresentation() == source else {
                 errorText = String(localized: "external.changed")
                 return
@@ -308,7 +315,6 @@ struct ExternalPackSheet: View {
                     normalizeSparseOrders(packs)
                 }
                 saved = PackImporter.insertPack(from: dto, into: context, order: order)
-                if pack != nil { saved.createdAt = Date() }
             }
             do { try context.save() } catch {
                 context.rollback()

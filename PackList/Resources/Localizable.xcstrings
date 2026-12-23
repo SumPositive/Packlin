@@ -6916,49 +6916,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zum Aktualisieren sind die ursprünglichen Nummern (ref) nötig. Prüfe entfernte Objekte. Um das Original zu behalten, füge ein neues Pack hinzu."
+            "value" : "Prüfe die Änderungen und die zu löschenden Objekte. Tippe dann auf „Original aktualisieren“."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Updating the original requires item references (ref). Check which items will be removed. To keep the original, add a new pack."
+            "value" : "Review the changes, including any items that will be removed, then tap “Update original pack”."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para actualizar el original se necesitan las referencias (ref). Revisa qué se eliminará. Para conservar el original, añade un pack nuevo."
+            "value" : "Revisa los cambios y los artículos que se eliminarán. Toca «Actualizar pack original»."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les références (ref) sont nécessaires pour modifier l’original. Vérifiez les éléments supprimés. Pour conserver l’original, ajoutez un nouveau pack."
+            "value" : "Vérifiez les modifications et les éléments qui seront supprimés, puis touchez « Modifier le pack d’origine »."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per aggiornare l’originale servono i riferimenti (ref). Controlla gli elementi rimossi. Per conservare l’originale, aggiungi un nuovo pack."
+            "value" : "Controlla le modifiche e gli elementi che verranno eliminati, poi tocca “Aggiorna pack originale”."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "元のパックに反映するには、元の項目番号（ref）が必要です。削除される品目も確認してください。元のパックを残す場合は新しいパックとして追加します"
+            "value" : "修正内容と削除されるアイテムを確認し、「元のパックに反映」を押します"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "원본을 수정하려면 기존 항목 번호(ref)가 필요합니다. 삭제될 항목도 확인하세요. 원본을 유지하려면 새 팩으로 추가하세요."
+            "value" : "수정 내용과 삭제될 아이템을 확인한 후 ‘원본 팩에 반영’을 누르세요."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "更新原行李包需要原物品編號（ref）。請確認將刪除的物品。若想保留原行李包，請新增為另一個行李包。"
+            "value" : "確認修改內容和將刪除的物品後，點選「更新原行李包」。"
           }
         }
       }
@@ -7764,49 +7764,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Objektnummer doppelt oder ungültig. Bitte die KI, ref zu prüfen."
+            "value" : "Die Antwort konnte dem ursprünglichen Pack nicht zugeordnet werden. Kopiere die Anfrage erneut und sende sie an die KI."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "An item number is duplicated or out of range. Ask the AI to check ref values."
+            "value" : "The reply couldn’t be matched to the original pack. Copy the prompt again and resend it to your AI."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Número repetido o no válido. Pide a la IA que revise ref."
+            "value" : "No se pudo relacionar la respuesta con el pack original. Vuelve a copiar la petición y envíala de nuevo a la IA."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Numéro dupliqué ou invalide. Demandez à l’IA de vérifier ref."
+            "value" : "Impossible de faire correspondre la réponse au pack d’origine. Copiez à nouveau la demande et renvoyez-la à votre IA."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Numero duplicato o non valido. Chiedi all’IA di verificare ref."
+            "value" : "Non è stato possibile associare la risposta al pack originale. Copia di nuovo la richiesta e inviala alla tua IA."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "元の項目番号が重複しているか、範囲外です。AIにrefを確認するよう依頼してください"
+            "value" : "AIの回答を元のパックと照合できませんでした。「依頼文をコピー」を押して、もう一度AIに修正を依頼してください"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "항목 번호가 중복되거나 잘못되었습니다. AI에 ref 확인을 요청하세요."
+            "value" : "AI의 답변을 원본 팩과 대조할 수 없습니다. 요청문을 다시 복사해 AI에 보내세요."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "項目編號重複或超出範圍，請 AI 檢查 ref。"
+            "value" : "無法將 AI 的回答與原行李包配對。請重新複製提示詞並再次傳送給 AI。"
           }
         }
       }
