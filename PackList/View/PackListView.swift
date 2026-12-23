@@ -151,7 +151,6 @@ struct PackListView: View {
                     .disabled(isShowingEditSheet)
                     .accessibilityLabel(Text("open.settings"))
                     .frame(width: 44)
-                    .padding(.horizontal, 4)
 
                     // Undoボタン
                     Button {
@@ -167,9 +166,26 @@ struct PackListView: View {
                     .disabled(!history.canUndo || isShowingEditSheet)
                     .accessibilityLabel(Text("undo.last.change"))
                     .frame(maxWidth: 44)
-                    .padding(.horizontal, 4)
 
                     Spacer(minLength: 0)
+
+                    // タイトルの左右に検索とヘルプを並べる
+                    NavigationLink(value: AppDestination.packSearch) {
+                        Image(systemName: "magnifyingglass")
+                            .overlay(alignment: .bottomTrailing) {
+                                if UsagePlanStore.shared.plan != .plus && !UsagePlanStore.shared.isChecking {
+                                    Image(systemName: "lock.fill")
+                                        .font(.system(size: 9))
+                                        .offset(x: 6, y: 2)
+                                }
+                            }
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.borderless)
+                    .disabled(isShowingEditSheet)
+                    .accessibilityLabel(Text("search.allPacks"))
+                    .accessibilityIdentifier("packSearch_button")
 
                     ScreenHeaderTitle(title: "app.title")
                     ScreenHelpButton(page: .packs)
@@ -190,7 +206,6 @@ struct PackListView: View {
                     .disabled(!history.canRedo || isShowingEditSheet)
                     .accessibilityLabel(Text("redo.undone.change"))
                     .frame(maxWidth: 44)
-                    .padding(.horizontal, 4)
 
                     // 新しいパック追加
                     Button {
@@ -235,13 +250,12 @@ struct PackListView: View {
                     }
                     .accessibilityLabel(Text("add.new.pack"))
                     .frame(width: 44)
-                    .padding(.horizontal, 4)
                 }
                 // iPadのマルチウィンドウで左上のシステムアイコンに隠れないよう、ヘッダー全体を右へずらす
                 .padding(.leading, ipadWindowControlInset())
                 .tint(palette.headerTint)
                 .frame(height: headerHeight)
-                .padding(.horizontal, 16)
+                .padding(.horizontal, 8)
                 // ライトの操作帯を選択中の配色に揃える
                 .background(palette.headerStyle)
                 // タイトル・パンくずを「大」までで頭打ち

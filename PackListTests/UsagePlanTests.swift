@@ -4,6 +4,27 @@ import Testing
 @testable import Packlin
 
 struct UsagePlanTests {
+    #if DEBUG
+    // 検証用の切り替えで広告付きの選択や実際の購入確認状態を上書きしない
+    @MainActor
+    @Test("デバッグのプレミアムは解除と再起動で元のプランに戻る")
+    func debugPremiumOverride() throws {
+        let suite = UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let store = UsagePlanStore(defaults: defaults)
+        store.setInitialPlanIfNeeded(PlanUsage(packs: 6, items: 10))
+        store.debugPremium = true
+        #expect(store.plan == .plus)
+        #expect(!store.isChecking)
+        #expect(!store.showsAds)
+        #expect(UsagePlanStore(defaults: defaults).plan == .advertising)
+        store.debugPremium = false
+        #expect(store.plan == .advertising)
+        #expect(store.isChecking)
+    }
+    #endif
+
     // 初回の判定と再起動後の保持を独立した設定領域で確認する
     @MainActor
     @Test("両方が上限未満のときだけ広告なしで始め、再起動で切り替えない")

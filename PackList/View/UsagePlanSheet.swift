@@ -145,6 +145,19 @@ struct UsagePlanSheet: View {
                         if store.isChecking { ProgressView() } else { Text(store.plan.title) }
                     }
                 }
+                #if DEBUG
+                // 購入ボタンとは別に、商品情報の取得前でも切り替えられるようにする
+                Section {
+                    @Bindable var debugStore = store
+                    Toggle("plan.plus", isOn: $debugStore.debugPremium)
+                        .disabled(store.isBusy)
+                        .onChange(of: store.debugPremium) { _, enabled in
+                            if !enabled && store.plan != .plus { store.loadProduct() }
+                        }
+                } header: {
+                    Text(verbatim: "DEBUG")
+                }
+                #endif
                 Section {
                     ForEach([UsagePlan.free, .advertising], id: \.self) { option in
                         Button {
@@ -244,6 +257,8 @@ struct UsagePlanSheet: View {
                         Label("combine.title", systemImage: "square.stack.3d.up")
                         // PDFの保存と印刷も買い切りに含める
                         Label("pdf.title", systemImage: "printer")
+                        // 保存済みパックの横断検索を案内する
+                        Label("search.allPacks", systemImage: "magnifyingglass")
                     }
                 }
                 .font(.subheadline)

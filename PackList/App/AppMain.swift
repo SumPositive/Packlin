@@ -149,6 +149,9 @@ struct AppMain: App {
                             PackListView()
                                 .navigationDestination(for: AppDestination.self) { destination in
                                     switch destination {
+                                    // 検索結果から通常のアイテム編集へ進める
+                                    case .packSearch:
+                                        PackSearchView()
                                     case .groupList(let packID):
                                         GroupListScene(packID: packID)
                                     case .itemList(let packID, let groupID):

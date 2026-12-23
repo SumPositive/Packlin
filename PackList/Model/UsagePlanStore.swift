@@ -72,10 +72,23 @@ final class UsagePlanStore {
         freePlan = defaults.string(forKey: Self.choiceKey) == UsagePlan.advertising.rawValue ? .advertising : .free
     }
 
-    var plan: UsagePlan { entitlement == .plus ? .plus : freePlan }
-    var showsAds: Bool { entitlement == .none && plan == .advertising }
-    var isChecking: Bool { entitlement == .checking }
-    var needsVerification: Bool { entitlement == .unverified }
+    #if DEBUG
+    // 動作確認用の選択は保存せず、アプリの再起動で解除する
+    var debugPremium = false
+    #endif
+
+    // StoreKitの購入・復元処理は実際の購入状態だけを使う
+    private var effectiveEntitlement: Entitlement {
+        #if DEBUG
+        if debugPremium { return .plus }
+        #endif
+        return entitlement
+    }
+
+    var plan: UsagePlan { effectiveEntitlement == .plus ? .plus : freePlan }
+    var showsAds: Bool { effectiveEntitlement == .none && plan == .advertising }
+    var isChecking: Bool { effectiveEntitlement == .checking }
+    var needsVerification: Bool { effectiveEntitlement == .unverified }
 
     // 初回だけ、パックとアイテムの両方に空きがあれば広告なしで始める
     func setInitialPlanIfNeeded(_ currentUsage: @autoclosure () -> PlanUsage) {

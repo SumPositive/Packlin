@@ -168,6 +168,10 @@ private struct ScreenHelpSheet: View {
             topic("guide.pack.contents") {
                 row("hand.tap", "guide.pack.contents.step")
             }
+            // 未購入でも検索できる内容を確認できるようにする
+            topic("search.allPacks", premium: true) {
+                row("magnifyingglass", "search.allPacks.help")
+            }
             mistakes
             topic("guide.pack.delete") { deleteRow }
             status

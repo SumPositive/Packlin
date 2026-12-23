@@ -10,6 +10,8 @@ import SwiftUI
 import SwiftData
 
 enum AppDestination: Hashable, Codable {
+    // 検索語は画面内だけに保持し、ナビの保存対象に含めない
+    case packSearch
     case groupList(packID: M1Pack.ID)
     case itemList(packID: M1Pack.ID, groupID: M2Group.ID)
     case itemEdit(packID: M1Pack.ID, groupID: M2Group.ID, itemID: M3Item.ID, sort: ItemSortOption?)
@@ -24,6 +26,7 @@ enum AppDestination: Hashable, Codable {
     }
 
     private enum CaseName: String, Codable {
+        case packSearch
         case groupList
         case itemList
         case itemEdit
@@ -33,6 +36,8 @@ enum AppDestination: Hashable, Codable {
     func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         switch self {
+        case .packSearch:
+            try container.encode(CaseName.packSearch, forKey: .caseName)
         case .groupList(let packID):
             try container.encode(CaseName.groupList, forKey: .caseName)
             try container.encode(packID, forKey: .packID)
@@ -57,6 +62,8 @@ enum AppDestination: Hashable, Codable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         let caseName = try container.decode(CaseName.self, forKey: .caseName)
         switch caseName {
+        case .packSearch:
+            self = .packSearch
         case .groupList:
             let packID = try container.decode(M1Pack.ID.self, forKey: .packID)
             self = .groupList(packID: packID)
