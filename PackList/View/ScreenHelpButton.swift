@@ -479,7 +479,7 @@ private struct ScreenHelpSheet: View {
 
     // 説明が折り返されても文末に続くよう、バッジを文中の画像として配置する
     private var combinationMessage: Text {
-        let renderer = ImageRenderer(content: premiumBadge
+        let renderer = ImageRenderer(content: PremiumBadge()
             .fixedSize()
             .environment(\.colorScheme, colorScheme)
             .environment(\.dynamicTypeSize, dynamicTypeSize)
@@ -492,20 +492,6 @@ private struct ScreenHelpSheet: View {
         return Text("\(Text("combine.info")) \(badge)")
     }
 
-    // 見出しと説明行で共通のプレミアムバッジ
-    private var premiumBadge: some View {
-        HStack(spacing: 2) {
-            Image(systemName: "crown.fill").accessibilityHidden(true)
-            Text("plan.plus")
-        }
-        .font(.caption2.weight(.semibold))
-        .foregroundStyle(.primary)
-        .padding(.horizontal, 5)
-        .padding(.vertical, 2)
-        .background(Color.orange.opacity(0.2), in: Capsule())
-        .layoutPriority(1)
-    }
-
     // 見出しと手順を同じカードに収め、読み上げでも見出しを移動できるようにする
     private func topic<Content: View>(_ title: LocalizedStringKey, premium: Bool = false,
                                       @ViewBuilder content: () -> Content) -> some View {
@@ -514,7 +500,7 @@ private struct ScreenHelpSheet: View {
                 Text(title).font(.headline)
                 if premium {
                     Spacer(minLength: 0)
-                    premiumBadge
+                    PremiumBadge()
                 }
             }
             .accessibilityElement(children: .combine)
@@ -579,5 +565,22 @@ private struct ScreenHelpSheet: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.vertical, 4)
+    }
+}
+
+// ヘルプと利用プランで同じプレミアムバッジを使う
+struct PremiumBadge: View {
+    var body: some View {
+        HStack(spacing: 2) {
+            // 追加機能で便利になることを輝きで表す
+            Image(systemName: "sparkles").accessibilityHidden(true)
+            Text("plan.plus")
+        }
+        .font(.caption2.weight(.semibold))
+        .foregroundStyle(.primary)
+        .padding(.horizontal, 5)
+        .padding(.vertical, 2)
+        .background(Color.orange.opacity(0.2), in: Capsule())
+        .layoutPriority(1)
     }
 }

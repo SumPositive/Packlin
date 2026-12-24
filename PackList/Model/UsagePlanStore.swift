@@ -135,6 +135,9 @@ final class UsagePlanStore {
                 await transaction.finish()
             case .unverified(let transaction, _) where transaction.productID == Self.productID:
                 await refreshEntitlement()
+            // 旧版で承認待ちだった投げ銭は、利用プランを変更せず取引だけ完了する
+            case .verified(let transaction) where ["Packlin_Tips_1", "Packlin_Tips_5"].contains(transaction.productID):
+                await transaction.finish()
             default:
                 continue
             }

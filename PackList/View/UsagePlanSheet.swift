@@ -196,6 +196,18 @@ struct UsagePlanSheet: View {
                                 .brightness(store.productLoadFailed ? -0.08 : 0)
                         )
                     }
+                    // 購入ボタンから独立させ、商品情報の取得中や購入後も説明を開けるようにする
+                    NavigationLink {
+                        PremiumFeaturesView()
+                    } label: {
+                        HStack(spacing: 10) {
+                            PremiumBadge()
+                            // リンク名を遷移先のタイトルとそろえる
+                            Text("plan.features.title")
+                                .font(.subheadline.weight(.medium))
+                                .foregroundStyle(Color.accentColor)
+                        }
+                    }
                 }
                 Section {
                     if store.needsVerification { Text("plan.unverified").foregroundStyle(.orange) }
@@ -253,14 +265,6 @@ struct UsagePlanSheet: View {
                         Text(String(format: String(localized: "plan.capacity"), limit.packs, limit.items))
                     } else {
                         Text("plan.unlimited")
-                        // プレミアムで作成できる合成パックを案内する
-                        Label("combine.title", systemImage: "square.stack.3d.up")
-                        // 2パックの比較と片方向のコピー
-                        Label("compare.title", systemImage: "arrow.left.arrow.right")
-                        // PDFの保存と印刷も買い切りに含める
-                        Label("pdf.title", systemImage: "printer")
-                        // 保存済みパックの横断検索を案内する
-                        Label("search.allPacks", systemImage: "magnifyingglass")
                     }
                 }
                 .font(.subheadline)
@@ -271,5 +275,39 @@ struct UsagePlanSheet: View {
                 Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.accentColor)
             }
         }.contentShape(Rectangle())
+    }
+}
+
+// 利用プランと同じナビ内で、購入前にも各機能の使い道を確認できる
+private struct PremiumFeaturesView: View {
+    var body: some View {
+        List {
+            feature("combine.title", icon: "square.stack.3d.up", detail: "combine.info")
+            feature("compare.title", icon: "arrow.left.arrow.right", detail: "plan.features.compare")
+            feature("pdf.title", icon: "printer", detail: "plan.features.pdf")
+            feature("search.allPacks", icon: "magnifyingglass", detail: "plan.features.search")
+        }
+        .sheetContentBackground()
+        .navigationTitle("plan.features.title")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    // アイコンの右側に機能名と短い説明をそろえる
+    private func feature(_ title: LocalizedStringKey, icon: String, detail: LocalizedStringKey) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Image(systemName: icon)
+                .foregroundStyle(Color.accentColor)
+                .frame(width: 28)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(title).font(.headline)
+                Text(detail)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.vertical, 6)
+        .accessibilityElement(children: .combine)
     }
 }

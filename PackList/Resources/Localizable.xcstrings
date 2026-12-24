@@ -2918,7 +2918,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "✔︎済（数量に関わらずチェック済みである）"
+            "value" : "チェック済み（数量に関係なく表示）"
           }
         },
         "ko" : {
@@ -3235,7 +3235,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新しいパックはタグ式です。グループ式のパックではグループ名もタグにします。チェックを外し、用意数は0に戻します"
+            "value" : "新しいパックはタグ式で、グループ名もタグになります。チェックは外れ、用意数は0になります"
           }
         },
         "ko" : {
@@ -3553,7 +3553,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "同名アイテムをまとめるときは、一覧順で最初のアイテムのメモと個重量を使います"
+            "value" : "同名のアイテムをまとめると、一覧で最初のアイテムのメモと個重量を引き継ぎます"
           }
         },
         "ko" : {
@@ -3712,7 +3712,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新しいパック名を入力し、パックを2つ以上選んで「作成」をタップします。新しいパックが開くので、必要数の変更や不要なアイテムの削除ができます。元のパックは変わりません"
+            "value" : "新しいパック名を入力し、2つ以上のパックを選んで「作成」をタップします。作成後に編集できます。元のパックは変わりません"
           }
         },
         "ko" : {
@@ -4030,7 +4030,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aにだけ「傘」がある場合、Bの列の「＋」をタップします。コピー先と件数を確認し、「コピー」をタップします。同じ名前のアイテムが複数あれば、すべて元の行のままコピーされます"
+            "value" : "Aだけにある傘をBにコピーするには、Bの「＋」→「コピー」をタップします。同名の行はまとめずにすべてコピーします"
           }
         },
         "ko" : {
@@ -4136,7 +4136,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最初はすべて表示します。オンにすると、片方にしかないアイテムと必要数が違うアイテムだけが残ります。個重量・メモ・チェック状態は比較しません"
+            "value" : "オンにすると、片方にしかないアイテムと必要数が違うものだけを表示します。個重量・メモ・チェック状態は比較しません"
           }
         },
         "ko" : {
@@ -4189,7 +4189,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "編集中のパックがAです。比較するパックBを選ぶと、必要数を並べて確認できます。片方にしかないアイテムは「＋」でもう一方にコピーできます"
+            "value" : "編集中のパックがAです。Bを選ぶと必要数を見比べられます。「＋」で片方にしかないアイテムをもう一方にコピーできます"
           }
         },
         "ko" : {
@@ -4348,7 +4348,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "必要数・個重量・メモ・タグを引き継ぎます。コピーしたアイテムはチェックが外れ、用意数は0になります"
+            "value" : "必要数・個重量・メモ・タグを引き継ぎます。チェックは外れ、用意数は0になります"
           }
         },
         "ko" : {
@@ -4401,7 +4401,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "比較結果から左上の戻るボタンで、Aを固定したまま別のパックBを選べます"
+            "value" : "左上の戻るボタンで、Aを変えずにBを選び直せます"
           }
         },
         "ko" : {
@@ -4454,7 +4454,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "パックごとに名前が同じものをまとめます。例えば「シャツ」が2枚と3枚の2行なら、必要数は5と表示します。名前が空の行は除きます"
+            "value" : "同名のアイテムは必要数を合計します。シャツが2枚と3枚なら「5」です。名前が空のアイテムは表示しません"
           }
         },
         "ko" : {
@@ -4666,7 +4666,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "コピーを取り消すには、パック編集を閉じてパック一覧の「取り消し」をタップします"
+            "value" : "取り消すには、パック編集を閉じてパック一覧の「取り消し」をタップします"
           }
         },
         "ko" : {
@@ -4719,7 +4719,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「0」は登録済みで必要数が0、「＋」はそのパックに未登録という意味です"
+            "value" : "「0」は必要数が0、「＋」は未登録です"
           }
         },
         "ko" : {
@@ -5883,7 +5883,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "充足（必要数を満たしている）"
+            "value" : "充足（必要数を満たしています）"
           }
         },
         "ko" : {
@@ -6787,7 +6787,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "依頼文をいつものAIに送り、回答を貼り付けるか、ファイルを開いて内容を確認します"
+            "value" : "依頼文をいつものAIに送ります。回答を貼り付けるか、ファイルを開いて内容を確認します"
           }
         },
         "ko" : {
@@ -6946,7 +6946,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "修正内容と削除されるアイテムを確認し、「元のパックに反映」を押します"
+            "value" : "削除されるアイテムも確認し、「元のパックに反映」をタップします"
           }
         },
         "ko" : {
@@ -6999,7 +6999,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ファイルで届いた場合は「ファイルを開く」から選びます"
+            "value" : "ファイルで受け取ったら「ファイルを開く」で選びます"
           }
         },
         "ko" : {
@@ -7105,7 +7105,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "回答には、次の例のように品名（name）や必要数（need）を記したJSON形式のテキストが含まれます。手直しは不要です"
+            "value" : "回答には次のようなJSON形式のリストが含まれます。編集は不要です"
           }
         },
         "ko" : {
@@ -7158,7 +7158,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "他でもお試しください"
+            "value" : "ほかのAIでも試せます"
           }
         },
         "ko" : {
@@ -7211,7 +7211,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AIの回答を全文コピーしてPacklinに戻り、「ペースト」を押します。内容を確認してから保存してください"
+            "value" : "AIの回答を全文コピーし、Packlinで「ペースト」をタップします。保存前に内容を確認します"
           }
         },
         "ko" : {
@@ -7264,7 +7264,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "希望を入力し、「依頼文をコピー」を押します。いつものAIに貼り付けて送信してください。共有ボタンから渡すこともできます"
+            "value" : "希望を入力し、「依頼文をコピー」をタップします。いつものAIに貼り付けて送信します。「依頼文を共有」も使えます"
           }
         },
         "ko" : {
@@ -7688,7 +7688,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "依頼文にはパック名、グループ名、品名、必要数、タグ、重量が含まれます。メモ、用意数、チェック状態は含みません"
+            "value" : "依頼文にはパック名・グループ名・品名・必要数・タグ・重量を含めます。メモ・用意数・チェック状態は含めません"
           }
         },
         "ko" : {
@@ -8271,7 +8271,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ClaudeやChatGPTならば、このZIPをスキルとして登録すると、次からは「Packlin用に作って」と頼めます"
+            "value" : "このZIPをClaudeやChatGPTにスキルとして登録すると、次回から「Packlin用に作って」と依頼できます"
           }
         },
         "ko" : {
@@ -8893,7 +8893,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "✔︎済（グループ内の必要なアイテムが全てチェック済み）"
+            "value" : "必要なアイテムはすべてチェック済み"
           }
         },
         "ko" : {
@@ -9104,7 +9104,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "グループとは、持ち物をポーチなどで小分けにしたものです"
+            "value" : "「衣類」「洗面用具」など、パックの中で持ち物を分けるためのまとまりです"
           }
         },
         "ko" : {
@@ -9157,7 +9157,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "右上の＋をタップします"
+            "value" : "右上の「＋」をタップします"
           }
         },
         "ko" : {
@@ -9210,7 +9210,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "前の画面に戻りたい"
+            "value" : "戻る"
           }
         },
         "ko" : {
@@ -9263,7 +9263,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "バックアップしたい"
+            "value" : "バックアップを保存する"
           }
         },
         "ko" : {
@@ -9316,7 +9316,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "複数のアイテムをまとめて操作したい"
+            "value" : "まとめて操作する"
           }
         },
         "ko" : {
@@ -9369,7 +9369,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一覧の左下でチェックリストをタップし、対象のアイテムを選んでから「操作」を開きます"
+            "value" : "左下のチェックリストをタップし、アイテムを選んで「操作」を開きます"
           }
         },
         "ko" : {
@@ -9422,7 +9422,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "削除したい行を左にスワイプし、赤いごみ箱をタップします"
+            "value" : "行を左にスワイプし、赤いごみ箱をタップします"
           }
         },
         "ko" : {
@@ -9475,7 +9475,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ダイアル式では、ダイアルを回して数量を調整します"
+            "value" : "ダイアル式はダイアルを回して調整します"
           }
         },
         "ko" : {
@@ -9528,7 +9528,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "まとめてチェックしたい"
+            "value" : "まとめてチェックする"
           }
         },
         "ko" : {
@@ -9581,7 +9581,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "すべてのチェックを外します。設定によっては数量も0に戻ります"
+            "value" : "すべてのチェックを外します。設定によっては手元の数も0になります"
           }
         },
         "ko" : {
@@ -9687,7 +9687,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "分類方式を変えたい"
+            "value" : "分類方式を変える"
           }
         },
         "ko" : {
@@ -9740,7 +9740,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "入力が終わったら、左上のボタンで閉じます"
+            "value" : "左上の下向き矢印で閉じます"
           }
         },
         "ko" : {
@@ -9793,7 +9793,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「分類方式」の横の「？」で、それぞれの特徴と切り替え後の扱いを確認できます"
+            "value" : "「？」で各方式の違いと切り替え後の扱いを確認できます"
           }
         },
         "ko" : {
@@ -9846,7 +9846,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「複製」をタップすると、中のアイテムごと元の行のすぐ下にコピーされます"
+            "value" : "「複製」をタップすると、中身ごと元の行のすぐ下にコピーされます"
           }
         },
         "ko" : {
@@ -9899,7 +9899,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "赤いごみ箱をタップすると、中のアイテムも一緒に削除されます"
+            "value" : "赤いごみ箱をタップします。中のアイテムも削除されます"
           }
         },
         "ko" : {
@@ -9952,7 +9952,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "シートを上に引き上げると、下矢印の先にボタンがあります"
+            "value" : "シートを引き上げてチェック用のボタンを表示します"
           }
         },
         "ko" : {
@@ -10058,7 +10058,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "特定の人に送るときは、ファイルの共有先を選びます"
+            "value" : "「ファイルで送る」をタップし、共有先を選びます"
           }
         },
         "ko" : {
@@ -10111,7 +10111,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "グループを複製したい"
+            "value" : "グループを複製する"
           }
         },
         "ko" : {
@@ -10164,7 +10164,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "元のグループを残すには、確定する前に「コピーを作成する（複製）」をオンにします"
+            "value" : "元のグループを残すには、確定前に「コピーを作成する（複製）」をオンにします"
           }
         },
         "ko" : {
@@ -10217,7 +10217,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "別のパックに移動したい"
+            "value" : "別のパックに移動する"
           }
         },
         "ko" : {
@@ -10270,7 +10270,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「移動」をタップし、移動先のパックと挿入位置を選んで右上で確定します"
+            "value" : "「移動」で移動先のパックと挿入位置を選び、右上で確定します"
           }
         },
         "ko" : {
@@ -10323,7 +10323,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "名前やメモを修正したい"
+            "value" : "名前やメモを変える"
           }
         },
         "ko" : {
@@ -10376,7 +10376,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "パックを複製したい"
+            "value" : "パックを複製する"
           }
         },
         "ko" : {
@@ -10429,7 +10429,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "公開すると、ほかの人が「公開パック」から取り込めます。個人情報が含まれていないか確認してください"
+            "value" : "「みんなに公開」で誰でも取り込めるようになります。個人情報は含めないでください"
           }
         },
         "ko" : {
@@ -10482,7 +10482,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "パックを共有したい"
+            "value" : "パックを共有する"
           }
         },
         "ko" : {
@@ -10535,7 +10535,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "チェックONで必要なアイテムを一括チェックし、チェックOFFですべて外します"
+            "value" : "「チェックON」で必要なアイテムをまとめてチェックし、「チェックOFF」で全部外します"
           }
         },
         "ko" : {
@@ -10588,7 +10588,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「全パックを書き出す（バックアップ）」をタップし、共有メニューで「ファイルに保存」を選びます"
+            "value" : "「全パックを書き出す（バックアップ）」→「ファイルに保存」を選びます"
           }
         },
         "ko" : {
@@ -10641,7 +10641,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アイテムを絞り込みたい"
+            "value" : "アイテムを絞り込む"
           }
         },
         "ko" : {
@@ -10747,7 +10747,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "未チェックのうち、手元の数が必要数に足りないものだけを表示します"
+            "value" : "未チェックで必要数に届いていないものを表示します"
           }
         },
         "ko" : {
@@ -10800,7 +10800,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "検索欄のすぐ左の丸いボタンをタップするたびに、次の順に切り替わります。「不足だけ」の次は「すべて表示」に戻ります"
+            "value" : "検索欄のすぐ左の丸をタップするたびに、次の順で切り替わります"
           }
         },
         "ko" : {
@@ -10853,7 +10853,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "必要数が1以上で、まだチェックしていないものを表示します"
+            "value" : "必要数が1以上で未チェックのものを表示します"
           }
         },
         "ko" : {
@@ -10906,7 +10906,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アイテムを探したい"
+            "value" : "アイテムを探す"
           }
         },
         "ko" : {
@@ -10959,7 +10959,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "画面下の「アイテム縦覧」をタップすると、全グループのアイテムを検索・並べ替えできます"
+            "value" : "画面下の「アイテム縦覧」で、全グループの持ち物を検索・並べ替えできます"
           }
         },
         "ko" : {
@@ -11012,7 +11012,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "グループを作りたい"
+            "value" : "グループを作る"
           }
         },
         "ko" : {
@@ -11065,7 +11065,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "グループを削除したい"
+            "value" : "グループを削除する"
           }
         },
         "ko" : {
@@ -11118,7 +11118,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "グループ名や内容を修正したい"
+            "value" : "グループ名や中身を変える"
           }
         },
         "ko" : {
@@ -11171,7 +11171,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アイテムを追加・編集するには、行の右側をタップします"
+            "value" : "行の右側をタップしてアイテムを追加・編集します"
           }
         },
         "ko" : {
@@ -11224,7 +11224,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "名前を変えるには、行の左の四角をタップします"
+            "value" : "左の四角をタップして名前を変更します"
           }
         },
         "ko" : {
@@ -11277,7 +11277,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "グループの状態を見たい"
+            "value" : "グループの状態を見る"
           }
         },
         "ko" : {
@@ -11383,7 +11383,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "左の丸をタップするとチェックが付き、もう一度タップすると外れます"
+            "value" : "左の丸をタップしてチェックを付けます。もう一度タップすると外れます"
           }
         },
         "ko" : {
@@ -11436,7 +11436,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アイテムを追加したい"
+            "value" : "アイテムを追加する"
           }
         },
         "ko" : {
@@ -11489,7 +11489,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アイテムを削除したい"
+            "value" : "アイテムを削除する"
           }
         },
         "ko" : {
@@ -11542,7 +11542,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アイテムを修正・チェックしたい"
+            "value" : "アイテムを編集・チェックする"
           }
         },
         "ko" : {
@@ -11595,7 +11595,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "名前をタップすると編集画面が開きます。数量だけ変えるときは、行の数字をタップします"
+            "value" : "名前をタップして編集します。数量だけを変えるには数字をタップします"
           }
         },
         "ko" : {
@@ -11648,7 +11648,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アイテムの状態を見たい"
+            "value" : "アイテムの状態を見る"
           }
         },
         "ko" : {
@@ -11754,7 +11754,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "数字をタップすると、テンキーで直接入力できます"
+            "value" : "数字をタップしてテンキーで入力します"
           }
         },
         "ko" : {
@@ -11807,7 +11807,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一覧の一番下の＋を使うと、末尾に追加してすぐに名前を入力できます"
+            "value" : "一覧下の「＋」をタップすると、末尾に追加してすぐに名前を入力できます"
           }
         },
         "ko" : {
@@ -11860,7 +11860,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "分類方式（タグ式／グループ式）の切り替えもできます"
+            "value" : "「分類方式」でタグ式とグループ式を切り替えます"
           }
         },
         "ko" : {
@@ -11913,7 +11913,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "パックの内容を修正したい"
+            "value" : "パックの中身を開く"
           }
         },
         "ko" : {
@@ -11966,7 +11966,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "行をタップすると、パックの内容が表示されます"
+            "value" : "パックの行の右側をタップします"
           }
         },
         "ko" : {
@@ -12019,7 +12019,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新しいパックを作りたい"
+            "value" : "パックを作る"
           }
         },
         "ko" : {
@@ -12072,7 +12072,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "自分のAIで作成：いつも使っているAIに作成を依頼することができます"
+            "value" : "「自分のAIで作成」で、いつものAIに持ち物リストを依頼します"
           }
         },
         "ko" : {
@@ -12125,7 +12125,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "右上のかばんの＋をタップし、次のどれかを選びます"
+            "value" : "右上のかばんの「＋」をタップし、作り方を選びます"
           }
         },
         "ko" : {
@@ -12178,7 +12178,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "自分で作る：自分で入力して作ります"
+            "value" : "「自分で作る」で持ち物を入力します"
           }
         },
         "ko" : {
@@ -12231,7 +12231,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "公開パック：公開されているパックから選んで取り込めます"
+            "value" : "「公開パック」で取り込むパックを選びます"
           }
         },
         "ko" : {
@@ -12284,7 +12284,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "パックを削除したい"
+            "value" : "パックを削除する"
           }
         },
         "ko" : {
@@ -12337,7 +12337,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "パック名を修正したい"
+            "value" : "パック名や分類方式を変える"
           }
         },
         "ko" : {
@@ -12390,7 +12390,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "左のかばんをタップするか、行を右に最後までスワイプしてパック編集を開き、「パック名」を書き換えます"
+            "value" : "左のかばんをタップするか、行を右に大きくスワイプして「パック名」を編集します"
           }
         },
         "ko" : {
@@ -12443,7 +12443,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "パックの状態を見たい"
+            "value" : "パックの状態を見る"
           }
         },
         "ko" : {
@@ -12549,7 +12549,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "数量を変えたい"
+            "value" : "数量を変える"
           }
         },
         "ko" : {
@@ -12602,7 +12602,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "数量欄の右上のボタンで、ステッパ式とダイアル式を切り替えられます"
+            "value" : "数量欄の右上でステッパ式とダイアル式を切り替えます"
           }
         },
         "ko" : {
@@ -12655,7 +12655,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アイテムを続けて追加したい"
+            "value" : "続けて追加する"
           }
         },
         "ko" : {
@@ -12708,7 +12708,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "虫眼鏡の横にアイテム名を入力すると、一覧を絞り込めます"
+            "value" : "検索欄にアイテム名・メモ・タグの一部を入力します"
           }
         },
         "ko" : {
@@ -12814,7 +12814,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アイテムを並べ替えたい"
+            "value" : "並べ替える"
           }
         },
         "ko" : {
@@ -12867,7 +12867,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "検索欄の左にあるメニューを開き、並べ替えの条件を選びます"
+            "value" : "検索欄の左で並び順を選びます。指定順以外は逆順にもできます"
           }
         },
         "ko" : {
@@ -12920,7 +12920,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ステッパ式では、＋と−をタップして数量を増減します"
+            "value" : "ステッパ式は「＋」「−」で増減します"
           }
         },
         "ko" : {
@@ -12973,7 +12973,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "見つからないときは「追加」を押すと、新しいタグとして付けられます"
+            "value" : "見つからないときは「追加」で新しいタグを付けます"
           }
         },
         "ko" : {
@@ -13026,7 +13026,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "タグを付けたい・外したい"
+            "value" : "タグを付ける・外す"
           }
         },
         "ko" : {
@@ -13079,7 +13079,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「編集」を押すと、パックのタグを一覧にして、名前の変更や削除ができます"
+            "value" : "「編集」でタグ名の変更やタグの削除ができます"
           }
         },
         "ko" : {
@@ -13132,7 +13132,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アイテム縦覧でタグを選ぶと、そのタグのアイテムだけに絞り込めます"
+            "value" : "アイテム縦覧でタグを選ぶと、そのタグの持ち物だけを表示します"
           }
         },
         "ko" : {
@@ -13185,7 +13185,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "タグを探したい・追加したい"
+            "value" : "タグを探す・追加する"
           }
         },
         "ko" : {
@@ -13238,7 +13238,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "タグはアイテムの分類に使います"
+            "value" : "「衣類」「雨の日」など、持ち物を探しやすくする目印です"
           }
         },
         "ko" : {
@@ -13291,7 +13291,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "タグの名前を変えたい・削除したい"
+            "value" : "タグを編集・削除する"
           }
         },
         "ko" : {
@@ -13344,7 +13344,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "タグ欄の虫眼鏡の横に、探したいタグの名前を入力します"
+            "value" : "タグの検索欄に名前を入力します"
           }
         },
         "ko" : {
@@ -13397,7 +13397,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "タグをタップすると付き、もう一度タップすると外れます。複数のタグを付けられます"
+            "value" : "タグをタップして付け外しします。複数選べます"
           }
         },
         "ko" : {
@@ -13450,7 +13450,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "点線と赤い斜線のタグはどのアイテムにも付いていないので、画面を離れると消えます"
+            "value" : "点線と赤い斜線は未使用のタグです。使わずに画面を離れると消えます"
           }
         },
         "ko" : {
@@ -13556,7 +13556,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "間違ったとき"
+            "value" : "操作を取り消す・やり直す"
           }
         },
         "ko" : {
@@ -13609,7 +13609,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**タグ式（おすすめ）**\nほとんどの場合は、新しいタグ式が使いやすいのでおすすめです。パックを開くと、すべてのアイテムをすぐに確認できます\n\nたとえば、タオルに「洗面用具」と「プール」の両方のタグを付けておけば、どちらのタグからでも探せます\n\n**グループ式（従来の方式）**\nアイテムをグループごとにきっちり分けたいときに便利です。各アイテムは1つのグループにだけ入り、パックを開くとグループ一覧が表示されます\n\n**途中で切り替えられます**\n使い始めた後でも、アイテムやタグを残したまま何度でも切り替えられます\n\nグループ式からタグ式に切り替えると、各グループのアイテムにグループ名がタグとして付きます\n\nタグ式で追加したアイテムは、グループ式に切り替えると「タグ式グループ」に表示されます"
+            "value" : "**タグ式（おすすめ）**\nパックを開くと、すべてのアイテムが表示されます\n\nタオルに「洗面用具」と「プール」を付けると、どちらのタグからも探せます\n\n**グループ式**\nパックを開くと、グループ一覧が表示されます。各アイテムは1つのグループに入ります\n\n**分類方式を切り替える**\nアイテムとタグを残したまま、何度でも切り替えられます\n\nタグ式に変えると、グループ名が各アイテムのタグになります\n\nグループ式に変えると、タグ式で追加したアイテムは「タグ式グループ」に入ります"
           }
         },
         "ko" : {
@@ -13662,7 +13662,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "さらに大きくするには、「アクセシビリティ」→「画面表示とテキストサイズ」→「さらに大きな文字」をオンにします"
+            "value" : "設定の「アクセシビリティ」→「画面表示とテキストサイズ」→「さらに大きな文字」をオンにします"
           }
         },
         "ko" : {
@@ -13715,7 +13715,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "以前「標準／大／特大」を選んでいた場合は、「自動」にするとこの設定に従います"
+            "value" : "「標準」「大」「特大」を選んでいる場合は「自動」に切り替えます"
           }
         },
         "ko" : {
@@ -13768,7 +13768,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "文字サイズを変えたい"
+            "value" : "文字サイズを変える"
           }
         },
         "ko" : {
@@ -13821,7 +13821,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "端末の設定に合わせたい"
+            "value" : "端末の設定に合わせる"
           }
         },
         "ko" : {
@@ -13874,7 +13874,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "文字サイズは端末の設定に従います"
+            "value" : "文字サイズは端末の設定に合わせて変わります"
           }
         },
         "ko" : {
@@ -13927,7 +13927,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "文字をもっと大きくしたい"
+            "value" : "さらに大きくする"
           }
         },
         "ko" : {
@@ -13980,7 +13980,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「設定アプリ」を押すと設定が開くので、左上で一覧に戻り、「画面表示と明るさ」→「テキストサイズを変更」で調整してください"
+            "value" : "下の「設定アプリ」をタップして設定の一覧に戻り、「画面表示と明るさ」→「テキストサイズを変更」で調整します"
           }
         },
         "ko" : {
@@ -14498,7 +14498,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "**まとめて操作**\n複数のアイテムを選んで、まとめて操作します\n\n押すと選択モードになり、行をタップして選べます\n\n選んだアイテムに、タグを付ける・外す、複製、削除ができます\n\n「キャンセル」を押すと、選択モードを終わります\n\n**末尾に追加**\n新しいアイテムを末尾に追加して、詳細画面を開きます\n\n設定の「挿入位置」に関わらず、いつも末尾に追加します\n\nタグで絞り込み中は、そのタグを付けて、絞り込みに合うアイテムの最後に追加します\n\n**合計重量**\n表示中のアイテムの重量（%1$@ × 個重量）を合計します\n\n絞り込み中は、見えているアイテムだけを合計します\n\nすべてのアイテムが必要数に届くと、青くなります"
+            "value" : "**まとめて操作する**\nチェックリストをタップし、行を選んで「操作」を開きます\n\nタグの付け外し、他のパックへのコピー、削除ができます。「キャンセル」で選択を終了します\n\n**末尾に追加する**\n「＋」で末尾に追加し、アイテム編集を開きます。設定の「挿入位置」は使いません\n\nタグで絞り込み中は、そのタグを付けて絞り込み結果の末尾に追加します\n\n**合計重量を見る**\n表示中のアイテムの重量（%1$@ × 個重量）を合計します\n\nすべてのアイテムが必要数を満たすと青くなります"
           }
         },
         "ko" : {
@@ -15077,7 +15077,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "改行で連続追加できます（空のまま改行で終了）"
+            "value" : "名前を入力して改行すると次のアイテムを追加できます。空欄で改行すると終了します"
           }
         },
         "ko" : {
@@ -15551,7 +15551,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ドラッグで並べ替えられます"
+            "value" : "タグ式では行をドラッグして並べ替えます"
           }
         },
         "ko" : {
@@ -15708,7 +15708,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アイテムとは、持ち物そのもの。最小単位です"
+            "value" : "シャツや充電器など、持ち物の一つひとつです"
           }
         },
         "ko" : {
@@ -15813,7 +15813,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不足（必要数に満たない）"
+            "value" : "不足（必要数に届いていません）"
           }
         },
         "ko" : {
@@ -17190,58 +17190,6 @@
         }
       }
     },
-    "not.available.time" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Derzeit nicht verfügbar."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not available at this time."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No disponible en este momento."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Indisponible pour le moment."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non disponibile al momento."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "現在ご利用いただけません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "현재 사용할 수 없습니다."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "目前無法使用"
-          }
-        }
-      }
-    },
     "not.needed" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -17278,7 +17226,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不要（必要なし）"
+            "value" : "不要（必要数が0）"
           }
         },
         "ko" : {
@@ -17643,7 +17591,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "✔︎済（パック内の必要なアイテムが全てチェック済み）"
+            "value" : "必要なアイテムはすべてチェック済み"
           }
         },
         "ko" : {
@@ -17907,7 +17855,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "パックとは、持ち物をバッグやリュックに全てまとめたものです"
+            "value" : "旅行や出張など、目的ごとにまとめた持ち物リストです"
           }
         },
         "ko" : {
@@ -18277,7 +18225,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A4のチェックリストをPDFで共有・印刷できます。「表示項目」で必要数・個重量・メモ・チェック状態を選びます。タグ別では先頭のタグにだけ掲載し、ほかのタグは名称の下に表示します"
+            "value" : "A4のチェックリストをPDFで共有・印刷できます。「表示項目」で内容を選びます。タグ別では先頭のタグにだけ掲載し、ほかのタグは名前の下に表示します"
           }
         },
         "ko" : {
@@ -18820,6 +18768,218 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法購買，請稍後再試。"
+          }
+        }
+      }
+    },
+    "plan.features.compare" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vergleiche die Mengen in zwei Packs und kopiere fehlende Gegenstände."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compare quantities in two packs and copy missing items from one to the other."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compara las cantidades de dos packs y copia los artículos que faltan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparez les quantités de deux packs et copiez les articles manquants."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confronta le quantità di due pack e copia gli articoli mancanti."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2つのパックの必要数を見比べ、片方にしかないアイテムをもう一方にコピーできます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "두 팩의 필요 수량을 비교하고 한쪽에만 있는 아이템을 다른 팩으로 복사할 수 있습니다."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比較兩個行李包的所需數量，並將缺少的物品從另一個行李包複製過來。"
+          }
+        }
+      }
+    },
+    "plan.features.pdf" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erstelle eine A4-Checkliste mit 1 bis 4 Spalten und teile oder drucke sie als PDF."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create an A4 checklist with 1–4 columns, then share or print the PDF."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crea una lista A4 de 1 a 4 columnas y comparte o imprime el PDF."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créez une liste A4 de 1 à 4 colonnes, puis partagez ou imprimez le PDF."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crea una lista A4 da 1 a 4 colonne e condividi o stampa il PDF."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A4のチェックリストを1〜4列で作成し、PDFで共有・印刷できます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A4 체크리스트를 1~4열로 만들어 PDF로 공유하거나 인쇄할 수 있습니다."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將 A4 檢查清單排成 1 至 4 欄，並分享或列印 PDF。"
+          }
+        }
+      }
+    },
+    "plan.features.search" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finde anhand von Namen, Notizen oder Tags heraus, in welchen Packs ein Gegenstand ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search by item name, note or tag to find which packs contain an item."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busca por nombre, nota o etiqueta para ver en qué packs está un artículo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recherchez un article par nom, note ou étiquette pour voir dans quels packs il se trouve."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerca per nome, nota o tag per scoprire in quali pack si trova un articolo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイテム名・メモ・タグで検索し、どのパックに入っているか確認できます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이템 이름, 메모, 태그로 검색해 어떤 팩에 들어 있는지 확인할 수 있습니다."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "依物品名稱、備註或標籤搜尋，查看物品在哪些行李包中。"
+          }
+        }
+      }
+    },
+    "plan.features.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premium-Funktionen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premium features"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funciones premium"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fonctionnalités Premium"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funzioni Premium"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレミアム機能"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프리미엄 기능"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "進階功能"
           }
         }
       }
@@ -21282,7 +21442,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この公開パックへのリンクです。コピーしてSNSやメッセージに貼り付けてください。リンクを受け取った人は、この公開パックを取り込むことができます"
+            "value" : "リンクをコピーし、SNSやメッセージに貼り付けます。受け取った人はリンクからこのパックを取り込めます"
           }
         },
         "ko" : {
@@ -21753,7 +21913,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "個人情報を含めないでください！不適切報告があれば作者の独断で削除する場合があります"
+            "value" : "個人情報は含めないでください。不適切な内容として報告されたパックは、開発者の判断で削除する場合があります"
           }
         },
         "ko" : {
@@ -21805,7 +21965,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このパックをクラウドに保存して公開します"
+            "value" : "このパックをクラウドに公開します"
           }
         },
         "ko" : {
@@ -21857,7 +22017,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "世界中のユーザが取り込んで利用できるようになります"
+            "value" : "世界中のユーザーが「公開パック」から取り込めます"
           }
         },
         "ko" : {
@@ -21909,7 +22069,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "同じパックを保存すると上書きしますのでバックアップ目的で使われても構いません"
+            "value" : "同じパックを再度公開すると、以前の公開内容を上書きします"
           }
         },
         "ko" : {
@@ -23002,7 +23162,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "戻した変更をやり直す"
+            "value" : "取り消した操作をやり直します"
           }
         },
         "ko" : {
@@ -24008,7 +24168,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一覧の一番下のボタンで末尾に追加"
+            "value" : "末尾に追加するには、一覧下の「＋」をタップします"
           }
         },
         "ko" : {
@@ -24167,7 +24327,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保存済みの全パックからアイテム名・メモ・タグで検索できます。結果はパック別に表示され、アイテムをタップすると編集できます"
+            "value" : "アイテム名・メモ・タグで全パックを検索します。結果はパック別に表示され、アイテムをタップすると編集できます"
           }
         },
         "ko" : {
@@ -25490,163 +25650,6 @@
         }
       }
     },
-    "support.developer" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entwickler unterstützen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Support the developer"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apoyar al desarrollador"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Soutenir le développeur"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Supporta lo sviluppatore"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "開発者を応援"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "개발자 응원"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "支持開發者"
-          }
-        }
-      }
-    },
-    "support.developer.2" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entwickler unterstützen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Support the developer"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apoyar al desarrollador"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Soutenir le développeur"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Supporta lo sviluppatore"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "開発者を応援する"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "개발자 응원하기"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "支持開發者"
-          }
-        }
-      }
-    },
-    "support.encourages.us.keep.developing.app" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine Unterstützung motiviert uns, diese App weiterzuentwickeln."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your support encourages us to keep developing this app."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu apoyo nos anima a seguir desarrollando esta app."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Votre soutien nous encourage à continuer à développer cette app."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il tuo supporto ci incoraggia a continuare a sviluppare questa app."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このアプリの開発を応援していただけると励みになります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "응원은 앱 개발을 계속하는 데 큰 힘이 됩니다."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的支持會鼓勵我們持續改進這個 App"
-          }
-        }
-      }
-    },
     "tag.add.button" : {
       "localizations" : {
         "de" : {
@@ -26648,110 +26651,6 @@
         }
       }
     },
-    "thank" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Danke!"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Thank you!"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¡Gracias!"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Merci !"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Grazie!"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ありがとうございます！"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "감사합니다!"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "謝謝！"
-          }
-        }
-      }
-    },
-    "thank.support.will.keep.improving.app" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Danke für die Unterstützung! Wir verbessern die App weiter."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Thank you for your support! We will keep improving the app."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¡Gracias por tu apoyo! Seguiremos mejorando la app."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Merci pour votre soutien ! Nous continuerons à améliorer l’app."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Grazie per il supporto! Continueremo a migliorare l’app."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "応援いただきありがとうございます。これからも改善を続けてまいります！"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "응원 감사합니다! 앞으로도 계속 개선하겠습니다."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "感謝支持！我們會持續改進 App"
-          }
-        }
-      }
-    },
     "thanks.support.ll.keep.improving.hope" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -26906,58 +26805,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "極小"
-          }
-        }
-      }
-    },
-    "tip.support" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trinkgeld zur Unterstützung"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tip to support"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Propina para apoyar"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Faire un don de soutien"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mancia di supporto"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "投げ銭で応援する"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "후원하기"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "投幣支持"
           }
         }
       }
@@ -27518,7 +27365,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "直前の変更を元に戻す"
+            "value" : "直前の操作を取り消します"
           }
         },
         "ko" : {
@@ -27622,7 +27469,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最終チェック時にご利用ください"
+            "value" : "未チェックで必要なものを先に表示します"
           }
         },
         "ko" : {
@@ -27674,7 +27521,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "重量オーバー時の見直しにご利用ください"
+            "value" : "用意した分の重量が重い順に並べます"
           }
         },
         "ko" : {
@@ -28467,7 +28314,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "個数から確認したい時"
+            "value" : "不足数が多い順に並べます"
           }
         },
         "ko" : {
@@ -28519,7 +28366,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "重量から確認したい時"
+            "value" : "不足分の重量が重い順に並べます"
           }
         },
         "ko" : {

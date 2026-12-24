@@ -85,7 +85,7 @@ flowchart LR
 | Firebase Analytics | 匿名利用状況の集計 |
 | Firebase Crashlytics | クラッシュと非致命的エラーの収集 |
 | Google Mobile Ads | バナー・リワード広告表示 |
-| StoreKit 2 | 利用プランの購入、投げ銭 |
+| StoreKit 2 | 利用プランの購入・復元 |
 
 XcodeGenは使用せず、`Packlin.xcodeproj`を正としてXcodeで管理する。
 
@@ -287,6 +287,13 @@ flowchart TD
 - 単独シートと遷移先を兼ねる画面は `SheetNavigationContainer(isPushed:)` を使い、単独表示時だけ閉じるボタンを置く
 
 実装例は `PackList/View/PackCombinationSheet.swift`、共通処理は `PackList/View/SheetNavigation.swift` を参照
+
+### 8.5 日本語ヘルプの書き方
+
+- 操作の見出しは「パックを作る」のように短くし、用語の説明は「パックとは？」にそろえる
+- 本文は「〜します」を基本に、操作する順に書く。短い説明の末尾には句点を付けない
+- ボタン名は画面と同じ表記で「」に入れる。操作は「タップ」「スワイプ」など実際の動作で示す
+- 結果が分かりにくいときは短い例を添える。削除、上書き、公開範囲などの注意点は残す
 
 ## 9. 編集・並べ替え・Undo
 
