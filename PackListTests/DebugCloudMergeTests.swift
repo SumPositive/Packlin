@@ -83,6 +83,24 @@ struct DebugCloudMergeTests {
         try result.snapshot.validateCloudIDs()
     }
 
+    @Test("並び順の競合ではiCloud側を採用し、パックやアイテムを複製しない")
+    func conflictingOrders() throws {
+        func ordered(_ order: Int, name: String = "シャツ") -> Snapshot {
+            let item = Item(id: "i", order: order, name: name, memo: "", check: false, stock: 0, need: 1,
+                            weight: 0, tags: [])
+            let group = Group(id: "g", order: order, name: "衣類", memo: "", items: [item])
+            return Snapshot(packs: [Pack(id: "p", order: order, name: "旅行", memo: "",
+                                         createdAt: Date(timeIntervalSince1970: 1), classifyModeRaw: nil,
+                                         tagModeGroupID: nil, publishedId: "public", groups: [group])])
+        }
+        let result = try DebugCloudMerge(base: ordered(0), local: ordered(1000, name: "長袖"), cloud: ordered(2000))
+        #expect(result.snapshot == ordered(2000, name: "長袖"))
+        #expect(!result.keptBoth)
+        // 片側だけが並べ替えた場合はその順序を残す
+        let moved = try DebugCloudMerge(base: ordered(0), local: ordered(1000), cloud: ordered(0, name: "長袖"))
+        #expect(moved.snapshot == ordered(1000, name: "長袖"))
+    }
+
     @Test("移動先やタグの改名が重なっても両方残す")
     func movedAndRenamed() throws {
         let base = data([item(tags: ["元"])])

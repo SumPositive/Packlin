@@ -18,7 +18,7 @@ struct PackSearchTests {
         context.insert(second)
         let group = M2Group(name: "機器", parent: first)
         context.insert(group)
-        let cable = M3Item(name: "ＵＳＢケーブル", tags: ["USB"], need: 2, parent: group)
+        let cable = M3Item(name: "ＵＳＢケーブル", need: 2, tags: ["USB"], parent: group)
         let adapter = M3Item(name: "変換器", memo: "USB接続", order: 1, parent: group)
         let spare = M3Item(name: "予備", tags: ["USB", "出張"], parent: second.groupForNewItem())
         context.insert(cable)

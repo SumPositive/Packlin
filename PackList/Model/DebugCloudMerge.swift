@@ -99,6 +99,11 @@ struct DebugCloudMerge {
         throw Conflict.differentValues
     }
 
+    // 並び順は最後に並べ直すため、両方で違ってもiCloud側を採用して複製しない
+    private static func order(_ base: Int, _ mine: Int, _ remote: Int) -> Int {
+        mine != base && remote == base ? mine : remote
+    }
+
     private static func mergePack(_ base: Pack?, _ l: Pack, _ r: Pack, conflict: inout Bool) throws -> Pack {
         guard let b = base else { throw Conflict.differentValues }
         let groups = try rows(b.groups, l.groups, r.groups, id: \.id) { original, mine, remote in
@@ -113,11 +118,11 @@ struct DebugCloudMerge {
                     return [right, copyItem(left)]
                 }
             }
-            return [try Group(id: mine.id, order: field(original.order, mine.order, remote.order),
+            return [try Group(id: mine.id, order: order(original.order, mine.order, remote.order),
                               name: field(original.name, mine.name, remote.name),
                               memo: field(original.memo, mine.memo, remote.memo), items: items)]
         }
-        return try Pack(id: l.id, order: field(b.order, l.order, r.order), name: field(b.name, l.name, r.name),
+        return try Pack(id: l.id, order: order(b.order, l.order, r.order), name: field(b.name, l.name, r.name),
                         memo: field(b.memo, l.memo, r.memo), createdAt: field(b.createdAt, l.createdAt, r.createdAt),
                         classifyModeRaw: field(b.classifyModeRaw, l.classifyModeRaw, r.classifyModeRaw),
                         tagModeGroupID: field(b.tagModeGroupID, l.tagModeGroupID, r.tagModeGroupID),
@@ -143,7 +148,7 @@ struct DebugCloudMerge {
             }
             if renamed { conflict = true }
         }
-        return try Item(id: l.id, order: field(b.order, l.order, r.order), name: field(b.name, l.name, r.name),
+        return try Item(id: l.id, order: order(b.order, l.order, r.order), name: field(b.name, l.name, r.name),
                         memo: field(b.memo, l.memo, r.memo), check: field(b.check, l.check, r.check),
                         stock: field(b.stock, l.stock, r.stock), need: field(b.need, l.need, r.need),
                         weight: field(b.weight, l.weight, r.weight), tags: tags)
