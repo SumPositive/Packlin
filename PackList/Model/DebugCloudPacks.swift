@@ -188,11 +188,75 @@ struct DebugCloudPacks {
         return bytes
     }
 
-    // 確定済みの一覧から外れたレコードだけを後片付けする
-    static func discard(_ entries: [Entry], from database: CKDatabase) async {
-        for start in stride(from: 0, to: entries.count, by: 100) {
-            let ids = entries[start..<min(start + 100, entries.count)].map(\.id)
-            _ = try? await database.modifyRecords(saving: [], deleting: ids, atomically: false)
+    // 削除できたか、すでに存在しないことを確認できた名前だけを返す
+    static func delete(_ names: [String], from database: CKDatabase) async -> [String] {
+        var gone: [String] = []
+        for start in stride(from: 0, to: names.count, by: 100) {
+            let batch = Array(names[start..<min(start + 100, names.count)])
+            guard let result = try? await database.modifyRecords(
+                saving: [], deleting: batch.map { CKRecord.ID(recordName: $0) }, atomically: false) else { continue }
+            for name in batch {
+                switch result.deleteResults[CKRecord.ID(recordName: name)] {
+                case .success: gone.append(name)
+                case .failure(let error as CKError) where error.code == .unknownItem: gone.append(name)
+                default: break
+                }
+            }
+        }
+        return gone
+    }
+
+    // 送信結果が不明なレコードと削除に失敗したレコードを、端末に記録して後から片付ける
+    struct Cleanup: Codable, Equatable {
+        struct Staging: Codable, Equatable {
+            var names: [String]
+            // 送信時に照合した一覧の変更タグ。新規作成時はnil
+            let baseTag: String?
+        }
+        var staged: [Staging] = []
+        var trash: [String] = []
+
+        var isEmpty: Bool { staged.isEmpty && trash.isEmpty }
+
+        // 一覧の保存より前に記録し、途中で終了しても名前を失わない
+        mutating func stage(_ names: [String], baseTag: String?) {
+            guard !names.isEmpty else { return }
+            staged.append(Staging(names: names, baseTag: baseTag))
+        }
+
+        // 一覧に載ったレコードは片付けの対象から外す
+        mutating func confirm(_ names: [String]) {
+            let done = Set(names)
+            for index in staged.indices { staged[index].names.removeAll { done.contains($0) } }
+            staged.removeAll { $0.names.isEmpty }
+        }
+
+        // 一覧に載らないことが確定したレコードを削除対象にする
+        mutating func discard(_ names: [String]) {
+            confirm(names)
+            for name in names where !trash.contains(name) { trash.append(name) }
+        }
+
+        mutating func deleted(_ names: [String]) {
+            let gone = Set(names)
+            trash.removeAll { gone.contains($0) }
+        }
+
+        // 一覧が送信時と別の版へ進んだのに含まれていないレコードだけを孤立とみなす
+        // 同じ版のままなら、遅れて保存が成立する可能性があるため残す
+        mutating func sweep(manifest: Set<String>, tag: String) -> [String] {
+            var waiting: [Staging] = []
+            for staging in staged {
+                if staging.baseTag == tag {
+                    waiting.append(staging)
+                } else {
+                    discard(staging.names.filter { !manifest.contains($0) })
+                }
+            }
+            staged = waiting
+            // 確定済みの一覧にあるレコードは絶対に削除しない
+            trash.removeAll { manifest.contains($0) }
+            return trash
         }
     }
 }

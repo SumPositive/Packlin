@@ -40,6 +40,38 @@ struct DebugCloudSyncTests {
         #expect(try DebugCloudSync.decodeSnapshot(record) == original)
     }
 
+    // 送信結果が不明なレコードは、一覧が別の版へ進んでから照合する
+    @Test("一覧に載らなかったパックレコードだけを片付け、確定済みの一覧にあるものは削除しない")
+    func orphanCleanup() {
+        var cleanup = DebugCloudPacks.Cleanup()
+        cleanup.stage(["pack-new", "pack-old"], baseTag: "t1")
+        // 同じ版のままなら、遅れて保存が成立する可能性があるため残す
+        #expect(cleanup.sweep(manifest: ["pack-old"], tag: "t1").isEmpty)
+        #expect(cleanup.staged.count == 1)
+        // 保存が成立していれば、載った新規分は残し、外れた旧レコードだけを削除する
+        var landed = cleanup
+        #expect(landed.sweep(manifest: ["pack-new"], tag: "t2") == ["pack-old"])
+        #expect(landed.staged.isEmpty)
+        // 保存が成立せず他の版へ進んだ場合は、載らなかった新規分を削除する
+        #expect(cleanup.sweep(manifest: ["pack-old"], tag: "t2") == ["pack-new"])
+        // 削除を確認できた名前だけを記録から外す
+        cleanup.deleted(["pack-new"])
+        #expect(cleanup.isEmpty)
+    }
+
+    @Test("拒否が確定した送信と確定後の旧レコードは削除対象にし、一覧にあるものは除く")
+    func discardedRecords() {
+        var cleanup = DebugCloudPacks.Cleanup()
+        cleanup.stage(["pack-a", "pack-b"], baseTag: nil)
+        cleanup.confirm(["pack-a"])
+        #expect(cleanup.staged == [.init(names: ["pack-b"], baseTag: nil)])
+        cleanup.discard(["pack-b", "pack-b"])
+        #expect(cleanup.staged.isEmpty)
+        #expect(cleanup.trash == ["pack-b"])
+        #expect(cleanup.sweep(manifest: ["pack-b"], tag: "t1").isEmpty)
+        #expect(cleanup.isEmpty)
+    }
+
     private func container() throws -> ModelContainer {
         try ModelContainer(for: M1Pack.self, M2Group.self, M3Item.self,
                            configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none))

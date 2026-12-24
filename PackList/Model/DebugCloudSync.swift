@@ -111,6 +111,52 @@ final class DebugCloudSync {
         set { UserDefaults.standard.set(newValue, forKey: claimKey) }
     }
 
+    // 孤立したパックレコードの記録はアカウントごとに分け、同期を解除しても残す
+    private var cleanupKey: String { (Self.sessionKey ?? "debug.cloud") + ".cleanup" }
+    private var cleanups: [String: DebugCloudPacks.Cleanup] {
+        get {
+            UserDefaults.standard.data(forKey: cleanupKey)
+                .flatMap { try? JSONDecoder().decode([String: DebugCloudPacks.Cleanup].self, from: $0) } ?? [:]
+        }
+        set { UserDefaults.standard.set(try? JSONEncoder().encode(newValue), forKey: cleanupKey) }
+    }
+    @ObservationIgnored private var emptyingTrash = false
+
+    private func updateCleanup(_ account: String, _ change: (inout DebugCloudPacks.Cleanup) -> Void) {
+        var all = cleanups
+        var cleanup = all[account] ?? DebugCloudPacks.Cleanup()
+        change(&cleanup)
+        all[account] = cleanup.isEmpty ? nil : cleanup
+        cleanups = all
+    }
+
+    private func discard(_ entries: [DebugCloudPacks.Entry], account: String) {
+        guard !entries.isEmpty else { return }
+        updateCleanup(account) { $0.discard(entries.map(\.name)) }
+        emptyTrash(account)
+    }
+
+    // 取得した一覧と照合し、別の版へ進んでも載らなかったレコードを片付ける
+    private func sweep(_ record: CKRecord, account: String) {
+        guard cleanups[account] != nil, let version = record["version"] as? String, ["3", "4"].contains(version),
+              let tag = record.recordChangeTag, let entries = try? DebugCloudPacks.index(record) else { return }
+        updateCleanup(account) { _ = $0.sweep(manifest: Set(entries.map(\.name)), tag: tag) }
+        emptyTrash(account)
+    }
+
+    // 削除はアカウントを確認してから行い、失敗した分は次の照合で再試行する
+    private func emptyTrash(_ account: String) {
+        guard !emptyingTrash, let names = cleanups[account]?.trash, !names.isEmpty else { return }
+        emptyingTrash = true
+        let container = container
+        Task {
+            defer { emptyingTrash = false }
+            guard (try? await container.userRecordID().recordName) == account else { return }
+            let gone = await DebugCloudPacks.delete(names, from: container.privateCloudDatabase)
+            updateCleanup(account) { $0.deleted(gone) }
+        }
+    }
+
     static func canClaim(owner: String, pending: String?) -> Bool {
         owner.isEmpty || owner == pending
     }
@@ -314,6 +360,7 @@ final class DebugCloudSync {
     private func commit(_ record: CKRecord, snapshot: Snapshot?, owner: String, account: String, verify: (() throws -> Void)? = nil) async throws -> CKRecord {
         guard premium else { throw DebugCloudError.premium }
         let database = container.privateCloudDatabase
+        let baseTag = record.recordChangeTag
         var obsolete: [DebugCloudPacks.Entry] = []
         var staged: [DebugCloudPacks.Entry] = []
         if let snapshot {
@@ -325,6 +372,11 @@ final class DebugCloudSync {
                                                    owner: record["owner"] as? String, nextOwner: owner) { return record }
             let manifest = try JSONEncoder().encode(plan.entries)
             staged = plan.uploads.map { $0.0 }
+            // 送信前に記録し、結果が不明なまま終了しても後から片付けられるようにする
+            // 不要になる旧レコードも含め、一覧が進んだ後に載っていなければ削除する
+            updateCleanup(account) { [staged] in
+                $0.stage(staged.map(\.name) + plan.removed.map(\.name), baseTag: baseTag)
+            }
             stage = "変更したパックの保存"
             do {
                 try await plan.upload(to: database)
@@ -336,7 +388,7 @@ final class DebugCloudSync {
                 try verify?()
             } catch {
                 // 一覧の更新前に失敗した場合は今回の新規レコードだけを片付ける
-                await DebugCloudPacks.discard(staged, from: database)
+                discard(staged, account: account)
                 throw error
             }
             if version == "1" { record["payload"] = nil }
@@ -360,14 +412,13 @@ final class DebugCloudSync {
             guard let saved = result.saveResults[recordID] else { throw DebugCloudError.unavailable }
             confirmed = try saved.get()
         } catch let error as CKError where error.code == .serverRecordChanged {
-            // 競合で確実に拒否された分だけ削除する。通信断で結果不明の場合は残す
-            await DebugCloudPacks.discard(staged, from: database)
+            // 競合で確実に拒否された分だけ削除する。通信断で結果不明の場合は次の照合まで残す
+            discard(staged, account: account)
             throw error
         }
         // 一覧の確定前に古いレコードを消さない
-        if !obsolete.isEmpty {
-            Task { [obsolete] in await DebugCloudPacks.discard(obsolete, from: database) }
-        }
+        updateCleanup(account) { [staged] in $0.confirm(staged.map(\.name)) }
+        discard(obsolete, account: account)
         return confirmed
     }
 
@@ -555,6 +606,7 @@ final class DebugCloudSync {
         let record = try await fetch(full: full)
         try Task.checkCancellation()
         guard premium else { throw DebugCloudError.premium }
+        if let record { sweep(record, account: account) }
         guard let record else {
             // 既存の同期先が見つからなくても、古い端末から自動では再作成しない
             guard session == nil else { throw DebugCloudError.changed }
