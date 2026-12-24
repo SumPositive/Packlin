@@ -7,7 +7,16 @@ import SwiftData
 import UIKit
 
 
+// 閲覧中は親画面の設定シートの表示状態だけを共有する
+extension EnvironmentValues {
+    @Entry var cloudSettingsPresented: Binding<Bool>? = nil
+}
+
 struct PackListView: View {
+    @Environment(\.cloudSettingsPresented) private var cloudSettingsPresented
+    // 閲覧用のコピーから端末設定や公開操作へ進ませない
+    var isCloudPreview = false
+
     @Environment(\.packlinPalette) private var palette
     @Environment(\.modelContext) private var modelContext
     @Environment(\.colorScheme) private var colorScheme
@@ -56,26 +65,31 @@ struct PackListView: View {
                             ZStack {
                                 PackRowView(pack: pack) { selected, point in
                                     // Pack行のタップ位置はシートでは使用しないが、今後の拡張に備えて保持
+                                    guard !isCloudPreview else { return }
                                     editingPack = selected
                                     popupAnchor = point
                                 }
+                                .disabled(isCloudPreview)
 
                                 GeometryReader { geo in
-                                    // アイテム行と同じ見え方にするため、遷移アクセサリを右端から少し内側に置く
-                                    let navigationLinkWidth = max(0, geo.size.width * 2.0 / 3.0 - 4)
+                                    // 閲覧中は行全体をパックの中身を開くボタンにする
+                                    let editWidth = isCloudPreview ? 0 : geo.size.width / 3.0
+                                    let navigationLinkWidth = max(0, geo.size.width - editWidth - 4)
                                     HStack(spacing: 0) {
-                                        Button {
-                                            editingPack = pack
-                                            popupAnchor = CGPoint(
-                                                x: geo.frame(in: .global).minX + geo.size.width / 6.0,
-                                                y: geo.frame(in: .global).minY
-                                            )
-                                        } label: {
-                                            Color.clear
-                                                .contentShape(Rectangle())
+                                        if !isCloudPreview {
+                                            Button {
+                                                editingPack = pack
+                                                popupAnchor = CGPoint(
+                                                    x: geo.frame(in: .global).minX + geo.size.width / 6.0,
+                                                    y: geo.frame(in: .global).minY
+                                                )
+                                            } label: {
+                                                Color.clear
+                                                    .contentShape(Rectangle())
+                                            }
+                                            .buttonStyle(.plain)
+                                            .frame(width: editWidth)
                                         }
-                                        .buttonStyle(.plain)
-                                        .frame(width: geo.size.width / 3.0)
 
                                         NavigationLink(value: AppDestination.groupList(packID: pack.id)) {
                                             Color.clear
@@ -94,17 +108,19 @@ struct PackListView: View {
                             .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
                             .listRowBackground(Rectangle().fill(palette.rowStyle))
                         }
-                        .onMove(perform: movePack)
+                        .onMove(perform: isCloudPreview ? nil : movePack)
 
-                        AppendAtEndRowView(systemImage: "case",
-                                           usesPackAddIcon: true) {
-                            addPackAtEndAndEdit()
+                        if !isCloudPreview {
+                            AppendAtEndRowView(systemImage: "case",
+                                               usesPackAddIcon: true) {
+                                addPackAtEndAndEdit()
+                            }
+                            .listRowSeparator(.hidden)
+                            .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
+                            .listRowBackground(Color.clear)
+                            // 高さは AppendAtEndRowView 内側の padding(.vertical, 8) で自動調整される
+                            .environment(\.defaultMinListRowHeight, 0)
                         }
-                        .listRowSeparator(.hidden)
-                        .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
-                        .listRowBackground(Color.clear)
-                        // 高さは AppendAtEndRowView 内側の padding(.vertical, 8) で自動調整される
-                        .environment(\.defaultMinListRowHeight, 0)
                     }
                 }
                 .listStyle(.plain)
@@ -137,7 +153,11 @@ struct PackListView: View {
                 HStack(spacing: 0) {
                     // 設定ボタン
                     Button {
-                        // Setting
+                        // 閲覧中は実データを管理する親画面から設定を開く
+                        if isCloudPreview {
+                            cloudSettingsPresented?.wrappedValue = true
+                            return
+                        }
                         GALogger.log(.feature_use(name: "settings", source: "pack_list_header", detail: "open"))
                         popupAnchor = nil // 中央
                         isShowSetting = true
@@ -148,7 +168,7 @@ struct PackListView: View {
                             .symbolEffect(.rotate.byLayer, options: .repeat(.periodic(delay: 3.0))) // 回転
                     }
                     .buttonStyle(.borderless)
-                    .disabled(isShowingEditSheet)
+                    .disabled(isShowingEditSheet || (isCloudPreview && cloudSettingsPresented == nil))
                     .accessibilityLabel(Text("open.settings"))
                     .frame(width: 44)
 
@@ -216,7 +236,7 @@ struct PackListView: View {
                         PackAddIcon()
                     }
                     .buttonStyle(.borderless)
-                    .disabled(isShowingEditSheet)
+                    .disabled(isShowingEditSheet || isCloudPreview)
                     // スクショ撮影用: パック追加ポップオーバーを開くボタン
                     .accessibilityIdentifier("packAdd_button")
                     .popover(
@@ -275,6 +295,12 @@ struct PackListView: View {
             UsagePlanSheet(addingPacks: 1, addingItems: 1)
                 .appFontScale(fontScale)
         }
+        #if DEBUG
+        // シートを閉じる場合はナビの経路が変わらないため別に保存する
+        .onChange(of: isShowingEditSheet) { _, showing in
+            if !isCloudPreview && !showing { DebugCloudSync.shared.requestSave(context: modelContext, history: history) }
+        }
+        #endif
         // Pack編集はポップアップからシート表示へ移行
         .sheet(item: $editingPack) { pack in
             // シートの高さとハンドル表示は PackEditView 側で中身に合わせて決める

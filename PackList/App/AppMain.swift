@@ -67,9 +67,16 @@ struct AppMain: App {
             M2Group.self,
             M3Item.self,
         ])
+        // 署名にCloudKitが含まれてもSwiftDataの自動同期は全構成で無効にする
         let modelConfiguration = ModelConfiguration(schema: schema,
-                                                    isStoredInMemoryOnly: false)
+                                                    isStoredInMemoryOnly: false, cloudKitDatabase: .none)
         storeURL = modelConfiguration.url
+        #if DEBUG
+        // DB復旧後の空データやサンプルでiCloudの既存データを置き換えない
+        if !FileManager.default.fileExists(atPath: storeURL.path) {
+            DebugCloudSync.shared.disconnect()
+        }
+        #endif
         do {
             sharedModelContainer = try ModelContainer(for: schema, configurations: [modelConfiguration])
             containerError = nil
@@ -145,24 +152,7 @@ struct AppMain: App {
                         // 画面遷移で広告を読み直さないよう、ステータスバー直下に固定する
                         HeaderBannerView()
 
-                        NavigationStack(path: $navigationStore.path) {
-                            PackListView()
-                                .navigationDestination(for: AppDestination.self) { destination in
-                                    switch destination {
-                                    // 検索結果から通常のアイテム編集へ進める
-                                    case .packSearch:
-                                        PackSearchView()
-                                    case .groupList(let packID):
-                                        GroupListScene(packID: packID)
-                                    case .itemList(let packID, let groupID):
-                                        ItemListScene(packID: packID, groupID: groupID)
-                                    case .itemEdit(let packID, let groupID, let itemID, let sort):
-                                        ItemEditScene(packID: packID, groupID: groupID, itemID: itemID, sort: sort)
-                                    case .itemSortList(let packID, let sort):
-                                        ItemSortListScene(packID: packID, sort: sort)
-                                    }
-                                }
-                        }
+                        PackNavigationView()
                     }
                     .onAppear {
                         // ModelContextにHistoryServiceを接続してUndo/Redoを反映させる
@@ -176,6 +166,10 @@ struct AppMain: App {
                     .sheet(isPresented: $externalInbox.showingFile) {
                         ExternalPackSheet()
                     }
+                    #if DEBUG
+                    // 編集権を移した端末では編集画面ごと閲覧専用画面に切り替える
+                    .modifier(DebugCloudGate(phase: scenePhase))
+                    #endif
                     .modelContainer(container)
                     // 購入の確認と、承認待ち・返金の監視を並行して行う
                     .task { await UsagePlanStore.shared.observePurchases() }
@@ -222,6 +216,9 @@ struct AppMain: App {
             .appFontScale(fontScale)
             // カスタムURL経由でも同じ公開パック取込処理へ渡す
             .onOpenURL { url in
+                #if DEBUG
+                guard !DebugCloudSync.shared.blocksImports else { return }
+                #endif
                 // ファイル共有と既存の公開パック用リンクを分ける
                 if url.isFileURL {
                     externalInbox.open(url)
@@ -291,6 +288,9 @@ struct AppMain: App {
     /// Universal Linkを取込キューへ渡し、同じ通知の二重処理を防ぐ
     @MainActor
     private func handlePublicPackURL(_ url: URL) {
+        #if DEBUG
+        guard !DebugCloudSync.shared.blocksImports else { return }
+        #endif
         guard let publishedID = Self.publicPackID(from: url),
               publishedID != importedPublicPackID else { return }
 
@@ -346,6 +346,10 @@ struct AppMain: App {
         do {
             let userID = userIdStore.regenerateUserIdIfNeeded()
             let dto = try await AzukiApi.shared.importPublicPack(publishedId: publishedID, userId: userID)
+            #if DEBUG
+            // 通信中に端末が切り替わった場合は取り込まない
+            guard !DebugCloudSync.shared.blocksImports else { return false }
+            #endif
             // Packlin形式以外の応答をローカルDBへ入れない
             guard dto.productName == PACK_JSON_DTO_PRODUCT_NAME,
                   dto.copyright == PACK_JSON_DTO_COPYRIGHT,
@@ -577,5 +581,33 @@ extension AppMain {
         // いずれかの制限がある場合は初期化を避ける
         let hasLimitation = isRunningForUITest || isRunningForPreview || isSimulator
         return hasLimitation == false
+    }
+}
+
+
+// 通常画面と閲覧用の一時データで同じ遷移先を使う
+struct PackNavigationView: View {
+    @EnvironmentObject private var navigationStore: NavigationStore
+    var isCloudPreview = false
+
+    var body: some View {
+        NavigationStack(path: $navigationStore.path) {
+            PackListView(isCloudPreview: isCloudPreview)
+                .navigationDestination(for: AppDestination.self) { destination in
+                    switch destination {
+                    // 検索結果から通常のアイテム編集へ進める
+                    case .packSearch:
+                        PackSearchView()
+                    case .groupList(let packID):
+                        GroupListScene(packID: packID)
+                    case .itemList(let packID, let groupID):
+                        ItemListScene(packID: packID, groupID: groupID)
+                    case .itemEdit(let packID, let groupID, let itemID, let sort):
+                        ItemEditScene(packID: packID, groupID: groupID, itemID: itemID, sort: sort)
+                    case .itemSortList(let packID, let sort):
+                        ItemSortListScene(packID: packID, sort: sort)
+                    }
+                }
+        }
     }
 }

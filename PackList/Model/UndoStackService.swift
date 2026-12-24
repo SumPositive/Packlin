@@ -640,3 +640,45 @@ final class UndoStackService: ObservableObject {
         }
     }
 }
+
+#if DEBUG
+// 同期ではバックアップ形式で省略される行IDと並び順も引き継ぐ
+extension UndoStackService.Snapshot: Codable {}
+extension UndoStackService.Snapshot.Pack: Codable {}
+extension UndoStackService.Snapshot.Pack.Group: Codable {}
+extension UndoStackService.Snapshot.Pack.Group.Item: Codable {}
+
+extension UndoStackService {
+    // 編集終了時に入力を確定する画面はバックグラウンド保存前に閉じる
+    var hasOpenCloudEdit: Bool { transactionDepth != 0 }
+
+    func cloudSnapshot(_ context: ModelContext) throws -> Snapshot {
+        try captureSnapshot(context: context)
+    }
+
+    // 復元後の全件を照合し、失敗時は切り替え前の保存状態に戻す
+    func installCloudSnapshot(_ snapshot: Snapshot, in context: ModelContext) throws {
+        guard !isRestoring, transactionDepth == 0, !context.hasChanges else {
+            throw DebugCloudError.localChange
+        }
+        try snapshot.validateCloudIDs()
+        do {
+            restore(snapshot: snapshot, context: context)
+            // 通常のUndoと異なり、公開状態も同期元にそろえる
+            let packs = try context.fetch(FetchDescriptor<M1Pack>())
+            let byID = Dictionary(uniqueKeysWithValues: snapshot.packs.map { ($0.id, $0) })
+            for pack in packs {
+                pack.publishedId = byID[pack.id]?.publishedId
+            }
+            guard try captureSnapshot(context: context) == snapshot else { throw DebugCloudError.invalid }
+            try context.save()
+        } catch {
+            context.rollback()
+            throw error
+        }
+        unpublishedIds.removeAll()
+        context.undoManager?.removeAllActions()
+        reset()
+    }
+}
+#endif

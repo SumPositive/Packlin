@@ -7,21 +7,26 @@ struct UsagePlanTests {
     #if DEBUG
     // 検証用の切り替えで広告付きの選択や実際の購入確認状態を上書きしない
     @MainActor
-    @Test("デバッグのプレミアムは解除と再起動で元のプランに戻る")
+    @Test("デバッグのプレミアムは再起動後も保持し、オフにすると元のプランに戻る")
     func debugPremiumOverride() throws {
         let suite = UUID().uuidString
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let store = UsagePlanStore(defaults: defaults)
         store.setInitialPlanIfNeeded(PlanUsage(packs: 6, items: 10))
+        #expect(!store.debugPremium)
         store.debugPremium = true
         #expect(store.plan == .plus)
         #expect(!store.isChecking)
         #expect(!store.showsAds)
+        // 同じ設定を読み直してオンとオフの両方を確認する
+        let restarted = UsagePlanStore(defaults: defaults)
+        #expect(restarted.debugPremium)
+        #expect(restarted.plan == .plus)
+        restarted.debugPremium = false
+        #expect(restarted.plan == .advertising)
+        #expect(restarted.isChecking)
         #expect(UsagePlanStore(defaults: defaults).plan == .advertising)
-        store.debugPremium = false
-        #expect(store.plan == .advertising)
-        #expect(store.isChecking)
     }
     #endif
 

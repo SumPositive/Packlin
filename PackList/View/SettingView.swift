@@ -42,6 +42,8 @@ enum InsertionPosition: String, CaseIterable, Identifiable, Codable {
 
 /// 設定画面：以前はPopup表示だったが、PackEditViewと揃えてシート表示に対応
 struct SettingView: View {
+    // 「見るだけ」では同期状態の確認と再試行に必要な設定だけを表示する
+    var syncOnly = false
     @Environment(\.packlinPalette) private var palette
 
     @EnvironmentObject private var userIdStore: UserIdStore
@@ -57,37 +59,59 @@ struct SettingView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    
-                    // 設定を開くとすぐに現在の利用枠が分かるようにする
-                    SettingSection {
-                        UsagePlanSettings()
-                    }
 
-                    SettingSection {
-                        // カスタム設定
-                        CustomSetView()
+                    if !syncOnly {
+                        // 設定を開くとすぐに現在の利用枠が分かるようにする
+                        SettingSection {
+                            UsagePlanSettings()
+                        }
                     }
-                    
-                    SettingSection {
-                        // 全パックを書き出す（バックアップ）
-                        BackupExportView()
-                        Divider()
-                        // 保存パックを読み込む
-                        ShareView()
+                    #if DEBUG
+                    // 開発中の同期はプレミアムでのみ試せる
+                    if UsagePlanStore.shared.plan == .plus {
+                        SettingSection {
+                            NavigationLink {
+                                DebugCloudPanel()
+                            } label: {
+                                HStack {
+                                    Label("iCloud同期", systemImage: "icloud")
+                                    Spacer()
+                                    PremiumBadge()
+                                    Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
+                                }
+                            }
+                            .buttonStyle(.plain)
+                        }
                     }
+                    #endif
 
-                    SettingSection {
-                        // 作者ニックネーム（公開されます）
-                        AuthorNicknameView()
-                    }
+                    if !syncOnly {
+                        SettingSection {
+                            // カスタム設定
+                            CustomSetView()
+                        }
 
-                    SettingSection {
-                        // 情報
-                        InformationView()
+                        SettingSection {
+                            // 全パックを書き出す（バックアップ）
+                            BackupExportView()
+                            Divider()
+                            // 保存パックを読み込む
+                            ShareView()
+                        }
+
+                        SettingSection {
+                            // 作者ニックネーム（公開されます）
+                            AuthorNicknameView()
+                        }
+
+                        SettingSection {
+                            // 情報
+                            InformationView()
+                        }
                     }
 
                     // アプリ情報の下にバージョンとサポートIDを表示する
-                    if let versionLineText {
+                    if !syncOnly, let versionLineText {
                         VStack(spacing: 10) {
                             HStack {
                                 Spacer()

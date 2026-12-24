@@ -70,11 +70,18 @@ final class UsagePlanStore {
         self.defaults = defaults
         // 購入済みかどうかは端末の設定から復元しない
         freePlan = defaults.string(forKey: Self.choiceKey) == UsagePlan.advertising.rawValue ? .advertising : .free
+        #if DEBUG
+        // 起動時の同期判定にも前回の選択を反映する
+        debugPremium = defaults.bool(forKey: Self.debugPremiumKey)
+        #endif
     }
 
     #if DEBUG
-    // 動作確認用の選択は保存せず、アプリの再起動で解除する
-    var debugPremium = false
+    // 検証用の設定は購入状態や無料プランの選択と分けて保存する
+    private static let debugPremiumKey = "usagePlan.debugPremium"
+    var debugPremium: Bool {
+        didSet { defaults.set(debugPremium, forKey: Self.debugPremiumKey) }
+    }
     #endif
 
     // StoreKitの購入・復元処理は実際の購入状態だけを使う

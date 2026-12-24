@@ -81,3 +81,17 @@ final class NavigationStore: ObservableObject {
         packListScrollTargetID = packID
     }
 }
+
+#if DEBUG
+extension NavigationStore {
+    // データの入れ替え時と「見るだけ」からの手動再開時に一覧へ戻す
+    func resetAfterCloudReplacement() {
+        path = NavigationPath()
+        packListScrollTargetID = nil
+        pendingNameFocusItemID = nil
+        pendingDuplicateSources.removeAll()
+        browseFilter = ItemBrowseFilter()
+        browseOrder = ItemBrowseOrder()
+    }
+}
+#endif

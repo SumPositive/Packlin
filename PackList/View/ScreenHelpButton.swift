@@ -2,6 +2,8 @@
 import SwiftUI
 
 enum ScreenHelpPage {
+    // 状態によって説明や操作が変わる画面にも共通のヘッダーと本文を使う
+    case sections(LocalizedStringKey, [HelpTextSection], footer: AnyView? = nil)
     case packs
     case combination
     case comparison
@@ -18,6 +20,7 @@ enum ScreenHelpPage {
     // 画面名または項目名をヘルプシートのタイトルにする
     var screenTitle: LocalizedStringKey {
         switch self {
+        case .sections(let title, _, _): title
         case .packs: "pack.list"
         case .combination: "combine.title"
         case .comparison: "compare.title"
@@ -90,7 +93,8 @@ struct ScreenHelpButton: View {
     }
 }
 
-private struct ScreenHelpSheet: View {
+// 操作を確定して閉じるシートでも共通の画面ヘルプを使う
+struct ScreenHelpSheet: View {
     @Environment(\.packlinPalette) private var palette
     // 文中のバッジにも画面と同じ配色・文字サイズ・解像度を使う
     @Environment(\.colorScheme) private var colorScheme
@@ -128,6 +132,20 @@ private struct ScreenHelpSheet: View {
     // 一覧では用語の説明を先頭に置き、その後に目的別の操作を並べる
     @ViewBuilder private var topics: some View {
         switch page {
+        case let .sections(_, sections, footer):
+            // 説明を再生成してもパネル内の確認操作を維持する
+            ForEach(sections.indices, id: \.self) { index in
+                let section = sections[index]
+                topic(LocalizedStringKey(section.title)) {
+                    row(message: Text(verbatim: section.paragraphs.joined(separator: "\n\n"))) {
+                        Image(systemName: section.systemImage ?? "info.circle").imageScale(.large)
+                    }
+                    // 関連する操作は最後のパネル内に収める
+                    if index == sections.indices.last, let footer {
+                        footer.frame(maxWidth: .infinity)
+                    }
+                }
+            }
         case .comparison:
             // 比較の流れに沿って、数量の読み方とコピー先を説明する
             topic("compare.second") {
@@ -285,7 +303,7 @@ private struct ScreenHelpSheet: View {
     // タグ式はグループ一覧を経由しない
     private var backLabel: LocalizedStringKey? {
         switch page {
-        case .packs, .combination, .comparison, .packEdit, .groupEdit, .tags, .fontSize, .externalAI: nil
+        case .sections, .packs, .combination, .comparison, .packEdit, .groupEdit, .tags, .fontSize, .externalAI: nil
         case .groups, .browse(true, _): "back.packs"
         case .items, .browse(false, _): "back.groups"
         case .edit: "back.items"
@@ -514,7 +532,7 @@ private struct ScreenHelpSheet: View {
     // 一覧で使うマークと説明を一対一で対応させる
     @ViewBuilder private var status: some View {
         switch page {
-        case .combination, .comparison, .packEdit, .groupEdit, .tags, .fontSize, .externalAI:
+        case .sections, .combination, .comparison, .packEdit, .groupEdit, .tags, .fontSize, .externalAI:
             EmptyView()
         case .packs:
             topic("guide.pack.status") {

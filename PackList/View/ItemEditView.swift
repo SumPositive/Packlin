@@ -86,6 +86,10 @@ struct ItemEditView: View {
     /// このフラグで「begin したかどうか」を覚えておき、end は対応する begin が
     /// あった場合のみ呼ぶ（再入時の二重 begin / 不対応 end を防止）。
     @State private var isUndoGroupingActive: Bool = false
+#if DEBUG
+    // 画面を閉じずに同期のために編集を区切ったときだけ再開する
+    @State private var waitingForCloudResume = false
+#endif
 
     @AppStorage(PacklinDialSettings.styleKey) private var dialStyleID = DialStyle.shape.id
     @AppStorage(PacklinDialSettings.tuningKey) private var dialTuningData = Data()
@@ -553,18 +557,26 @@ struct ItemEditView: View {
             }
         }
         .onDisappear {
-            // === Fix 7: lifecycle 不均衡対策 ===
-            // Trim：末尾の空白・改行を正規化
-            item.name = item.name.trimTrailSpacesAndNewlines
-            item.memo = item.memo.trimTrailSpacesAndNewlines
-            // チェックと在庫数を連動させる
-            // 数が足りなくなったときだけチェックを外す。充足しただけでは自動でチェックしない（○ のまま、確かめてから ✔︎ を付けてもらう）
-            if linkCheckWithStock, item.check, !(0 < item.need && item.need <= item.stock) {
-                item.check = false
-            }
-            // begin したときだけ end する。transactionDepth の破綻を防ぐ
-            endUndoGroupingIfNeeded()
+            finishItemEditing()
+#if DEBUG
+            waitingForCloudResume = false
+#endif
         }
+#if DEBUG
+        .onReceive(NotificationCenter.default.publisher(for: DebugCloudSync.finishItemEdit, object: modelContext)) { _ in
+            guard isUndoGroupingActive else { return }
+            dismissKeyboard()
+            finishItemEditing()
+            waitingForCloudResume = true
+        }
+        // 同じ画面で編集できるようになったら、新しいUndoの記録を始める
+        .onChange(of: waitingForCloudResume && !DebugCloudSync.shared.locked && !DebugCloudSync.shared.editorSuspended) { _, ready in
+            guard ready else { return }
+            waitingForCloudResume = false
+            guard !navigationStore.path.isEmpty, item.modelContext != nil, !item.isDeleted else { return }
+            beginUndoGroupingIfNeeded()
+        }
+#endif
         .onReceive(NotificationCenter.default.publisher(for: .updateUndoRedo, object: nil)) { _ in
             updateUndoRedo()
         }
@@ -977,6 +989,19 @@ struct ItemEditView: View {
             return 620
         default:
             return 440
+        }
+    }
+
+    // 画面を閉じるときと同期前に同じ内容で確定し、二重に書き込まない
+    private func finishItemEditing() {
+        guard isUndoGroupingActive else { return }
+        defer { endUndoGroupingIfNeeded() }
+        guard item.modelContext != nil, !item.isDeleted else { return }
+        item.name = item.name.trimTrailSpacesAndNewlines
+        item.memo = item.memo.trimTrailSpacesAndNewlines
+        // 在庫が足りないときだけチェックを外す
+        if linkCheckWithStock, item.check, !(0 < item.need && item.need <= item.stock) {
+            item.check = false
         }
     }
 
@@ -2056,6 +2081,12 @@ private struct QuantityStepButtons: View {
             @unknown default: break
             }
         }
+#if DEBUG
+        // 画面を残して同期するときも、長押しによる連続変更を保存前に止める
+        .onReceive(NotificationCenter.default.publisher(for: DebugCloudSync.finishItemEdit)) { _ in
+            stopRepeat()
+        }
+#endif
         .onDisappear { stopRepeat() }
     }
 

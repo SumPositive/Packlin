@@ -1,0 +1,199 @@
+#if DEBUG
+// パックごとに変更を判定し、送信がすべて成功してから一覧を切り替える
+import CloudKit
+import CryptoKit
+import Foundation
+
+struct DebugCloudPacks {
+    typealias Snapshot = UndoStackService.Snapshot
+
+    // 一度保存したパックは更新せず、変更時には新しいレコードを作る
+    struct Entry: Codable, Equatable {
+        let name: String
+        let digest: Data
+        var id: CKRecord.ID { CKRecord.ID(recordName: name) }
+    }
+    let entries: [Entry]
+    let uploads: [(Entry, Data)]
+    let removed: [Entry]
+
+    init(snapshot: Snapshot, previous: [Entry]) throws {
+        try snapshot.validateCloudIDs()
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        var reusable = Dictionary(previous.map { ($0.digest, $0) }, uniquingKeysWith: { first, _ in first })
+        var next: [Entry] = []
+        var changed: [(Entry, Data)] = []
+        for pack in snapshot.packs {
+            let data = try encoder.encode(pack)
+            // IDと並び順も含む。再起動後も未変更のパックを再送しない
+            let digest = Data(SHA256.hash(data: data))
+            if let old = reusable.removeValue(forKey: digest) {
+                next.append(old)
+            } else {
+                let entry = Entry(name: "pack-" + UUID().uuidString, digest: digest)
+                changed.append((entry, data))
+                next.append(entry)
+            }
+        }
+        entries = next
+        uploads = changed
+        removed = Array(reusable.values)
+    }
+
+    static func index(_ record: CKRecord) throws -> [Entry] {
+        guard let version = record["version"] as? String, ["3", "4"].contains(version) else { return [] }
+        guard let data = record["manifest"] as? Data else { throw DebugCloudError.invalid }
+        let entries = try JSONDecoder().decode([Entry].self, from: data)
+        // 壊れた一覧から無関係なレコードの取得・削除を行わない
+        var names = Set<String>()
+        for entry in entries {
+            guard entry.name.hasPrefix("pack-"), UUID(uuidString: String(entry.name.dropFirst(5))) != nil,
+                  names.insert(entry.name).inserted else { throw DebugCloudError.invalid }
+        }
+        return entries
+    }
+
+    // 添付ファイルはCloudKitへの送信完了まで保持する
+    func upload(to database: CKDatabase) async throws {
+        for start in stride(from: 0, to: uploads.count, by: 50) {
+            try Task.checkCancellation()
+            var files: [URL] = []
+            defer { for file in files { try? FileManager.default.removeItem(at: file) } }
+            var records: [CKRecord] = []
+            for (entry, data) in uploads[start..<min(start + 50, uploads.count)] {
+                let record = CKRecord(recordType: "PacklinPack", recordID: entry.id)
+                if DebugCloudSync.usesInlineData(byteCount: data.count) {
+                    record["packData"] = data as NSData
+                } else {
+                    let url = FileManager.default.temporaryDirectory.appendingPathComponent(entry.name)
+                    try data.write(to: url, options: .atomic)
+                    files.append(url)
+                    record["payload"] = CKAsset(fileURL: url)
+                }
+                records.append(record)
+            }
+            let result = try await database.modifyRecords(saving: records, deleting: [],
+                                                          savePolicy: .ifServerRecordUnchanged, atomically: false)
+            for record in records {
+                guard let saved = result.saveResults[record.recordID] else { throw DebugCloudError.unavailable }
+                _ = try saved.get()
+            }
+        }
+    }
+
+    // アカウントごとに内容の一致を確認したパックを再利用する
+    actor DownloadCache {
+        private let directory: URL
+        private var account: String?
+        private var recent: [Data: Snapshot.Pack] = [:]
+
+        init(directory: URL = URL.cachesDirectory.appending(path: "DebugCloudPacks", directoryHint: .isDirectory)) {
+            self.directory = directory
+        }
+
+        // レコード名やパック名をファイル名に使わず、内容の変更時だけ別ファイルにする
+        private func key(_ data: Data) -> String {
+            data.map { String(format: "%02x", $0) }.joined()
+        }
+
+        func load(_ entries: [Entry], account: String, local: Snapshot?,
+                  fetch: ([Entry]) async throws -> [String: Data]) async throws -> Snapshot {
+            try Task.checkCancellation()
+            let folder = directory.appending(path: key(Data(SHA256.hash(data: Data(account.utf8)))), directoryHint: .isDirectory)
+            let needed = Set(entries.map(\.digest))
+            guard needed.count == entries.count, needed.allSatisfy({ $0.count == SHA256.Digest.byteCount }) else {
+                throw DebugCloudError.invalid
+            }
+            var packs = self.account == account ? recent.filter { needed.contains($0.key) } : [:]
+            // 再起動後やキャッシュ消去後も、端末の実データと一致するものは再取得しない
+            if packs.count != entries.count, let local {
+                let knownIDs = Set(packs.values.map(\.id))
+                let encoder = JSONEncoder()
+                encoder.outputFormatting = [.sortedKeys]
+                for pack in local.packs where !knownIDs.contains(pack.id) {
+                    try Task.checkCancellation()
+                    let digest = Data(SHA256.hash(data: try encoder.encode(pack)))
+                    if needed.contains(digest) { packs[digest] = pack }
+                }
+            }
+
+            // 閲覧中など端末の保存内容と違う版は、前回受信したデータも照合する
+            var missing: [Entry] = []
+            for entry in entries where packs[entry.digest] == nil {
+                try Task.checkCancellation()
+                let url = folder.appending(path: key(entry.digest))
+                if let data = try? Data(contentsOf: url), Data(SHA256.hash(data: data)) == entry.digest,
+                   let pack = try? JSONDecoder().decode(Snapshot.Pack.self, from: data) {
+                    packs[entry.digest] = pack
+                } else {
+                    missing.append(entry)
+                }
+            }
+
+            // 未取得・破損・変更のあったパックだけを最大50件ずつ受信する
+            if !missing.isEmpty {
+                try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            }
+            for start in stride(from: 0, to: missing.count, by: 50) {
+                try Task.checkCancellation()
+                let batch = Array(missing[start..<min(start + 50, missing.count)])
+                let bytes = try await fetch(batch)
+                for entry in batch {
+                    guard let data = bytes[entry.name], Data(SHA256.hash(data: data)) == entry.digest else {
+                        throw DebugCloudError.invalid
+                    }
+                    packs[entry.digest] = try JSONDecoder().decode(Snapshot.Pack.self, from: data)
+                    // キャッシュの保存に失敗しても同期自体は継続する
+                    try? data.write(to: folder.appending(path: key(entry.digest)), options: .atomic)
+                }
+            }
+            try Task.checkCancellation()
+            // 一覧の順序と削除をそのまま反映し、不完全な結果は渡さない
+            let snapshot = Snapshot(packs: try entries.map { entry in
+                guard let pack = packs[entry.digest] else { throw DebugCloudError.invalid }
+                return pack
+            })
+            try snapshot.validateCloudIDs()
+            // 一覧にない古いキャッシュだけを削除する
+            if (self.account != account || !needed.isSubset(of: recent.keys) || recent.count != needed.count),
+               let files = try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil),
+               !files.isEmpty {
+                let names = Set(needed.map(key))
+                for file in files where !names.contains(file.lastPathComponent) {
+                    try? FileManager.default.removeItem(at: file)
+                }
+            }
+            self.account = account
+            recent = packs
+            return snapshot
+        }
+    }
+
+    // 本体は一覧との照合で不足したレコードだけ取得する
+    static func download(_ batch: [Entry], from database: CKDatabase) async throws -> [String: Data] {
+        let results = try await database.records(for: batch.map(\.id), desiredKeys: ["packData", "payload"])
+        var bytes: [String: Data] = [:]
+        for entry in batch {
+            guard let result = results[entry.id] else { throw DebugCloudError.invalid }
+            let record = try result.get()
+            if let data = record["packData"] as? Data {
+                bytes[entry.name] = data
+            } else if let asset = record["payload"] as? CKAsset, let url = asset.fileURL {
+                bytes[entry.name] = try Data(contentsOf: url)
+            } else {
+                throw DebugCloudError.invalid
+            }
+        }
+        return bytes
+    }
+
+    // 確定済みの一覧から外れたレコードだけを後片付けする
+    static func discard(_ entries: [Entry], from database: CKDatabase) async {
+        for start in stride(from: 0, to: entries.count, by: 100) {
+            let ids = entries[start..<min(start + 100, entries.count)].map(\.id)
+            _ = try? await database.modifyRecords(saving: [], deleting: ids, atomically: false)
+        }
+    }
+}
+#endif
