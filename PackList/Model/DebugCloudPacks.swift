@@ -173,10 +173,20 @@ struct DebugCloudPacks {
     // 本体は一覧との照合で不足したレコードだけ取得する
     static func download(_ batch: [Entry], from database: CKDatabase) async throws -> [String: Data] {
         let results = try await database.records(for: batch.map(\.id), desiredKeys: ["packData", "payload"])
+        return try bytes(batch, results: results)
+    }
+
+    // 受信前に編集側が一覧を更新して古いパックを消した場合は、一覧から取り直せるよう区別する
+    static func bytes(_ batch: [Entry], results: [CKRecord.ID: Result<CKRecord, any Error>]) throws -> [String: Data] {
         var bytes: [String: Data] = [:]
         for entry in batch {
             guard let result = results[entry.id] else { throw DebugCloudError.invalid }
-            let record = try result.get()
+            let record: CKRecord
+            do {
+                record = try result.get()
+            } catch let error as CKError where error.code == .unknownItem {
+                throw DebugCloudError.packsMoved
+            }
             if let data = record["packData"] as? Data {
                 bytes[entry.name] = data
             } else if let asset = record["payload"] as? CKAsset, let url = asset.fileURL {

@@ -1,5 +1,6 @@
 #if DEBUG
 // 実際のCloudKitへ接続せず、取得要求の対象と件数を確認する
+import CloudKit
 import Foundation
 import Testing
 @testable import Packlin
@@ -30,6 +31,21 @@ struct DebugCloudDownloadTests {
     private func pack(_ id: Int, name: String = "旅行") -> Snapshot.Pack {
         .init(id: String(id), order: id, name: name, memo: "", createdAt: Date(timeIntervalSince1970: 1),
               classifyModeRaw: nil, tagModeGroupID: nil, publishedId: nil, groups: [])
+    }
+
+    @Test("受信前に消されたパックは取り直しの対象にし、他の失敗は区別する")
+    func removedBeforeDownload() throws {
+        let entry = Entry(name: "pack-" + UUID().uuidString, digest: Data(count: 32))
+        let record = CKRecord(recordType: "PacklinPack", recordID: entry.id)
+        record["packData"] = Data("{}".utf8) as NSData
+        #expect(try DebugCloudPacks.bytes([entry], results: [entry.id: .success(record)]) == [entry.name: Data("{}".utf8)])
+        #expect(throws: DebugCloudError.packsMoved) {
+            _ = try DebugCloudPacks.bytes([entry], results: [entry.id: .failure(CKError(.unknownItem))])
+        }
+        #expect(throws: CKError.self) {
+            _ = try DebugCloudPacks.bytes([entry], results: [entry.id: .failure(CKError(.networkFailure))])
+        }
+        #expect(throws: DebugCloudError.invalid) { _ = try DebugCloudPacks.bytes([entry], results: [:]) }
     }
 
     @Test("1000パックのうち変更した1件だけを受信し、削除と並び順も反映する")

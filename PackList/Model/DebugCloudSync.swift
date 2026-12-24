@@ -9,13 +9,15 @@ import UIKit
 
 enum DebugCloudError: LocalizedError {
     case invalid, changed, localChange, unavailable, account, premium, inUse
+    // 受信中に一覧が更新された。新しい一覧で取り直す
+    case packsMoved
     case noAccount, restricted, temporarilyUnavailable
 
     var errorDescription: String? {
         switch self {
         case .inUse: "他端末で編集中か、最後の保存が完了していません"
         case .invalid: "同期データの形式を確認できません。端末のデータは変更していません"
-        case .changed: "iCloudの内容が変わりました。最新の状態を確認してください"
+        case .changed, .packsMoved: "iCloudの内容が変わりました。最新の状態を確認してください"
         case .localChange: "編集内容が変わりました。編集を終えてからやり直してください"
         case .noAccount:
             #if targetEnvironment(simulator)
@@ -530,7 +532,12 @@ final class DebugCloudSync {
         connectionFailed = false
         do {
             if action != .stop || editing {
-                try await perform(action, context: context, history: history)
+                do {
+                    try await perform(action, context: context, history: history)
+                } catch DebugCloudError.packsMoved {
+                    // 一覧を取得してから受信するまでに編集側が更新した場合は、1回だけ取り直す
+                    try await perform(action, context: context, history: history)
+                }
             }
             if action == .stop {
                 busy = false
