@@ -52,13 +52,15 @@ struct ExternalPackTests {
     @Test("依頼文にメモや進捗を含めず同名の元項目を区別する")
     func revision() throws {
         let original = source
-        let prompt = try ExternalPack.prompt(request: "整理", source: original)
+        let id = UUID()
+        let prompt = try ExternalPack.prompt(request: "整理", source: original, requestID: id)
+        #expect(prompt.contains(id.uuidString))
         #expect(!prompt.contains("非公開"))
         #expect(!prompt.contains("\"stock\""))
         #expect(!prompt.contains("\"check\""))
         #expect(prompt.contains("\"ref\":2"))
-        let text = #"{"name":"出張","items":[{"name":"シャツ","ref":2},{"name":"靴","group":"旅行"}]}"#
-        let result = try ExternalPack.preview(text, source: original)
+        let text = #"{"requestID":"\#(id.uuidString)","name":"出張","items":[{"name":"シャツ","ref":2},{"name":"靴","group":"旅行"}]}"#
+        let result = try ExternalPack.preview(text, source: original, requestID: id)
         #expect(result.removed == ["服"])
         #expect(result.dto.groups.count == 1)
         let item = try #require(result.dto.groups.first?.items.first)
@@ -66,6 +68,23 @@ struct ExternalPackTests {
         #expect(item.check && item.stock == 2 && item.weight == 180)
         #expect(result.dto.memo == original.memo)
         #expect(result.dto.classifyMode == "group")
+    }
+
+    // 同じ連番でも、依頼が異なる回答や識別子のない旧形式では上書きさせない
+    @Test("最新の修正依頼と回答の識別子が一致しなければ拒否する")
+    func mismatchedRevision() {
+        let id = UUID()
+        let reply = #"{"requestID":"\#(id.uuidString)","name":"出張","items":[{"name":"服","ref":1}]}"#
+        let legacy = #"{"name":"出張","items":[{"name":"服","ref":1}]}"#
+        #expect(throws: ExternalPack.Failure.reference) {
+            _ = try ExternalPack.preview(reply, source: source, requestID: UUID())
+        }
+        #expect(throws: ExternalPack.Failure.reference) {
+            _ = try ExternalPack.preview(legacy, source: source, requestID: id)
+        }
+        #expect(throws: ExternalPack.Failure.reference) {
+            _ = try ExternalPack.preview(reply, source: source)
+        }
     }
 
     @Test("照合できない回答と共有ファイルは修正時だけ再依頼を求める")
@@ -85,15 +104,17 @@ struct ExternalPackTests {
 
     @Test("不正な回答やバックアップを単体のパックとして取り込まない")
     func invalid() {
+        // 依頼の照合を通したうえで、値と連番の検証を確認する
+        let id = UUID()
         for text in [
             #"{"packs":[]}"#,
-            #"{"name":"A","items":[]}"#,
-            #"{"name":"A","items":[{"name":"B","need":-1}]}"#,
-            #"{"name":"A","items":[{"name":"B","ref":0}]}"#,
-            #"{"name":"A","items":[{"name":"B","ref":1},{"name":"C","ref":1}]}"#
+            #"{"requestID":"\#(id.uuidString)","name":"A","items":[]}"#,
+            #"{"requestID":"\#(id.uuidString)","name":"A","items":[{"name":"B","need":-1}]}"#,
+            #"{"requestID":"\#(id.uuidString)","name":"A","items":[{"name":"B","ref":0}]}"#,
+            #"{"requestID":"\#(id.uuidString)","name":"A","items":[{"name":"B","ref":1},{"name":"C","ref":1}]}"#
         ] {
             #expect(throws: ExternalPack.Failure.self) {
-                _ = try ExternalPack.preview(text, source: source)
+                _ = try ExternalPack.preview(text, source: source, requestID: id)
             }
         }
     }

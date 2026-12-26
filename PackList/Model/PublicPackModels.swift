@@ -1,5 +1,30 @@
 import Foundation
 
+// 共有リンクは購入確認後に順番に処理し、成功直後の重複通知だけを除く
+struct PublicPackLinkQueue {
+    private var waiting: [String] = []
+    private var completed: [String: ContinuousClock.Instant] = [:]
+    private(set) var current: String?
+
+    mutating func enqueue(_ id: String, now: ContinuousClock.Instant = ContinuousClock().now) {
+        completed = completed.filter { now < $0.value + .seconds(3) }
+        guard current != id, !waiting.contains(id), completed[id] == nil else { return }
+        waiting.append(id)
+    }
+
+    mutating func startNext(isChecking: Bool) -> String? {
+        guard !isChecking, current == nil, !waiting.isEmpty else { return nil }
+        current = waiting.removeFirst()
+        return current
+    }
+
+    mutating func finish(succeeded: Bool, now: ContinuousClock.Instant = ContinuousClock().now) {
+        // 失敗時はすぐに同じリンクから再試行できる
+        if succeeded, let current { completed[current] = now }
+        current = nil
+    }
+}
+
 // 公式作者名と誤認される固定のニックネームを端末側で軽く拒否する
 func isUnavailableAuthorNickname(_ nickname: String) -> Bool {
     let normalized = nickname

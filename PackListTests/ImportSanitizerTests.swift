@@ -15,6 +15,21 @@ import SwiftData
 @MainActor
 struct ImportSanitizerTests {
 
+    // 同名なら全件を一覧順に返し、IDのあるファイルでは別パックを候補にしない
+    @Test("単体パックの上書き候補はIDを優先する")
+    func replacementCandidates() {
+        let a = M1Pack(id: "A", name: "旅行", order: 1)
+        let b = M1Pack(id: "B", name: "旅行", order: 0)
+        let other = M1Pack(id: "C", name: "出張", order: 2)
+        let packs = [a, other, b]
+        let matches = PackImporter.replacementCandidates(for: a.exportRepresentation(), in: packs)
+        #expect(matches.map(\.id) == ["B", "A"])
+        let saved = a.backupRepresentation()
+        let exact = PackImporter.replacementCandidates(for: saved, in: packs)
+        #expect(exact.map(\.id) == ["A"])
+        #expect(PackImporter.replacementCandidates(for: saved, in: [b]).isEmpty)
+    }
+
     // MARK: - Fixture
 
     /// container を強参照で保持するための構造体。

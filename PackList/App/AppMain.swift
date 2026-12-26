@@ -33,9 +33,8 @@ struct AppMain: App {
     @AppStorage(AppStorageKey.appearanceMode) private var appearanceMode: AppearanceMode = .default
     @AppStorage(AppStorageKey.fontScale) private var fontScale: FontScale = .default
     @AppStorage(AppStorageKey.insertionPosition) private var insertionPosition: InsertionPosition = .default
-    @State private var importingPublicPackID: String?
-    @State private var pendingPublicPackID: String?
-    @State private var importedPublicPackID: String?
+    // 購入確認中に届いたリンクも保持する
+    @State private var publicLinks = PublicPackLinkQueue()
     @State private var publicPackLinkAlert: PublicPackLinkAlert?
     /// 旧データ（V2）の移行に失敗したことを起動時に知らせる。次回起動で再試行する
     @State private var showsLegacyMigrationFailedAlert = false
@@ -218,6 +217,10 @@ struct AppMain: App {
             .dismissesKeyboardOnOutsideTap()
             // 設定の文字サイズを全画面に適用（自動以外は固定の Dynamic Type を強制）
             .appFontScale(fontScale)
+            // 初回の購入確認が終わったら、保留していたリンクを再開する
+            .onChange(of: UsagePlanStore.shared.isChecking) { _, checking in
+                if !checking { startNextPublicPackImport() }
+            }
             // カスタムURL経由でも同じ公開パック取込処理へ渡す
             .onOpenURL { url in
                 #if DEBUG
@@ -236,7 +239,7 @@ struct AppMain: App {
                 handlePublicPackURL(url)
             }
             .overlay {
-                if importingPublicPackID != nil {
+                if publicLinks.current != nil {
                     // 起動直後の通信中も取込処理中であることを示す
                     ProgressView()
                         .padding(18)
@@ -295,35 +298,19 @@ struct AppMain: App {
         #if DEBUG
         guard !DebugCloudSync.shared.blocksImports else { return }
         #endif
-        guard let publishedID = Self.publicPackID(from: url),
-              publishedID != importedPublicPackID else { return }
-
-        if let importingPublicPackID {
-            if importingPublicPackID != publishedID {
-                pendingPublicPackID = publishedID
-            }
-            return
-        }
-        startPublicPackImport(publishedID: publishedID)
+        guard let publishedID = Self.publicPackID(from: url) else { return }
+        publicLinks.enqueue(publishedID)
+        startNextPublicPackImport()
     }
 
-    /// 公開パックを1件ずつ取り込み、待機中のリンクがあれば続けて処理する
+    // 処理中の通知はまとめ、別のパックは現在の取り込み後に処理する
     @MainActor
-    private func startPublicPackImport(publishedID: String) {
-        importingPublicPackID = publishedID
+    private func startNextPublicPackImport() {
+        guard let id = publicLinks.startNext(isChecking: UsagePlanStore.shared.isChecking) else { return }
         Task { @MainActor in
-            let succeeded = await importPublicPackFromLink(publishedID: publishedID)
-            if succeeded {
-                importedPublicPackID = publishedID
-            }
-            importingPublicPackID = nil
-
-            if let nextID = pendingPublicPackID {
-                pendingPublicPackID = nil
-                if nextID != importedPublicPackID {
-                    startPublicPackImport(publishedID: nextID)
-                }
-            }
+            let succeeded = await importPublicPackFromLink(publishedID: id)
+            publicLinks.finish(succeeded: succeeded)
+            startNextPublicPackImport()
         }
     }
 
@@ -364,24 +351,9 @@ struct AppMain: App {
             let context = container.mainContext
             guard UsagePlanStore.shared.allow(context, importing: dto) else { return false }
             try PackImporter.validateLimits(of: dto, plan: UsagePlanStore.shared.plan)
-            // 取込失敗時のロールバックで既存編集を失わないよう先に保存する
-            if context.hasChanges {
-                try context.save()
-            }
-            let descriptor = FetchDescriptor<M1Pack>()
-            let packs = try context.fetch(descriptor).sorted { $0.order < $1.order }
-            let insertionIndex = insertionPosition == .head ? 0 : packs.count
-            let newOrder = sparseOrderForInsertion(items: packs, index: insertionIndex) {
-                normalizeSparseOrders(packs)
-            }
-            let importedPack = PackImporter.insertPack(from: dto, into: context, order: newOrder)
-            do {
-                try context.save()
-            } catch {
-                // 保存できなかった追加分だけを破棄する
-                context.rollback()
-                throw error
-            }
+            // 共有リンクも公開一覧と同じ履歴に記録し、保存後に一覧へ移動する
+            let importedPack = try PackImporter.savePublicPack(dto, into: context,
+                                                               position: insertionPosition, history: historyService)
 
             let itemCount = dto.groups.reduce(0) { $0 + $1.items.count }
             GALogger.log(.public_pack_result(action: "import_link", isSuccess: true, itemCount: itemCount,

@@ -68,6 +68,8 @@ struct ExternalPackSheet: View {
     @State private var errorText: String?
     @State private var confirming = false
     @State private var source: PackJsonDTO?
+    // この画面で最後に作った修正依頼の回答だけを受け付ける
+    @State private var requestID: UUID?
 
     var body: some View {
         SheetNavigationContainer(isPushed: isPushed) {
@@ -191,7 +193,9 @@ struct ExternalPackSheet: View {
     // 入力のたびに依頼文や共有ボタンを作り直さず、タップ時にだけ生成する
     private func preparePrompt(share: Bool) {
         do {
-            let prompt = try ExternalPack.prompt(request: request, source: source)
+            let id = source == nil ? nil : UUID()
+            let prompt = try ExternalPack.prompt(request: request, source: source, requestID: id)
+            requestID = id
             if share {
                 sharedPrompt = SharedPrompt(text: prompt)
             } else {
@@ -249,6 +253,8 @@ struct ExternalPackSheet: View {
                     Button("plan.pending.add") { save() }.buttonStyle(.borderedProminent)
                 }
             }
+            // 回答の確認は続けられるよう、保存操作だけ待機する
+            .disabled(UsagePlanStore.shared.isChecking)
             .frame(maxWidth: .infinity)
             .padding()
             .background(.regularMaterial)
@@ -280,7 +286,7 @@ struct ExternalPackSheet: View {
         confirming = false
         preview = nil
         do {
-            let result = try ExternalPack.preview(text, source: source)
+            let result = try ExternalPack.preview(text, source: source, requestID: requestID)
             try PackImporter.validateGroups(of: result.dto)
             preview = result
         } catch { errorText = error.localizedDescription }

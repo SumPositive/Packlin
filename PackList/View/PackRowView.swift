@@ -184,6 +184,8 @@ struct PackRowView: View {
             } label: {
                 Label("copy", systemImage: "plus.square.on.square")
             }
+            // 購入確認後に複製の上限を判定する
+            .disabled(UsagePlanStore.shared.isChecking)
             .tint(.blue)
         }
         .packDeletionAlert(for: pack, isPresented: $showDeleteConfirmation)

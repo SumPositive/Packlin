@@ -433,6 +433,8 @@ struct PackEditView: View {
                     ToastCenter.shared.show(.copied(name: pack.name, placeholder: "new.pack"))
                 }
             }
+            // 購入確認後に複製の上限を判定する
+            .disabled(UsagePlanStore.shared.isChecking)
 
             if usesNewEditLayout {
                 // 新デザイン：共有と公開が並ぶので、違いが分かる言葉とアイコンにする

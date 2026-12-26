@@ -565,7 +565,14 @@ struct PublicPackGalleryView: View {
                 return
             }
             try PackImporter.validateLimits(of: dto, plan: UsagePlanStore.shared.plan)
-            insert(dto: dto)
+            // 保存できた場合だけ広告回数を進め、取り込み完了を表示する
+            do {
+                try PackImporter.savePublicPack(dto, into: modelContext, position: insertionPosition, history: history)
+            } catch {
+                logPublicPackError(action: "import", error)
+                setRowState(item.id, .error(String(localized: "import.save.failed")), autoClearAfter: 4.0)
+                return
+            }
             // 取込成功をカウント（次回の広告ゲート判定に使う）。広告なしスキップ時は進めない。
             if countsTowardAdGate {
                 importCount += 1
@@ -651,28 +658,6 @@ struct PublicPackGalleryView: View {
                 rowStatus[id] = nil
             }
         }
-    }
-
-    /// 取り込んだ DTO を設定の挿入位置に従って SwiftData へ保存する
-    private func insert(dto: PackJsonDTO) {
-        modelContext.undoManager?.groupingBegin()
-        defer { modelContext.undoManager?.groupingEnd() }
-
-        let descriptor = FetchDescriptor<M1Pack>()
-        let packs = (try? modelContext.fetch(descriptor)) ?? []
-        let orderedPacks = packs.sorted { $0.order < $1.order }
-        let insertionIndex: Int = {
-            switch insertionPosition {
-            case .head:
-                return 0
-            case .tail:
-                return orderedPacks.count
-            }
-        }()
-        let newOrder = sparseOrderForInsertion(items: orderedPacks, index: insertionIndex) {
-            normalizeSparseOrders(orderedPacks)
-        }
-        PackImporter.insertPack(from: dto, into: modelContext, order: newOrder)
     }
 
     /// 公開者表示「言語 作者」（例: JA sumpo）。言語が無ければ作者のみ
@@ -892,6 +877,8 @@ private struct PublicPackDetailSheet: View {
                 .padding(.vertical, 8)
         }
         .buttonStyle(.borderedProminent)
+        // 購入状態が決まってから利用枠と広告の有無を判定する
+        .disabled(UsagePlanStore.shared.isChecking)
     }
 
     /// localeコードを母語名へ変換する

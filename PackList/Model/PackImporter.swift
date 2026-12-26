@@ -70,6 +70,38 @@ struct PackImporter {
         }
     }
 
+    // 単体取り込みではIDを優先し、同名の候補は一覧と同じ順で返す
+    static func replacementCandidates(for dto: PackJsonDTO, in packs: [M1Pack]) -> [M1Pack] {
+        if let id = dto.id { return packs.filter { $0.id == id } }
+        return packs.filter { $0.name == dto.name }.sorted { $0.order < $1.order }
+    }
+
+    // 一覧と共有リンクで、並び順の調整から保存までを1回のUndoにまとめる
+    @MainActor
+    @discardableResult
+    static func savePublicPack(_ dto: PackJsonDTO, into context: ModelContext,
+                               position: InsertionPosition, history: UndoStackService) throws -> M1Pack {
+        // 取り込み前の編集は、追加に失敗しても残す
+        if context.hasChanges { try context.save() }
+        let packs = try context.fetch(FetchDescriptor<M1Pack>(sortBy: [SortDescriptor(\M1Pack.order)]))
+        history.beginTransaction(context: context)
+        defer { history.commitTransaction(context: context) }
+
+        let index = position == .head ? 0 : packs.count
+        let order = sparseOrderForInsertion(items: packs, index: index) {
+            normalizeSparseOrders(packs)
+        }
+        let pack = insertPack(from: dto, into: context, order: order)
+        do {
+            try context.save()
+            return pack
+        } catch {
+            // 履歴を確定する前に、取り込みによる変更だけを戻す
+            context.rollback()
+            throw error
+        }
+    }
+
     /// 新規にパックを取り込む（同名/同 ID パックが既存に無い場合）
     /// - すべての入力は `SanitizedDTO` 経由でクランプされる
     /// - 既存の上限超過データも全件復元する

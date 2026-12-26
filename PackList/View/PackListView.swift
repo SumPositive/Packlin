@@ -115,6 +115,8 @@ struct PackListView: View {
                                                usesPackAddIcon: true) {
                                 addPackAtEndAndEdit()
                             }
+                            // 購入確認中も既存パックの閲覧と編集は続けられる
+                            .disabled(UsagePlanStore.shared.isChecking)
                             .listRowSeparator(.hidden)
                             .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
                             .listRowBackground(Color.clear)
@@ -236,7 +238,7 @@ struct PackListView: View {
                         PackAddIcon()
                     }
                     .buttonStyle(.borderless)
-                    .disabled(isShowingEditSheet || isCloudPreview)
+                    .disabled(isShowingEditSheet || isCloudPreview || UsagePlanStore.shared.isChecking)
                     // スクショ撮影用: パック追加ポップオーバーを開くボタン
                     .accessibilityIdentifier("packAdd_button")
                     .popover(

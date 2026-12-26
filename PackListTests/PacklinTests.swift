@@ -12,6 +12,33 @@ import SwiftData
 
 struct PacklinTests {
 
+    // 時刻を指定して購入確認中・通信中・成功直後の重複を確認する
+    @Test("共有リンクは購入確認後に処理し、成功から3秒で再度受け付ける")
+    func publicPackLinks() {
+        var queue = PublicPackLinkQueue()
+        let now = ContinuousClock().now
+        queue.enqueue("A", now: now)
+        queue.enqueue("A", now: now)
+        let waiting = queue.startNext(isChecking: true)
+        #expect(waiting == nil)
+        let first = queue.startNext(isChecking: false)
+        #expect(first == "A")
+        queue.enqueue("A", now: now)
+        queue.enqueue("B", now: now)
+        queue.finish(succeeded: true, now: now)
+        let second = queue.startNext(isChecking: false)
+        #expect(second == "B")
+        queue.finish(succeeded: false, now: now)
+        queue.enqueue("A", now: now + .seconds(2))
+        queue.enqueue("B", now: now + .seconds(2))
+        let retry = queue.startNext(isChecking: false)
+        #expect(retry == "B")
+        queue.finish(succeeded: true, now: now + .seconds(2))
+        queue.enqueue("A", now: now + .seconds(3))
+        let repeated = queue.startNext(isChecking: false)
+        #expect(repeated == "A")
+    }
+
     @Test("normalizeGroupOrder は order の乱れを解消して連番を維持する")
     func normalizeGroupOrderKeepsDisplaySequence() async throws {
         let pack = M1Pack(name: "Pack")

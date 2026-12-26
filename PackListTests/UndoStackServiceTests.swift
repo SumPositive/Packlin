@@ -59,6 +59,36 @@ struct UndoStackServiceTests {
         return (packA, packB, g1, g2, i1, i2)
     }
 
+    // 公開一覧と共有リンクで使う保存処理が直前の編集と混ざらないことを確認する
+    @Test("公開パックを保存し、追加だけを1回で取り消してやり直せる")
+    func publicPackImportHistory() throws {
+        let fx = try makeFixture()
+        let (original, _, _, _, _, _) = seedTwoPacks(in: fx.context)
+        fx.service.perform(context: fx.context) {
+            original.name = "変更済み"
+        }
+        let imported = try PackImporter.savePublicPack(original.exportRepresentation(), into: fx.context,
+                                                       position: .head, history: fx.service)
+        let importedID = imported.id
+        #expect(importedID != original.id)
+        #expect(imported.order < original.order)
+        #expect(!fx.context.hasChanges)
+        let descriptor = FetchDescriptor<M1Pack>()
+        let persisted = try ModelContext(fx.container).fetchCount(descriptor)
+        #expect(persisted == 3)
+
+        fx.service.undo(context: fx.context)
+        let undone = try fx.context.fetch(descriptor)
+        #expect(undone.count == 2)
+        #expect(!undone.contains { $0.id == importedID })
+        #expect(original.name == "変更済み")
+
+        fx.service.redo(context: fx.context)
+        let redone = try fx.context.fetch(descriptor)
+        #expect(redone.count == 3)
+        #expect(redone.first { $0.id == importedID }?.itemCount == 2)
+    }
+
     // MARK: - 基本動作
 
     @Test("初期状態では canUndo / canRedo はどちらも false")

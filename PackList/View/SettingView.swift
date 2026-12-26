@@ -826,6 +826,14 @@ struct SettingView: View {
         @State private var pendingSelection: URL??
         /// 上書きの確認に出すファイル
         @State private var confirming: URL?
+        // 確認した内容と上書き先を固定し、同名の別パックに切り替わるのを防ぐ
+        private struct Replacement {
+            let data: Data
+            let candidates: [PackJsonDTO]
+        }
+        @State private var replacement: Replacement?
+        // 単体ファイルだけ購入確認を待ち、一括復元は待たせない
+        @State private var pendingImport: Data?
         @AppStorage(AppStorageKey.fontScale) private var fontScale: FontScale = .default
 
         var body: some View {
@@ -881,6 +889,30 @@ struct SettingView: View {
             } message: { url in
                 Text(String(format: String(localized: "backup.import.confirm.message"), url.lastPathComponent))
             }
+            // 単体ファイルは同名でも自動選択せず、一覧順と作成日時で区別する
+            .confirmationDialog("import.replace.choose", isPresented: Binding(
+                get: { replacement != nil },
+                set: { if !$0 { replacement = nil } }
+            ), titleVisibility: .visible, presenting: replacement) { choice in
+                ForEach(choice.candidates.indices, id: \.self) { index in
+                    let target = choice.candidates[index]
+                    Button(role: .destructive) {
+                        DispatchQueue.main.async {
+                            runImport(data: choice.data, replacing: target)
+                        }
+                    } label: {
+                        Text(verbatim: replacementLabel(target, number: index + 1))
+                    }
+                }
+                Button("cancel", role: .cancel) {}
+            }
+            .onChange(of: UsagePlanStore.shared.isChecking) { _, checking in
+                guard !checking, let data = pendingImport else { return }
+                pendingImport = nil
+                runImport(data: data)
+            }
+            .disabled(pendingImport != nil)
+            .overlay { if pendingImport != nil { ProgressView() } }
             .alert(item: $importAlert) { alert in
                 if let retryData = alert.retryData {
                     // 保存に失敗したときは、読み込んだ内容のまま取り込みをやり直せるようにする
@@ -928,10 +960,17 @@ struct SettingView: View {
             DispatchQueue.main.async { runImport(data: data) }
         }
 
+        // 作成日時が同じ場合も候補の番号と件数を表示する
+        private func replacementLabel(_ pack: PackJsonDTO, number: Int) -> String {
+            let name = pack.name.isEmpty ? String(localized: "new.pack") : pack.name
+            let date = pack.createdAt.formatted(date: .numeric, time: .standard)
+            return "\(number). \(name) · \(date) · \(String(localized: "plan.items")) \(pack.importedItemCount)"
+        }
+
         /// 読み込んだデータを取り込み、結果のアラートを出す
-        private func runImport(data: Data) {
+        private func runImport(data: Data, replacing target: PackJsonDTO? = nil) {
             do {
-                importAlert = try importData(data)
+                importAlert = try importData(data, replacing: target)
             } catch ImportError.saveFailed(let underlying) {
                 logError(underlying, domain: "settings_import_save", message: "取り込み後の保存失敗")
                 importAlert = .failure(message: ImportError.saveFailed(underlying).localizedDescription, retryData: data)
@@ -948,14 +987,19 @@ struct SettingView: View {
         /// - `packs` キーを持つ → BackupJsonDTO（全パックバックアップ）
         /// - `groups` キーを持つ → PackJsonDTO（単体パック）
         /// - いずれも持たない → フォーマットエラー
-        private func importData(_ data: Data) throws -> ImportAlert? {
+        private func importData(_ data: Data, replacing target: PackJsonDTO?) throws -> ImportAlert? {
             guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
                 throw ImportError.invalidFormat
             }
             if root["packs"] != nil {
                 return try importBackup(data: data)
             } else if root["groups"] != nil {
-                return try importSinglePack(data: data)
+                // 待機後は保存先を取り直し、上書き対象を再確認する
+                if UsagePlanStore.shared.isChecking {
+                    pendingImport = data
+                    return nil
+                }
+                return try importSinglePack(data: data, replacing: target)
             } else {
                 throw ImportError.invalidFormat
             }
@@ -1006,7 +1050,7 @@ struct SettingView: View {
         /// - Important: defer 内の save は Fix 2 で追加した堅牢化措置。
         ///   インポート完了直後にユーザーがアプリを切った場合でも、
         ///   取り込んだパックが SQLite へ確実に書き込まれるようにする。
-        private func importSinglePack(data: Data) throws -> ImportAlert? {
+        private func importSinglePack(data: Data, replacing target: PackJsonDTO?) throws -> ImportAlert? {
             let dto = try JSONDecoder().decode(PackJsonDTO.self, from: data)
             try validateHeader(productName: dto.productName, copyright: dto.copyright, version: dto.version)
 
@@ -1014,8 +1058,19 @@ struct SettingView: View {
             try saveBeforeImport()
             // 既存パック取得失敗は取り込み失敗として呼び出し元でAnalytics送信する
             var existingPacks = try modelContext.fetch(FetchDescriptor<M1Pack>())
-            // 上書き時は置き換える分を除き、バックアップの復元は制限しない
-            let existing = matchingPack(dto, in: existingPacks)
+            // IDのない共有ファイルは同名の全件を候補にし、確認後も内容を再照合する
+            let matches = PackImporter.replacementCandidates(for: dto, in: existingPacks)
+            let existing: M1Pack?
+            if let target {
+                guard let current = matches.first(where: { $0.id == target.id }),
+                      current.backupRepresentation() == target else { throw ImportError.targetChanged }
+                existing = current
+            } else if !matches.isEmpty {
+                replacement = Replacement(data: data, candidates: matches.map { $0.backupRepresentation() })
+                return nil
+            } else {
+                existing = nil
+            }
             guard UsagePlanStore.shared.allow(modelContext, importing: dto, replacing: existing) else { return nil }
             try PackImporter.validateLimits(of: dto, plan: UsagePlanStore.shared.plan)
             // 取り込み全体を 1 つの Undo 操作にまとめる
@@ -1026,7 +1081,7 @@ struct SettingView: View {
                 modelContext.undoManager?.groupingEnd()
             }
 
-            let (pack, wasOverwritten) = upsertPack(dto: dto, existingPacks: &existingPacks)
+            let (pack, wasOverwritten) = upsertPack(dto: dto, replacing: existing, existingPacks: &existingPacks)
             // SwiftData の通常 save タイミング（背景遷移時）を待たず、すぐに書き出す。失敗したら取込エラーにする
             try persistAfterImport()
             return .success(packName: pack.name, wasOverwritten: wasOverwritten)
@@ -1059,7 +1114,8 @@ struct SettingView: View {
             for dto in backup.packs {
                 // バックアップは表示順に書き出してあるので、追加位置の設定に関係なく末尾へ順に足して並びを保つ
                 // （「先頭」のままだと 1 件ずつ先頭へ入り、A → B → C が C → B → A に逆転する）
-                let (_, wasOverwritten) = upsertPack(dto: dto, existingPacks: &existingPacks, position: .tail)
+                let existing = matchingPack(dto, in: existingPacks)
+                let (_, wasOverwritten) = upsertPack(dto: dto, replacing: existing, existingPacks: &existingPacks, position: .tail)
                 if wasOverwritten { overwritten += 1 } else { added += 1 }
             }
             // ループ完了後にまとめて 1 度保存する。失敗したら取込エラーにする
@@ -1112,7 +1168,7 @@ struct SettingView: View {
             }
         }
 
-        // 上限判定と保存で同じパックを照合する
+        // 一括復元では従来通りIDを優先し、旧形式だけ名前で照合する
         private func matchingPack(_ dto: PackJsonDTO, in packs: [M1Pack]) -> M1Pack? {
             if let id = dto.id { return packs.first { $0.id == id } }
             return packs.first { $0.name == dto.name }
@@ -1122,9 +1178,9 @@ struct SettingView: View {
         /// - Parameter position: 新規作成する位置。nil なら追加位置の設定に従う（単体パック）。
         ///   バックアップ復元は `.tail` を渡して、保存された並びを保つ
         @discardableResult
-        private func upsertPack(dto: PackJsonDTO, existingPacks: inout [M1Pack],
+        private func upsertPack(dto: PackJsonDTO, replacing existing: M1Pack?, existingPacks: inout [M1Pack],
                                 position: InsertionPosition? = nil) -> (pack: M1Pack, wasOverwritten: Bool) {
-            if let existing = matchingPack(dto, in: existingPacks) {
+            if let existing {
                 return (PackImporter.overwrite(pack: existing, with: dto, in: modelContext), true)
             }
             // 存在しなければ挿入位置（指定がなければ設定）に従って新規作成
@@ -1194,13 +1250,14 @@ struct SettingView: View {
         }
 
         private enum ImportError: LocalizedError {
-            case productNameMismatch, copyrightMismatch, versionMismatch, invalidFormat
+            case productNameMismatch, copyrightMismatch, versionMismatch, invalidFormat, targetChanged
             /// 取り込んだ内容を端末へ保存できなかった
             case saveFailed(Error)
 
             var errorDescription: String? {
                 switch self {
                 case .saveFailed:          return String(localized: "import.save.failed")
+                case .targetChanged:       return String(localized: "import.replace.changed")
                 case .productNameMismatch: return "Product name mismatch."
                 case .copyrightMismatch:   return "Copyright mismatch."
                 case .versionMismatch:     return "Version mismatch."

@@ -86,7 +86,14 @@ private struct UsageMeters: View {
 extension UsagePlanStore {
     func allow(_ context: ModelContext, packs: Int = 0, items: Int = 0,
                onLimit: (() -> Void)? = nil) -> Bool {
-        if plan == .plus || (packs <= 0 && items <= 0) { return true }
+        if packs <= 0 && items <= 0 { return true }
+        // 確認中に操作が届いても、仮の無料枠でプラン変更を促さない
+        guard !isChecking else {
+            ToastCenter.shared.show(ToastMessage(text: String(localized: "plan.checking"),
+                                                 systemImage: "hourglass", tint: .accentColor))
+            return false
+        }
+        if plan == .plus { return true }
         do {
             let usage = PlanUsage(try context.fetch(FetchDescriptor<M1Pack>()))
             if plan.allows(usage, packs: packs, items: items) { return true }

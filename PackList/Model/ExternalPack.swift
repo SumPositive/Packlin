@@ -15,6 +15,8 @@ struct ExternalPack: Codable {
     let name: String
     var memo: String?
     let items: [Item]
+    // 修正依頼ごとに発行し、端末やパックの内部IDは渡さない
+    var requestID: UUID?
 
     enum Failure: LocalizedError {
         case format, size, backup, reference
@@ -47,9 +49,10 @@ struct ExternalPack: Codable {
     }
 
     // コピーと共有で同じ依頼文を使用する。メモ・用意数・チェックは除外する
-    static func prompt(request: String, source: PackJsonDTO?) throws -> String {
+    static func prompt(request: String, source: PackJsonDTO?, requestID: UUID? = nil) throws -> String {
         var lines = [String(localized: "external.instructions"), exampleJSON]
         if let source {
+            guard let requestID else { throw Failure.reference }
             var rows: [Item] = []
             for group in source.groups {
                 for item in group.items {
@@ -59,7 +62,7 @@ struct ExternalPack: Codable {
             }
             let encoder = JSONEncoder()
             encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
-            let data = try encoder.encode(Self(name: source.name, items: rows))
+            let data = try encoder.encode(Self(name: source.name, items: rows, requestID: requestID))
             lines.append(String(localized: "external.revise.instructions"))
             lines.append(String(decoding: data, as: UTF8.self))
         }
@@ -95,7 +98,7 @@ struct ExternalPack: Codable {
         let removed: [String]?
     }
 
-    static func preview(_ text: String, source: PackJsonDTO? = nil) throws -> Preview {
+    static func preview(_ text: String, source: PackJsonDTO? = nil, requestID: UUID? = nil) throws -> Preview {
         // コードフェンスや回答の前後の説明は除き、複数のJSONは拒否する
         guard text.utf8.count <= maxBytes else { throw Failure.size }
         guard let start = text.firstIndex(of: "{"), let end = text.lastIndex(of: "}"), start < end else {
@@ -120,6 +123,10 @@ struct ExternalPack: Codable {
         }
         guard let response = try? decoder.decode(Self.self, from: data),
               !response.items.isEmpty else { throw Failure.format }
+        // 別の依頼の連番でメモや進捗を引き継がないよう、項目の照合前に確認する
+        if source != nil {
+            guard let requestID, response.requestID == requestID else { throw Failure.reference }
+        }
         return try response.convert(source)
     }
 
