@@ -4,6 +4,159 @@ import Testing
 @testable import Packlin
 
 struct ExternalPackTests {
+    // 画面を開き直しても入力内容が残り、クリアした対象だけが空になる
+    @Test("新規作成と各パックの依頼文を分けて保持する")
+    func requestDrafts() throws {
+        let suite = UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        var create = ExternalRequestDraft(packID: nil, defaults: defaults)
+        var edit = ExternalRequestDraft(packID: "A", defaults: defaults)
+        create.text = "沖縄旅行５泊"
+        edit.text = "子ども用を追加\n雨具も必要"
+        #expect(ExternalRequestDraft(packID: "A", defaults: defaults).text == edit.text)
+        #expect(ExternalRequestDraft(packID: "B", defaults: defaults).text.isEmpty)
+        ExternalRequestDraft.discardEdit(for: "A", defaults: defaults)
+        #expect(ExternalRequestDraft(packID: "A", defaults: defaults).text.isEmpty)
+        #expect(ExternalRequestDraft(packID: nil, defaults: defaults).text == create.text)
+        create.text = ""
+        #expect(ExternalRequestDraft(packID: nil, defaults: defaults).text.isEmpty)
+    }
+
+    // 初回の自動選択と明示的な選択の保持を端末の対応状況ごとに確認する
+    @Test("Apple Intelligenceが利用できるときだけ初期選択する")
+    func defaultAI() {
+        #expect(PacklinAI.selection(saved: nil, appleAvailable: true) == .apple)
+        #expect(PacklinAI.selection(saved: nil, appleAvailable: false) == nil)
+        #expect(PacklinAI.selection(saved: PacklinAI.apple.rawValue, appleAvailable: false) == nil)
+        for available in [true, false] {
+            #expect(PacklinAI.selection(saved: "", appleAvailable: available) == nil)
+            #expect(PacklinAI.selection(saved: PacklinAI.claude.rawValue, appleAvailable: available) == .claude)
+            #expect(PacklinAI.selection(saved: PacklinAI.chatGPT.rawValue, appleAvailable: available) == .chatGPT)
+        }
+    }
+
+    // コピー方式は依頼内容を起動URLに含めず、端末内生成では外部を開かない
+    @Test("ClaudeとChatGPTはアプリと公式サイトを開ける形式にする")
+    func copyDestinations() throws {
+        #expect(PacklinAI.apple.chatLinks == nil)
+        for provider in [PacklinAI.claude, .chatGPT] {
+            let links = try #require(provider.chatLinks)
+            #expect(links.app.scheme == provider.rawValue.lowercased())
+            #expect(links.web.scheme == "https")
+            #expect(links.web.host == (provider == .claude ? "claude.ai" : "chatgpt.com"))
+            #expect(links.app.query == nil)
+            #expect(links.web.query == nil)
+        }
+    }
+
+    // 端末の対応状況と拡張機能の設定を反映し、連携実績を経路間で共有しない
+    @Test("初回の追加判定をClaudeとChatGPTの各経路で分ける")
+    func shortcutSetup() throws {
+        let suite = UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        #expect(PacklinAI.apple.shortcut(appleAvailable: true, useExtension: true) == nil)
+        #expect(!PacklinAI.apple.needsSetup(in: defaults))
+        #expect(PacklinAI.chatGPT.shortcut(appleAvailable: false, useExtension: true) == .chatGPTApp)
+        #expect(PacklinAI.chatGPT.shortcut(appleAvailable: true, useExtension: false) == .chatGPTApp)
+        #expect(PacklinAI.chatGPT.shortcut(appleAvailable: true, useExtension: true) == .chatGPT)
+        for route in [PacklinAI.claude, .chatGPTApp, .chatGPT] {
+            #expect(route.needsSetup(in: defaults))
+            route.markLinked(in: defaults)
+            #expect(!route.needsSetup(in: defaults))
+        }
+    }
+
+    // 外部AIの各経路で異なるショートカットを配布する
+    @Test("共有リンクは重複せず、依頼情報を含まない")
+    func shortcutInstallURLs() throws {
+        var links = Set<URL>()
+        for provider in PacklinAI.allCases where provider != .apple {
+            let url = try #require(provider.installURL)
+            #expect(url.absoluteString == "https://www.icloud.com/shortcuts/" + url.lastPathComponent)
+            #expect(url.lastPathComponent.count == 32)
+            links.insert(url)
+        }
+        #expect(links.count == 3)
+    }
+
+    // 受付番号はリンクだけで受け渡し、本文や元パックのIDをURLに入れない
+    @Test("ショートカットの名前と入力を各AIで確認する")
+    func shortcutURLs() throws {
+        let ticket = UUID()
+        // Apple Intelligenceは依頼URLも共有リンクも使用しない
+        #expect(PacklinAI.apple.launchURL(ticket: ticket) == nil)
+        #expect(PacklinAI.apple.installURL == nil)
+        for provider in PacklinAI.allCases where provider != .apple {
+            let url = try #require(provider.launchURL(ticket: ticket))
+            let parts = try #require(URLComponents(url: url, resolvingAgainstBaseURL: false))
+            #expect(parts.scheme == "shortcuts")
+            #expect(parts.host == "run-shortcut")
+            #expect(parts.queryItems == [
+                URLQueryItem(name: "name", value: provider.name),
+                URLQueryItem(name: "input", value: "text"),
+                URLQueryItem(name: "text", value: ticket.uuidString)
+            ])
+        }
+    }
+
+    // アプリを開き直した場合と同じく、受け渡しのたびにファイルから読み直す
+    @Test("依頼と回答は一度だけ渡し、元の内容と修正依頼を照合する")
+    func shortcutRoundTrip() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let snapshot = source
+        let pending = try PacklinAIRequest(text: "整理", packID: "private-id", source: snapshot, shortcut: .claude)
+        let ticket = pending.ticket.uuidString
+        try pending.store(at: url)
+        #expect(throws: ShortcutFailure.expired) {
+            _ = try PacklinAIRequest.finish(ticket, at: url)
+        }
+        let prompt = try PacklinAIRequest.takePrompt(ticket, at: url)
+        let id = try #require(pending.requestID)
+        #expect(prompt.contains(id.uuidString))
+        #expect(!prompt.contains("private-id"))
+        #expect(!prompt.contains(ticket))
+        #expect(!prompt.contains("非公開"))
+        #expect(throws: ShortcutFailure.expired) {
+            _ = try PacklinAIRequest.takePrompt(ticket, at: url)
+        }
+        let received = try PacklinAIRequest.finish(ticket, at: url)
+        #expect(received.shortcut == .claude)
+        let matches = try received.matches(snapshot)
+        #expect(matches)
+        var changed = snapshot
+        changed.classifyMode = "tag"
+        let stale = try received.matches(changed)
+        #expect(!stale)
+        let reply = #"{"requestID":"\#(id.uuidString)","name":"出張","items":[{"name":"上着","ref":2}]}"#
+        let result = try ExternalPack.preview(reply, source: snapshot, requestID: received.requestID)
+        #expect(result.dto.groups.first?.items.first?.memo == "非公開2")
+        #expect(throws: ShortcutFailure.expired) {
+            _ = try PacklinAIRequest.finish(ticket, at: url)
+        }
+    }
+
+    // 古い受付番号で最新の依頼を取り出したり消したりできないことを確認する
+    @Test("別の依頼と30分以上前の依頼は拒否する")
+    func shortcutLifetime() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let request = try PacklinAIRequest(text: "日帰り", packID: nil, source: nil, shortcut: .chatGPTApp)
+        try request.store(at: url)
+        #expect(throws: ShortcutFailure.expired) {
+            _ = try PacklinAIRequest.takePrompt(UUID().uuidString, at: url)
+        }
+        let ticket = request.ticket.uuidString
+        let current = try PacklinAIRequest.load(ticket, at: url, now: request.created.addingTimeInterval(1799))
+        #expect(current.requestID == nil)
+        #expect(throws: ShortcutFailure.expired) {
+            _ = try PacklinAIRequest.load(ticket, at: url, now: request.created.addingTimeInterval(1800))
+        }
+        #expect(!FileManager.default.fileExists(atPath: url.path))
+    }
+
     // ヘルプに載せる例が実際の取り込み形式と一致することを確認する
     @Test("依頼文とヘルプで使う回答例を取り込める")
     func exampleReply() throws {
@@ -14,11 +167,58 @@ struct ExternalPackTests {
         #expect(!hasNewline)
         #expect(!json.contains(": "))
         #expect(prompt.contains(json))
+        // コピーした依頼文の中の見本は回答として扱わない
+        #expect(throws: ExternalPack.Failure.prompt) {
+            _ = try ExternalPack.preview(prompt)
+        }
         let result = try ExternalPack.preview(json)
         #expect(result.dto.importedItemCount == 1)
         #expect(result.dto.groups.first?.items.first?.need == 2)
     }
 
+
+    // 端末のAIモデルを呼ばず、構造化された回答から保存前の内容を確認する
+    @Test("端末内の新規作成はタグ式で数量と重量を引き継ぐ")
+    func localCreation() throws {
+        let draft = ExternalPack(name: "旅行", items: [
+            .init(name: "靴下", need: 3, tags: ["衣類"], weight: 40)
+        ])
+        let preview = try draft.localPreview(source: nil)
+        let item = try #require(preview.dto.groups.first?.items.first)
+        #expect(preview.dto.classifyMode == "tag")
+        #expect(preview.removed == nil)
+        #expect(item.need == 3 && item.weight == 40)
+    }
+
+    @Test("変更のない行と、変更した行のメモ・進捗を維持する")
+    func localEdits() throws {
+        let draft = ExternalPack(name: "出張", items: [
+            .init(name: "上着", need: 3, ref: 2),
+            .init(name: "靴下", need: 2, group: "旅行")
+        ])
+        let preview = try draft.localPreview(source: source)
+        let items = try #require(preview.dto.groups.first?.items)
+        #expect(preview.removed == [])
+        #expect(items.map(\.name) == ["服", "上着", "靴下"])
+        #expect(items.first?.memo == "非公開1")
+        let changed = try #require(items.first { $0.name == "上着" })
+        #expect(changed.need == 3 && changed.stock == 2 && changed.check)
+        #expect(changed.memo == "非公開2" && changed.weight == 180)
+        #expect(changed.tags == ["衣類"])
+    }
+
+    @Test("削除は明示された番号だけを対象にし、変更と削除の競合は拒否する")
+    func localRemoval() throws {
+        let draft = ExternalPack(name: "出張", items: [.init(name: "上着", ref: 2)])
+        let result = try draft.localPreview(source: source, removing: [1])
+        #expect(result.removed == ["服"])
+        #expect(result.dto.groups.first?.items.first?.memo == "非公開2")
+        for invalid in [[2], [0], [1, 1], [3]] {
+            #expect(throws: ExternalPack.Failure.reference) {
+                _ = try draft.localPreview(source: source, removing: invalid)
+            }
+        }
+    }
 
     // 同名の2件を番号で区別し、メモと進捗の引き継ぎも検証する
     private var source: PackJsonDTO {

@@ -1,6 +1,7 @@
 #if DEBUG
 // プレミアム検証用。パック一覧と編集権を同じ非公開レコードで管理する
 import CloudKit
+import CryptoKit
 import Observation
 import Network
 import SwiftData
@@ -54,7 +55,8 @@ extension UndoStackService.Snapshot {
 final class DebugCloudSync {
     typealias Snapshot = UndoStackService.Snapshot
     static let shared = DebugCloudSync()
-    // 保存対象のコンテキストで開いているアイテム編集だけを確定する
+    // 長押しの停止と、比較や置き換えに必要な入力の確定を分ける
+    static let stopRepeating = Notification.Name("DebugCloudSync.stopRepeating")
     static let finishItemEdit = Notification.Name("DebugCloudSync.finishItemEdit")
     // 端末のバックアップを別の端末へ復元しても編集権を複製しない
     private static var sessionKey: String? {
@@ -72,8 +74,39 @@ final class DebugCloudSync {
         let changeTag: String
         // 解放要求後に通信が切れた場合は確認が済むまで再編集しない
         var checkingRelease: Bool? = nil
-        // 編集開始時の全件データは設定領域に入れず、端末内のファイルを参照する
+        // 手動開始時だけ比較元を作る。旧版の自動復帰や復旧待ちとは区別する
         var offlineID: UUID? = nil
+        var automaticResume: Bool? = nil
+        var parked: Bool? = nil
+        var pendingID: UUID? = nil
+        var recovery: String? = nil
+        // 同じ版からの再送が前後しても、先に成功した一覧を識別する
+        var sentDigests: Set<Data>? = nil
+
+        mutating func trackWrite(_ manifest: Data) {
+            if sentDigests == nil { sentDigests = [] }
+            sentDigests?.insert(Data(SHA256.hash(data: manifest)))
+        }
+
+        // 同じ編集権で実際に送信した一覧だけ新しい変更タグを受け入れる
+        func confirmedWrite(account: String, owner: String, tag: String, manifest: Data?) -> Self? {
+            guard !owner.isEmpty, owner == self.owner, account == self.account, tag != changeTag,
+                  let manifest, sentDigests?.contains(Data(SHA256.hash(data: manifest))) == true else { return nil }
+            return Self(account: account, owner: owner, changeTag: tag)
+        }
+
+        var manualWorkID: UUID? {
+            guard owner.isEmpty, checkingRelease != true, automaticResume != true,
+                  parked != true, pendingID == nil, recovery == nil else { return nil }
+            return offlineID
+        }
+
+        var hasLocalWork: Bool { parked == true || offlineID != nil || pendingID != nil || recovery != nil }
+
+        // 編集権の喪失だけでオフライン編集には移行しない
+        func readOnly() -> Self {
+            Self(account: account, owner: "", changeTag: changeTag, parked: true)
+        }
 
         // アカウント、編集権、変更タグがすべて一致する場合だけ保存を許可する
         func permitsWrite(account: String, owner: String, tag: String) -> Bool {
@@ -200,13 +233,18 @@ final class DebugCloudSync {
     @ObservationIgnored private var backgroundID: UIBackgroundTaskIdentifier = .invalid
     private var premium: Bool { UsagePlanStore.shared.plan == .plus }
     // オフライン編集中は端末にだけ書き込み、編集権は取得済みとみなさない
-    var offlineEditing: Bool { session?.offlineID != nil }
+    var offlineEditing: Bool { session?.manualWorkID != nil }
     var editing: Bool { offlineEditing || session?.owner.isEmpty == false }
     var canStartOffline: Bool {
         premium && locked && !editing && !busy && !inBackground && (networkDown || connectionFailed)
     }
-    var showMergeNotice = false
-    private(set) var applyingMerge = false
+    // 手動編集の重複と、通常の切り替えによる退避を区別する
+    enum Notice: String, Identifiable {
+        case keptBoth, cloud
+        var id: String { rawValue }
+    }
+    var notice: Notice?
+    private(set) var replacing = false
     private var connectionFailed = false
     private(set) var networkDown = false
     @ObservationIgnored private var monitor: NWPathMonitor?
@@ -214,7 +252,8 @@ final class DebugCloudSync {
     private(set) var editorSuspended = false
     private var preparingRelease = false
     var locked: Bool { premium && (preparingRelease || (!offlineEditing && session?.owner.isEmpty == true) || session?.checkingRelease == true) }
-    var blocksImports: Bool { locked || switching || applyingMerge }
+    var blocksImports: Bool { locked || switching || replacing }
+    var blocksEditing: Bool { blocksImports || editorSuspended }
 
     private init() {
         if let key = Self.sessionKey, let data = UserDefaults.standard.data(forKey: key) {
@@ -235,16 +274,18 @@ final class DebugCloudSync {
         monitor = watcher
     }
 
-    // 強制編集の比較元を保存できた場合だけ、実データの編集を許可する
+    // 手動のオフライン編集を始めるときだけ比較元を保存する
     private func beginOffline(context: ModelContext, history: UndoStackService) {
-        guard canStartOffline, let account = session?.account else { return }
+        guard canStartOffline, let current = session else { return }
         do {
             if context.hasChanges { try context.save() }
             let base = try history.cloudSnapshot(context)
             try base.validateCloudIDs()
+            // 以前の未送信分は新しいオフライン編集の開始前に退避する
+            if current.hasLocalWork { try backupLocal(context) }
             let id = UUID()
-            try OfflineWork(account: account, base: base).save(id)
-            session?.offlineID = id
+            try OfflineWork(account: current.account, base: base).save(id)
+            session = Session(account: current.account, owner: "", changeTag: current.changeTag, offlineID: id)
             preview = nil
             lastSnapshot = nil
             message = nil
@@ -256,12 +297,20 @@ final class DebugCloudSync {
     }
 
     // 反映直後に終了しても、同じ競合を二重に複製しないための記録
-    private struct OfflineWork: Codable {
+    struct OfflineWork: Codable {
         let account: String
         let base: Snapshot
         var installed: Snapshot?
         var server: Snapshot?
         var keptBoth = false
+        // 旧版の反映予定と区別し、反映後に追加編集しても比較元を巻き戻さない
+        var applied: Bool? = nil
+
+        func comparisonBase(local: Snapshot, cloud: Snapshot) -> Snapshot {
+            if applied == true && installed == cloud { return cloud }
+            if applied == true || installed == local { return server ?? base }
+            return base
+        }
 
         static func url(_ id: UUID) -> URL {
             URL.applicationSupportDirectory.appending(path: "Offline-\(id.uuidString).json")
@@ -279,6 +328,7 @@ final class DebugCloudSync {
         delay?.cancel()
         releaseFailed = false
         editorSuspended = false
+        notice = nil
         monitor?.cancel()
         monitor = nil
         networkDown = false
@@ -294,8 +344,11 @@ final class DebugCloudSync {
 
     // iCloudに届かず解除できない場合も、端末内の利用へ戻せるようにする
     // 残った編集ロックは、再び同期するときにこの端末から強行せずに取り戻せる
-    func abandon() {
+    func abandon(context: ModelContext) {
         guard !busy, editing, !offlineEditing else { return }
+        // 通信できないまま解除する場合も退避失敗時は解除しない
+        do { try backupLocal(context) }
+        catch { message = error.localizedDescription; return }
         if let owner = session?.owner, !owner.isEmpty { pendingClaim = owner }
         disconnect()
     }
@@ -311,9 +364,10 @@ final class DebugCloudSync {
     }
 
     // 退避ファイルは設定の読み込み機能で復元できる形式にする
-    private func archive(_ context: ModelContext) throws {
+    private func backupLocal(_ context: ModelContext) throws {
+        // 全件削除も含め、退避前に端末の変更を保存する
+        if context.hasChanges { try context.save() }
         let packs = try context.fetch(FetchDescriptor<M1Pack>(sortBy: [SortDescriptor(\.order)]))
-        guard !packs.isEmpty else { return }
         let backup = BackupJsonDTO(productName: PACK_JSON_DTO_PRODUCT_NAME, copyright: PACK_JSON_DTO_COPYRIGHT,
                                    version: PACK_JSON_DTO_VERSION, exportedAt: Date(),
                                    packs: packs.map { $0.backupRepresentation() })
@@ -376,7 +430,10 @@ final class DebugCloudSync {
         if let snapshot {
             stage = "パックの変更を確認"
             let previous = try DebugCloudPacks.index(record)
-            let plan = try DebugCloudPacks(snapshot: snapshot, previous: previous)
+            // パックの比較は画面の更新を待たせない
+            let plan = try await Task.detached(priority: .utility) {
+                try DebugCloudPacks(snapshot: snapshot, previous: previous)
+            }.value
             let version = record["version"] as? String
             if version == "4", !Self.needsUpdate(contentChanged: previous != plan.entries,
                                                    owner: record["owner"] as? String, nextOwner: owner) { return record }
@@ -396,6 +453,10 @@ final class DebugCloudSync {
                 }
                 // 送信中に追加の変更があれば、古い状態のまま解放しない
                 try verify?()
+                // 通常保存だけを対象に、一覧を送信する直前に照合用の値を残す
+                if let baseTag, session?.permitsWrite(account: account, owner: owner, tag: baseTag) == true {
+                    session?.trackWrite(manifest)
+                }
             } catch {
                 // 一覧の更新前に失敗した場合は今回の新規レコードだけを片付ける
                 discard(staged, account: account)
@@ -465,6 +526,7 @@ final class DebugCloudSync {
 
     func requestSave(context: ModelContext, history: UndoStackService, delayed: Bool = false) {
         guard premium, editing, !locked, !switching, !inBackground else { return }
+        if busy { saveAgain = true; return }
         delay?.cancel()
         delay = nil
         if delayed && backgroundID == .invalid {
@@ -507,18 +569,13 @@ final class DebugCloudSync {
         busy = true
         switching = action.isTakeover || [Action.take, .start, .release, .stop, .resume].contains(action)
         if action == .release && !locked {
-            // 画面を残せるか判定する前に、入力とUndoの記録を同期的に確定する
-            NotificationCenter.default.post(name: Self.finishItemEdit, object: context)
-            // 操作制限が届かないシートや未確定の編集が残る場合だけ画面を閉じる
-            // バックグラウンドではキーウインドウがない場合もある
-            let windows = UIApplication.shared.connectedScenes.flatMap { ($0 as? UIWindowScene)?.windows ?? [] }
-            editorSuspended = !history.hasOpenCloudEdit && !windows.contains {
-                $0.rootViewController?.presentedViewController != nil
-            }
+            // 確認中はシートや一覧を作り直さず、編集操作だけを止める
+            NotificationCenter.default.post(name: Self.stopRepeating, object: context)
+            editorSuspended = true
         }
         preparingRelease = action == .release
         defer {
-            applyingMerge = false
+            replacing = false
             if (action == .release || action == .stop) && editing && !offlineEditing && message != nil { releaseFailed = true }
             // 編集権を取れなかった場合は従来の閲覧専用画面に切り替える
             preparingRelease = false
@@ -539,6 +596,17 @@ final class DebugCloudSync {
         }
         connectionFailed = false
         do {
+            // 閲覧中の解除でも、未送信の変更は先に退避する
+            if action == .stop && !editing {
+                if session?.hasLocalWork == true { try backupLocal(context) }
+                if let pendingClaim {
+                    let account = try await currentAccount()
+                    if let record = try await fetch(full: false), record["owner"] as? String == pendingClaim {
+                        _ = try await commit(record, snapshot: nil, owner: "", account: account)
+                    }
+                    self.pendingClaim = nil
+                }
+            }
             if action != .stop || editing {
                 do {
                     try await perform(action, context: context, history: history)
@@ -575,6 +643,8 @@ final class DebugCloudSync {
             }
             if let ck = error as? CKError, ck.code == .serverRecordChanged {
                 message = DebugCloudError.changed.localizedDescription
+                // 保存と他端末の取得が重なった場合は一度だけ最新の編集権を確認する
+                if action != .resume && !inBackground && session != nil { nextPhaseAction = .resume }
             }
         }
     }
@@ -640,20 +710,29 @@ final class DebugCloudSync {
               let tag = record.recordChangeTag,
               let owner = record["owner"] as? String else { throw DebugCloudError.invalid }
 
+        // 応答を失った自端末の保存を確認し、手元の追加入力は通常保存で再送する
+        if let confirmed = session?.confirmedWrite(account: account, owner: owner, tag: tag,
+                                                    manifest: record["manifest"] as? Data) {
+            session = confirmed
+            lastSnapshot = nil
+            lastManifest = nil
+            lastSaved = record.modificationDate
+        }
         // 解放時の応答が途切れた場合もサーバーで確定した編集権を優先する
         if editing && !offlineEditing {
             if session?.permitsWrite(account: account, owner: owner, tag: tag) == true {
                 if action == .resume { session?.checkingRelease = nil }
             } else {
-                // 保存は成功し、応答だけを受け取れなかった場合も自端末をロック元として識別する
-                let heldByOther = !owner.isEmpty && owner != session?.owner
+                // 保存内容を確認できない場合は編集権だけを識別し、通常の上書きを止める
                 if !owner.isEmpty && owner == session?.owner { pendingClaim = owner }
-                session = Session(account: account, owner: "", changeTag: tag)
+                session = session?.readOnly()
                 lastSnapshot = nil
+                lastManifest = nil
                 lastSaved = nil
-                // 別端末へ編集権が移ったら古い内容を送らず、閲覧用に再取得する
-                if !full && heldByOther && !inBackground { nextPhaseAction = .resume }
-                guard action == .resume && full else { throw DebugCloudError.changed }
+                preview = nil
+                if context.hasChanges { try context.save() }
+                if !inBackground { nextPhaseAction = .resume }
+                throw DebugCloudError.changed
             }
         }
         if full && (!editing || offlineEditing) {
@@ -690,68 +769,98 @@ final class DebugCloudSync {
                     throw DebugCloudError.changed
                 }
             } else if !available {
+                // 明示的なオフライン編集は別端末が編集権を返すまで端末に保持する
                 if action == .take || offlineEditing { throw DebugCloudError.inUse }
                 return
             }
             guard action != .take || (expected?.account == account && expected?.tag == tag),
                   (!inBackground || action == .release), let local else { throw DebugCloudError.changed }
-            if context.hasChanges { try context.save() }
             guard try history.cloudSnapshot(context) == local else { throw DebugCloudError.localChange }
-            // オフライン強制編集をした端末だけ、取得前に差分を計算する
-            let workID = session?.offlineID
-            var target = snapshot
-            var keptBoth = false
-            if let workID {
+
+            // 通常の復帰はiCloudを採用し、手動のオフライン編集だけ三者比較する
+            let workID = session?.manualWorkID
+            let conflict = session?.hasLocalWork == true && workID == nil
+            if workID != nil || local != snapshot {
+                replacing = true
+                NotificationCenter.default.post(name: Self.finishItemEdit, object: context)
                 guard !history.hasOpenCloudEdit else { throw DebugCloudError.localChange }
-                var work = try JSONDecoder().decode(OfflineWork.self, from: Data(contentsOf: OfflineWork.url(workID)))
+            }
+            if context.hasChanges { try context.save() }
+            let before = try history.cloudSnapshot(context)
+            var target = snapshot
+            var checkpoint: OfflineWork?
+            if let workID {
+                // 比較元が欠落・破損した場合は端末を退避し、通常の再取得へ戻す
+                let work: OfflineWork
+                do {
+                    work = try JSONDecoder().decode(OfflineWork.self, from: Data(contentsOf: OfflineWork.url(workID)))
+                    try work.base.validateCloudIDs()
+                    try work.installed?.validateCloudIDs()
+                    try work.server?.validateCloudIDs()
+                } catch {
+                    let detail = error as NSError
+                    guard error is DecodingError || error is DebugCloudError ||
+                          (detail.domain == NSCocoaErrorDomain && detail.code == NSFileReadNoSuchFileError) else { throw error }
+                    try backupLocal(context)
+                    session = session?.readOnly()
+                    if !inBackground { nextPhaseAction = .resume }
+                    throw DebugCloudError.invalid
+                }
                 guard work.account == account else { throw DebugCloudError.account }
-                // 反映前に終了した場合は元の比較元、反映後なら直前のクラウド版を使う
-                let alreadyInstalled = work.installed == local
-                let base = alreadyInstalled ? (work.server ?? work.base) : work.base
-                let merge = try DebugCloudMerge(base: base, local: local, cloud: snapshot)
+                // 反映済みなら直前に取り込んだiCloudの内容から再開する
+                let base = work.comparisonBase(local: before, cloud: snapshot)
+                let merge = try await Task.detached(priority: .utility) {
+                    try DebugCloudMerge(base: base, local: before, cloud: snapshot)
+                }.value
                 target = merge.snapshot
-                keptBoth = merge.keptBoth || (alreadyInstalled && work.keptBoth)
-                if alreadyInstalled { work = OfflineWork(account: account, base: base) }
-                work.installed = target
-                work.server = snapshot
-                work.keptBoth = keptBoth
-                try work.save(workID)
-                applyingMerge = true
+                // 最初の比較元は送信が確定するまで残す
+                checkpoint = OfflineWork(account: account, base: work.base, installed: target, server: snapshot,
+                                         keptBoth: merge.keptBoth || work.keptBoth, applied: true)
             }
-            stage = "端末のバックアップ"
-            if local != target {
-                // 編集権の取得中は元の画面を保持し、反映成功時に一覧へ戻す
-                try archive(context)
+            guard !inBackground || action == .release else { return }
+            guard try history.cloudSnapshot(context) == before else { throw DebugCloudError.localChange }
+            if target != before {
+                // 端末の退避に失敗した場合は編集権の取得前に中止する
+                stage = "端末のバックアップ"
+                try backupLocal(context)
             }
-            // 強制切り替えでは必ず識別子を更新し、元の端末からの保存を拒否する
             let newOwner = (owner.isEmpty || action.isTakeover) ? UUID().uuidString : owner
-            // 旧形式からの初回取得も、旧端末から強制取得できない形式に移す
             let migration = version == "1" || version == "2" ? snapshot : nil
             let saved = try await commit(record, snapshot: migration, owner: newOwner, account: account)
-            // 端末への反映に失敗した場合も、古いデータを送信できない状態にしておく
             do {
                 stage = "端末への反映"
-                guard premium, try history.cloudSnapshot(context) == local else { throw DebugCloudError.localChange }
-                // 端末を切り替えていない場合は同じデータを再構築しない
-                if target != local {
+                guard premium, try history.cloudSnapshot(context) == before else { throw DebugCloudError.localChange }
+                if target != before {
                     try history.installCloudSnapshot(target, in: context)
-                    // 古いパックやアイテムを参照する画面には戻さない
                     navigation?.resetAfterCloudReplacement()
                 }
-                try remember(saved, account: account, owner: newOwner, snapshot: snapshot)
+                // 編集権の取得だけでは同期を完了しない。送信失敗時は手動編集のまま再試行する
+                var confirmed = saved
+                if let checkpoint, let workID, target != snapshot {
+                    try checkpoint.save(workID)
+                    confirmed = try await commit(saved, snapshot: target, owner: newOwner, account: account) {
+                        guard try history.cloudSnapshot(context) == target else { throw DebugCloudError.localChange }
+                    }
+                }
+                // 送信不要の場合も、取得時に確認したiCloudの内容と一致している
+                try remember(confirmed, account: account, owner: newOwner, snapshot: target)
             } catch {
-                // 再試行するまで比較元を保持し、通常の上書き処理に入らない
-                session = Session(account: account, owner: "", changeTag: tag, offlineID: workID)
+                // 端末への反映やiCloudへの送信が失敗しても、比較元と編集権の識別子を残す
+                pendingClaim = newOwner
+                if workID == nil {
+                    session = session?.readOnly() ?? Session(account: account, owner: "", changeTag: tag)
+                }
                 throw error
             }
             if let workID {
-                // 編集権を確保して端末に反映した後は、通常の差分保存で送信する
+                // 反映と送信が両方完了してから比較元を削除する
                 try? FileManager.default.removeItem(at: OfflineWork.url(workID))
-                applyingMerge = false
-                if keptBoth { showMergeNotice = true }
-                if target != snapshot || action == .release {
-                    try await perform(action == .release ? .release : .sync, context: context, history: history)
+                if checkpoint?.keptBoth == true { notice = .keptBoth }
+                if action == .release {
+                    try await perform(.release, context: context, history: history)
                 }
+            } else if conflict && target != before {
+                notice = .cloud
             }
             return
         }
@@ -770,6 +879,8 @@ final class DebugCloudSync {
             // 権限が移った可能性のある間は、再照合まで編集画面を開かない
             self.session?.checkingRelease = true
         }
+        // 更新を省略した場合は、遅れて届く保存結果の照合情報を消さない
+        if saved.recordChangeTag == tag && session?.sentDigests != nil { return }
         try remember(saved, account: account, owner: nextOwner, snapshot: current)
     }
 

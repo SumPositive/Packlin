@@ -11,7 +11,7 @@ enum ScreenHelpPage {
     case groupEdit(usesNewLayout: Bool)
     case tags
     case fontSize
-    case externalAI(editing: Bool)
+    case externalAI(editing: Bool, shortcut: PacklinAI?)
     case groups
     case items
     case browse(isTagMode: Bool, options: [ItemSortOption])
@@ -31,7 +31,7 @@ enum ScreenHelpPage {
         case .groupEdit: "edit.group"
         case .tags: "tags"
         case .fontSize: "font.size"
-        case .externalAI(let editing): editing ? "external.edit" : "external.create"
+        case .externalAI(let editing, _): editing ? "external.edit" : "external.create"
         }
     }
 }
@@ -250,8 +250,8 @@ struct ScreenHelpSheet: View {
             tagTopics
         case .fontSize:
             fontSizeTopics
-        case .externalAI(let editing):
-            externalTopics(editing: editing)
+        case .externalAI(let editing, let shortcut):
+            externalTopics(editing: editing, shortcut: shortcut)
         case .items:
             itemIntroduction
             addItem
@@ -352,9 +352,26 @@ struct ScreenHelpSheet: View {
     }
 
     // 外部AIの操作手順を、依頼から取り込みまで画面と同じ順に示す
-    @ViewBuilder private func externalTopics(editing: Bool) -> some View {
+    @ViewBuilder private func externalTopics(editing: Bool, shortcut: PacklinAI?) -> some View {
         topic("external.request") {
             row("square.and.pencil", editing ? "external.example.edit" : "external.example")
+            // 端末内生成にはショートカットが不要なことを案内する
+            if PacklinAI.appleAvailable { row("iphone", "ai.local.note") }
+        }
+        // 標準のコピー方式を先に説明し、再追加は有効な経路だけに表示する
+        topic("Claude / ChatGPT") {
+            row("doc.on.doc", "ai.copy.guide")
+            row("link", "ai.instructions")
+            // キャンセルや削除後は選択中の経路だけを再追加できる
+            if let shortcut, let url = shortcut.installURL {
+                Link(destination: url) {
+                    Label("ai.reinstall", systemImage: "arrow.clockwise")
+                }
+                .buttonStyle(.borderless)
+                Text(verbatim: shortcut.name).font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+        topic("ai.manual") {
             row("doc.on.doc", "external.help.send")
             if editing { row("lock", "external.privacy") }
         }

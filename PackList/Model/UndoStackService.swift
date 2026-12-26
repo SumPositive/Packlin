@@ -649,7 +649,7 @@ extension UndoStackService.Snapshot.Pack.Group: Codable {}
 extension UndoStackService.Snapshot.Pack.Group.Item: Codable {}
 
 extension UndoStackService {
-    // 編集終了時に入力を確定する画面はバックグラウンド保存前に閉じる
+    // 編集が終わるまではクラウド側の変更で入力中のモデルを置き換えない
     var hasOpenCloudEdit: Bool { transactionDepth != 0 }
 
     func cloudSnapshot(_ context: ModelContext) throws -> Snapshot {

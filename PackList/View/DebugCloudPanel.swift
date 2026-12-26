@@ -9,16 +9,11 @@ struct DebugCloudGate: ViewModifier {
     let phase: ScenePhase
     @EnvironmentObject private var history: UndoStackService
     @EnvironmentObject private var navigation: NavigationStore
+    @EnvironmentObject private var externalInbox: ExternalPackInbox
     // 設定は閲覧用の一時ストアの外で、歯車をタップしたときだけ開く
     @State private var showsSettings = false
-    @State private var showsChecking = false
     @AppStorage(AppStorageKey.fontScale) private var fontScale: FontScale = .default
     private let sync = DebugCloudSync.shared
-
-    // バックグラウンドでの保存時間を、復帰時の表示待ち時間に含めない
-    private var checking: Bool {
-        phase == .active && (sync.applyingMerge || (sync.locked && (sync.busy || sync.editorSuspended)))
-    }
 
     func body(content: Content) -> some View {
         Group {
@@ -28,19 +23,8 @@ struct DebugCloudGate: ViewModifier {
                     .id(sync.preview?.tag)
                     // 毎回クロージャを作らず、設定シートのBindingを渡す
                     .environment(\.cloudSettingsPresented, $showsSettings)
-                    .disabled(sync.busy)
-                    .allowsHitTesting(!sync.busy)
-                    .accessibilityHidden(sync.busy)
-                    .overlay {
-                        if showsChecking && checking {
-                            ZStack {
-                                Color(uiColor: .systemBackground)
-                                    .opacity(sync.preview == nil ? 1 : 0.65)
-                                    .ignoresSafeArea()
-                                checkingCloud
-                            }
-                        }
-                    }
+                    // 閲覧専用のコピーは自動確認中もスクロールできる
+                    .disabled(sync.switching)
                     .sheet(isPresented: $showsSettings) {
                         SettingView(syncOnly: true)
                             .appFontScale(fontScale)
@@ -55,32 +39,36 @@ struct DebugCloudGate: ViewModifier {
                     if sync.offlineEditing { offlineHeader }
                     content
                 }
-                    .disabled(sync.locked || sync.applyingMerge)
-                    .allowsHitTesting(!sync.locked && !sync.applyingMerge)
-                    .accessibilityHidden(sync.locked || sync.applyingMerge)
-                    .overlay {
-                        if showsChecking && checking { checkingCloud }
-                    }
+                // 編集権の確認中も画面とシートの状態を残す
+                .disabled(sync.blocksEditing)
             }
         }
-        // 操作はすぐに止め、短時間で確認が終わったときは表示だけ省く
-        .task(id: checking) {
-            showsChecking = false
-            guard checking else { return }
-            do { try await Task.sleep(for: .milliseconds(500)) } catch { return }
-            guard !Task.isCancelled, checking else { return }
-            showsChecking = true
+        // オフラインで両方を残した場合と、通常の競合で退避した場合だけ知らせる
+        .alert(item: Binding(
+            get: { phase == .active && !sync.locked && !sync.busy ? sync.notice : nil },
+            set: { sync.notice = $0 }
+        )) { notice in
+            switch notice {
+            case .keptBoth:
+                return Alert(title: Text("一部の変更が重複したため、両方の内容を残しました"),
+                             dismissButton: .default(Text("OK")))
+            case .cloud:
+                return Alert(title: Text("iCloudのデータを反映しました"),
+                             message: Text("この端末の内容をバックアップしました。「設定」→「iCloud同期」からファイルに保存し、設定から読み込めます"),
+                             dismissButton: .default(Text("OK")))
+            }
         }
-        // オフライン編集で両方の内容を残した場合だけ知らせる
-        .alert("一部の変更が重複したため、両方の内容を残しました", isPresented: Binding(
-            get: { sync.showMergeNotice && phase == .active && !sync.locked && !sync.busy },
-            set: { if !$0 { sync.showMergeNotice = false } }
-        )) { Button("OK", role: .cancel) {} }
         .onChange(of: sync.session != nil && UsagePlanStore.shared.plan == .plus, initial: true) { _, enabled in
             if enabled { sync.watchNetwork() }
         }
         .onChange(of: sync.networkDown) { _, down in
-            if !down && sync.offlineEditing { sync.requestSave(context: context, history: history) }
+            // 復旧後は編集権を確認してから保存する
+            guard !down, phase == .active else { return }
+            if sync.locked {
+                Task { await sync.run(.resume, context: context, history: history) }
+            } else {
+                sync.requestSave(context: context, history: history)
+            }
         }
         // 閲覧終了時に設定シートの表示状態を持ち越さない
         .onChange(of: sync.locked) { _, locked in
@@ -88,6 +76,16 @@ struct DebugCloudGate: ViewModifier {
         }
         .onChange(of: phase, initial: true) { _, current in
             sync.phaseChanged(current, navigation: navigation, context: context, history: history)
+        }
+        // 閲覧専用・同期中には取り込み画面を開かず、編集可能になってから一度だけ戻す
+        .onChange(of: phase == .active && !sync.blocksImports && externalInbox.suspendedRequest != nil,
+                  initial: true) { _, canResume in
+            guard canResume else { return }
+            if externalInbox.reply != nil || externalInbox.file != nil {
+                // 同期中に別の回答を開いた場合は、その受け取りを優先する
+                externalInbox.suspendedRequest = nil
+            }
+            externalInbox.showingFile = true
         }
         .onChange(of: UsagePlanStore.shared.plan == .plus) { _, enabled in
             // 起動後にプレミアムが確定したときも編集権を確認する
@@ -117,20 +115,13 @@ struct DebugCloudGate: ViewModifier {
         }
     }
 
-    // 手動更新とフォアグラウンド復帰で同じ確認表示を使う
-    private var checkingCloud: some View {
-        ProgressView("iCloudを確認中")
-            .padding()
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
-    }
-
     // 編集権のない端末内だけの変更を、「見るだけ」と同じ大きさのヘッダーで区別する
     private var offlineHeader: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Label("オフライン編集中・同期待ち", systemImage: "icloud.slash")
                     .font(.subheadline.bold())
-                Text("通信が戻ると自動で同期します")
+                Text(sync.preview?.heldByOther == true ? "他の端末の編集が終わると同期します" : "通信が戻ると変更をまとめます")
                     .font(.caption)
             }
             Spacer(minLength: 4)
@@ -157,7 +148,7 @@ struct DebugCloudPanel: View {
             HelpTextSection(title: "交互に使う", paragraphs: [
                 "編集できるのは、いつも1台だけです",
                 "1. 今使っている端末でホーム画面に戻ります\n2. 別の端末でモチメモを開くと、そのまま編集できます",
-                "両方で開いたままにすると、後から開いた端末は「見るだけ」になります"
+                "アプリに戻ったときは、編集権の確認が終わるまで編集をお待ちください。他の端末で編集中の場合は「見るだけ」になります"
             ], systemImage: "arrow.left.arrow.right"),
             HelpTextSection(title: "見るだけ", paragraphs: [
                 "画面に赤い枠が出ている間は、変更しても保存されません",
@@ -165,11 +156,12 @@ struct DebugCloudPanel: View {
                 "同期の状態は「設定」→「iCloud同期」で確認できます"
             ], systemImage: "eye"),
             HelpTextSection(title: "編集中にオフラインになったら", paragraphs: [
-                "変更はこの端末に残ります。iCloudに保存されるまで、他の端末は「見るだけ」のままです",
-                "通信が戻ったら、この端末でモチメモを開いてからホーム画面に戻ると、iCloudに保存されます"
+                "変更はこの端末に残ります。保存が終わるまで他の端末での編集はお控えください",
+                "編集権がこの端末にあれば、通信が戻ると変更を保存します。他の端末に編集権が移った場合は、端末の変更を退避してiCloudの内容を優先します"
             ], systemImage: "icloud.slash"),
             HelpTextSection(title: "通信できないときに編集すると", paragraphs: [
-                "「オフラインで編集を始める」で編集すると、他の端末でも同時に編集できてしまいます。両方で同じところを変えると、同期したときにアイテムが2つになったり、消したアイテムが戻ったりします"
+                "「オフラインで編集を始める」を選んだ場合だけ、通信が戻り編集権を取得したときに、この端末とiCloudの変更を自動でまとめます",
+                "同じ項目を別々の内容に変更すると、両方を残すためにアイテムやパックが複製されることがあります。削除と編集が重なると、編集した内容が残ります"
             ], systemImage: "exclamationmark.triangle"),
             HelpTextSection(title: "バックアップのすすめ", paragraphs: [
                 "iCloud同期では、うっかり消したパックは他の端末からも消えます",
@@ -190,7 +182,7 @@ struct DebugCloudPanel: View {
             case .start: "この端末の全パックを自分のiCloudに保存します"
             case .take: "この端末のパックを退避し、iCloudの内容に置き換えます。編集中は他端末からの変更を防ぎます"
             case .abandon: "iCloudに保存できないまま同期をやめます。この端末のパックはそのまま残りますが、未保存の変更はiCloudに送られません。他端末は「この端末で編集を強行する」で編集を再開できます"
-            case .disconnect: "編集中の場合は保存してから編集ロックを解除します。同期をやめた後は、この端末のデータだけで編集を続けます"
+            case .disconnect: "編集中の場合は保存してから編集権を返します。「見るだけ」で未送信の変更が残っている場合は、端末にバックアップして解除します"
             }
         }
     }
@@ -253,7 +245,7 @@ struct DebugCloudPanel: View {
                     Text(verbatim: "DEBUG")
                 } footer: {
                     if sync.offlineEditing {
-                        Text("通信が戻り、他端末の編集が終わると自動で同期します。同期が完了するまで、この端末の変更は他端末に反映されません")
+                        Text("通信が戻り、他の端末の編集が終わると両方の変更を自動でまとめます")
                     } else if sync.editing && !sync.locked {
                         Text("ホーム画面に戻ると自動で保存し、他の端末で編集できるようになります")
                     } else if !sync.locked && sync.preview?.heldByOther != true {
@@ -355,7 +347,7 @@ struct DebugCloudPanel: View {
                       case .start: run(.start)
                       case .take: run(.take)
                       case .disconnect: run(.stop)
-                      case .abandon: sync.abandon()
+                      case .abandon: sync.abandon(context: context)
                       }
                   }, secondaryButton: .cancel(Text("cancel")))
         }
@@ -391,9 +383,9 @@ private struct CloudTakeoverButton: View {
             Button("cancel", role: .cancel) {}
         } message: { action in
             if action == .beginOffline {
-                Text("この端末に保存されたパックを使います。他端末の編集は止められません。再接続後に両方の変更をまとめます")
+                Text("この端末のパックを編集します。再接続後にiCloudと変更をまとめます。同じ項目を別々に変更すると、両方が残ることがあります")
             } else if sync.offlineEditing {
-                Text("この端末の変更とiCloudに保存された内容をまとめます。他端末の未同期の変更は引き継げません")
+                Text("この端末の変更とiCloudに保存された内容をまとめます。他の端末の未送信の変更は引き継げません")
             } else {
                 Text("iCloudに最後に保存された内容で編集を始めます。他端末の未同期の変更は引き継がれません")
             }
@@ -456,7 +448,7 @@ private struct CloudBrowser: View {
             **今すぐ編集したいとき**
             下の「オフラインで編集を始める」で編集できます
 
-            ご注意：他の端末でも同時に編集できてしまいます。両方で同じところを変えると、同期したときにアイテムが2つになったり、消したアイテムが戻ったりします
+            この操作を選んだときだけ、再接続後に両方の変更をまとめます。同じ項目を別々に変更すると、複製されたり削除した項目が戻ったりすることがあります
             """
         }
         if preview?.heldByOther != true || DebugCloudSync.shared.message != nil {
@@ -569,9 +561,6 @@ private struct CloudBrowser: View {
                     .environmentObject(library.navigation)
             } else if failed {
                 ContentUnavailableView("パックを表示できません", systemImage: "icloud.slash")
-            } else if refresh != nil && DebugCloudSync.shared.busy {
-                // 同期中の進捗表示は親画面の遅延表示に一本化する
-                Color.clear.frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             }

@@ -1,5 +1,5 @@
 #if DEBUG
-// オフライン編集だけに使う三者比較を、通信や実データなしで検証する
+// 手動オフライン編集中の三者比較を、通信や実データなしで検証する
 import Foundation
 import Testing
 @testable import Packlin
@@ -42,6 +42,45 @@ struct DebugCloudMergeTests {
                 #expect(try DebugCloudMerge(base: base, local: other, cloud: removed).snapshot == expected)
             }
         }
+    }
+
+    // オフライン編集中に別端末が名前だけを変更しても、端末側の数量を巻き戻さない
+    @Test("編集権の再取得時に未送信の数量と他端末の変更を両方残す")
+    func unsentQuantity() throws {
+        let base = data([item()])
+        let local = data([item(need: 3)])
+        let cloud = data([item(name: "長袖")])
+        let result = try DebugCloudMerge(base: base, local: local, cloud: cloud)
+        #expect(result.snapshot == data([item(name: "長袖", need: 3)]))
+        // 空の状態から同じIDのパックを追加した場合は双方を残す
+        let legacy = try DebugCloudMerge(base: Snapshot(packs: []), local: local, cloud: cloud)
+        #expect(legacy.keptBoth)
+        #expect(legacy.snapshot.packs.flatMap(\.groups).flatMap(\.items).map(\.need).sorted() == [1, 3])
+        try legacy.snapshot.validateCloudIDs()
+    }
+
+    // 送信に失敗してから両端末でさらに編集しても、反映した変更を二重に複製しない
+    @MainActor
+    @Test("マージ送信待ちから復帰し、他端末の再編集と端末の追加入力を残す")
+    func retryAfterMergeFailure() throws {
+        typealias Work = DebugCloudSync.OfflineWork
+        let original = data([item()])
+        let server = data([item(name: "長袖")])
+        let installed = data([item(name: "長袖", need: 3)])
+        let local = data([item(name: "長袖", need: 5)])
+        let remote = data([item(name: "半袖")])
+        let work = Work(account: "A", base: original, installed: installed, server: server, applied: true)
+        let restored = try JSONDecoder().decode(Work.self, from: JSONEncoder().encode(work))
+        #expect(restored.base == original)
+        let base = restored.comparisonBase(local: local, cloud: remote)
+        #expect(base == server)
+        let merged = try DebugCloudMerge(base: base, local: local, cloud: remote)
+        #expect(merged.snapshot == data([item(name: "半袖", need: 5)]))
+        #expect(!merged.keptBoth)
+        // 送信だけ成功していた場合は、端末で追加した数量をそのまま採用する
+        let acknowledged = restored.comparisonBase(local: local, cloud: installed)
+        #expect(acknowledged == installed)
+        #expect(try DebugCloudMerge(base: acknowledged, local: local, cloud: installed).snapshot == local)
     }
 
     @Test("必要数の競合は別IDで両方残す")

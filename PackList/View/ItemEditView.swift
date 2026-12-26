@@ -570,7 +570,7 @@ struct ItemEditView: View {
             waitingForCloudResume = true
         }
         // 同じ画面で編集できるようになったら、新しいUndoの記録を始める
-        .onChange(of: waitingForCloudResume && !DebugCloudSync.shared.locked && !DebugCloudSync.shared.editorSuspended) { _, ready in
+        .onChange(of: waitingForCloudResume && !DebugCloudSync.shared.blocksEditing) { _, ready in
             guard ready else { return }
             waitingForCloudResume = false
             guard !navigationStore.path.isEmpty, item.modelContext != nil, !item.isDeleted else { return }
@@ -2083,7 +2083,7 @@ private struct QuantityStepButtons: View {
         }
 #if DEBUG
         // 画面を残して同期するときも、長押しによる連続変更を保存前に止める
-        .onReceive(NotificationCenter.default.publisher(for: DebugCloudSync.finishItemEdit)) { _ in
+        .onReceive(NotificationCenter.default.publisher(for: DebugCloudSync.stopRepeating)) { _ in
             stopRepeat()
         }
 #endif

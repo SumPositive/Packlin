@@ -1,6 +1,34 @@
 // 外部AIには短いJSONだけを渡し、端末のIDや進捗は公開しない
 import Foundation
 
+// 入力した依頼文だけを新規作成用とパックごとの修正用に分けて保持する
+struct ExternalRequestDraft {
+    private let defaults: UserDefaults
+    private let key: String
+    var text: String {
+        didSet {
+            if text.isEmpty {
+                defaults.removeObject(forKey: key)
+            } else {
+                defaults.set(text, forKey: key)
+            }
+        }
+    }
+
+    // パック削除時に対応する修正用の依頼文も消せるようキーを共通化する
+    private static func editKey(_ id: M1Pack.ID) -> String { "external.draft.edit." + id }
+
+    static func discardEdit(for id: M1Pack.ID, defaults: UserDefaults = .standard) {
+        defaults.removeObject(forKey: editKey(id))
+    }
+
+    init(packID: M1Pack.ID?, defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        key = packID.map { Self.editKey($0) } ?? "external.draft.create"
+        text = defaults.string(forKey: key) ?? ""
+    }
+}
+
 struct ExternalPack: Codable {
     struct Item: Codable {
         let name: String
@@ -19,9 +47,10 @@ struct ExternalPack: Codable {
     var requestID: UUID?
 
     enum Failure: LocalizedError {
-        case format, size, backup, reference
+        case format, size, backup, reference, prompt
         var errorDescription: String? {
             switch self {
+            case .prompt: String(localized: "external.help.paste")
             case .format: String(localized: "external.invalid")
             case .size: String(localized: "external.size")
             case .backup: String(localized: "external.backup")
@@ -48,21 +77,26 @@ struct ExternalPack: Codable {
         return String(decoding: data, as: UTF8.self)
     }
 
+    // 端末内モデルと外部AIで同じ連番を使い、メモや進捗を渡さない
+    static func revisionInput(_ source: PackJsonDTO, requestID: UUID? = nil) -> Self {
+        var rows: [Item] = []
+        for group in source.groups {
+            for item in group.items {
+                rows.append(Item(name: item.name, need: item.need, tags: item.tags,
+                                 weight: item.weight, ref: rows.count + 1, group: group.name))
+            }
+        }
+        return Self(name: source.name, items: rows, requestID: requestID)
+    }
+
     // コピーと共有で同じ依頼文を使用する。メモ・用意数・チェックは除外する
     static func prompt(request: String, source: PackJsonDTO?, requestID: UUID? = nil) throws -> String {
         var lines = [String(localized: "external.instructions"), exampleJSON]
         if let source {
             guard let requestID else { throw Failure.reference }
-            var rows: [Item] = []
-            for group in source.groups {
-                for item in group.items {
-                    rows.append(Item(name: item.name, need: item.need, tags: item.tags,
-                                     weight: item.weight, ref: rows.count + 1, group: group.name))
-                }
-            }
             let encoder = JSONEncoder()
             encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
-            let data = try encoder.encode(Self(name: source.name, items: rows, requestID: requestID))
+            let data = try encoder.encode(revisionInput(source, requestID: requestID))
             lines.append(String(localized: "external.revise.instructions"))
             lines.append(String(decoding: data, as: UTF8.self))
         }
@@ -101,6 +135,10 @@ struct ExternalPack: Codable {
     static func preview(_ text: String, source: PackJsonDTO? = nil, requestID: UUID? = nil) throws -> Preview {
         // コードフェンスや回答の前後の説明は除き、複数のJSONは拒否する
         guard text.utf8.count <= maxBytes else { throw Failure.size }
+        // 回答の代わりに依頼文を貼り付けても、見本のJSONを取り込まない
+        guard !text.hasPrefix(String(localized: "external.instructions") + "\n\n" + exampleJSON) else {
+            throw Failure.prompt
+        }
         guard let start = text.firstIndex(of: "{"), let end = text.lastIndex(of: "}"), start < end else {
             throw Failure.format
         }
@@ -128,6 +166,32 @@ struct ExternalPack: Codable {
             guard let requestID, response.requestID == requestID else { throw Failure.reference }
         }
         return try response.convert(source)
+    }
+
+    // 端末内の回答は変更分だけを反映する。回答にない元の項目も残す
+    func localPreview(source: PackJsonDTO?, removing: [Int] = []) throws -> Preview {
+        guard let source else {
+            guard !items.isEmpty, removing.isEmpty, items.allSatisfy({ $0.ref == nil }) else { throw Failure.format }
+            return try convert(nil)
+        }
+        var original = Self.revisionInput(source).items
+        var additions: [Item] = []
+        var used = Set<Int>()
+        for ref in removing {
+            guard 1 <= ref, ref <= original.count, used.insert(ref).inserted else { throw Failure.reference }
+        }
+        for item in items {
+            guard let ref = item.ref else {
+                additions.append(item)
+                continue
+            }
+            guard 1 <= ref, ref <= original.count, used.insert(ref).inserted else { throw Failure.reference }
+            original[ref - 1] = item
+        }
+        // 削除対象は番号でまとめて除き、残りの順序と元の連番を保つ
+        let deleted = Set(removing)
+        original.removeAll { deleted.contains($0.ref ?? 0) }
+        return try Self(name: name, items: original + additions).convert(source)
     }
 
     // 元のグループ構成と進捗は端末上のデータから復元する

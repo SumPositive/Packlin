@@ -273,6 +273,8 @@ private struct PackDeletionAlert: ViewModifier {
         // 配下のグループとアイテムもまとめて復元できるようにする
         let undoManager = context.undoManager
         undoManager?.groupingBegin()
+        // 削除後に開けなくなる修正用の依頼文を端末に残さない
+        ExternalRequestDraft.discardEdit(for: pack.id)
         pack.delete()
         undoManager?.groupingEnd()
         ToastCenter.shared.show(.deleted(name: name, placeholder: "new.pack"))

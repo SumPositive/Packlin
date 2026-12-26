@@ -8,6 +8,92 @@ import Testing
 
 @MainActor
 struct DebugCloudSyncTests {
+    // 保存結果の応答を失い、再送中に最初の保存が確定しても追加入力を送信できる
+    @Test("自端末が送信した一覧に限り新しい変更タグを受け入れる")
+    func confirmLostResponse() throws {
+        typealias Session = DebugCloudSync.Session
+        var state = Session(account: "A", owner: "phone", changeTag: "1")
+        let first = Data("pack-3".utf8)
+        let retry = Data("pack-5".utf8)
+        state.trackWrite(first)
+        state.trackWrite(retry)
+        let data = try JSONEncoder().encode(state)
+        let restored = try JSONDecoder().decode(Session.self, from: data)
+        for manifest in [first, retry] {
+            let confirmed = try #require(restored.confirmedWrite(account: "A", owner: "phone", tag: "2", manifest: manifest))
+            #expect(confirmed.permitsWrite(account: "A", owner: "phone", tag: "2"))
+            #expect(confirmed.sentDigests == nil)
+            #expect(confirmed.manualWorkID == nil)
+        }
+        #expect(restored.confirmedWrite(account: "B", owner: "phone", tag: "2", manifest: first) == nil)
+        #expect(restored.confirmedWrite(account: "A", owner: "tablet", tag: "2", manifest: first) == nil)
+        #expect(restored.confirmedWrite(account: "A", owner: "", tag: "2", manifest: first) == nil)
+        #expect(restored.confirmedWrite(account: "A", owner: "phone", tag: "1", manifest: first) == nil)
+        #expect(restored.confirmedWrite(account: "A", owner: "phone", tag: "2", manifest: nil) == nil)
+        #expect(restored.confirmedWrite(account: "A", owner: "phone", tag: "2", manifest: Data()) == nil)
+    }
+
+    // 明示的に開始したオフライン編集だけが再起動後もマージ対象になる
+    @Test("手動オフライン編集と通常の復帰を区別する")
+    func manualOfflineOnly() throws {
+        typealias Session = DebugCloudSync.Session
+        let id = UUID()
+        let manual = Session(account: "A", owner: "", changeTag: "1", offlineID: id)
+        let data = try JSONEncoder().encode(manual)
+        let restored = try JSONDecoder().decode(Session.self, from: data)
+        #expect(restored.manualWorkID == id)
+        #expect(!restored.permitsWrite(account: "A", owner: "", tag: "1"))
+        let editing = Session(account: "A", owner: "phone", changeTag: "1")
+        let released = Session(account: "A", owner: "", changeTag: "2")
+        let checking = Session(account: "A", owner: "phone", changeTag: "1", checkingRelease: true)
+        for state in [editing, released, checking, editing.readOnly()] {
+            #expect(state.manualWorkID == nil)
+        }
+        #expect(editing.readOnly().hasLocalWork)
+        #expect(!editing.readOnly().permitsWrite(account: "A", owner: "phone", tag: "1"))
+    }
+
+    // 旧版の自動復帰や保存結果の確認待ちでは比較元があってもマージしない
+    @Test("旧版の作業ファイルを手動編集と誤認しない")
+    func legacySessions() throws {
+        typealias Session = DebugCloudSync.Session
+        let id = UUID()
+        let manual = #"{"account":"A","owner":"","changeTag":"1","offlineID":"\#(id.uuidString)"}"#
+        let restored = try JSONDecoder().decode(Session.self, from: Data(manual.utf8))
+        #expect(restored.manualWorkID == id)
+        let automatic = Session(account: "A", owner: "", changeTag: "1", offlineID: id, automaticResume: true)
+        let parked = Session(account: "A", owner: "", changeTag: "1", offlineID: id, parked: true)
+        let pending = Session(account: "A", owner: "", changeTag: "1", offlineID: id, pendingID: UUID())
+        let recovery = Session(account: "A", owner: "", changeTag: "1", offlineID: id, recovery: "uncertain")
+        for state in [automatic, parked, pending, recovery] {
+            #expect(state.manualWorkID == nil)
+            #expect(state.hasLocalWork)
+        }
+    }
+
+    // 端末内の一時ストアで新規作成と修正の復帰条件を確認する
+    @Test("AIの修正待ちは同期後も同じ内容のパックにだけ戻す")
+    func resumeAIRequest() throws {
+        let store = try container()
+        let context = store.mainContext
+        let create = ExternalPackInbox.SuspendedRequest(packID: nil, source: nil, requestID: nil)
+        let newTarget = try create.resolve(in: context)
+        #expect(newTarget == nil)
+        let pack = M1Pack(name: "沖縄旅行")
+        context.insert(pack)
+        try context.save()
+        let pending = ExternalPackInbox.SuspendedRequest(packID: pack.id, source: pack.exportRepresentation(),
+                                                         requestID: UUID())
+        let target = try pending.resolve(in: context)
+        #expect(target === pack)
+        pack.name = "変更後"
+        try context.save()
+        #expect(throws: ExternalPack.Failure.reference) { _ = try pending.resolve(in: context) }
+        context.delete(pack)
+        try context.save()
+        #expect(throws: ExternalPack.Failure.reference) { _ = try pending.resolve(in: context) }
+    }
+
     // 同期後に一覧へ戻すときは古い参照も消す
     @Test("同期データの置き換えで画面と絞り込みをリセットする")
     func resetAfterCloudReplacement() {

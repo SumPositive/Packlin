@@ -24,7 +24,8 @@ struct AppMain: App {
 
     @Environment(\.scenePhase) private var scenePhase
     // 外部AIから受け取ったファイルをプレビューへ渡す
-    @StateObject private var externalInbox = ExternalPackInbox()
+    // ショートカットからの起動時も回答の受け取り口を共有する
+    @StateObject private var externalInbox = ExternalPackInbox.shared
     @StateObject private var navigationStore = NavigationStore()
     /// 公開パックで使うユーザーID。アプリ全体で共有するためStateObject化
     @StateObject private var userIdStore: UserIdStore
@@ -158,6 +159,7 @@ struct AppMain: App {
                         PackNavigationView()
                     }
                     .onAppear {
+                        PacklinAIRequest.removeExpired()
                         // ModelContextにHistoryServiceを接続してUndo/Redoを反映させる
                         let context = container.mainContext
                         if let existing = context.undoManager as? UndoStackManager {
