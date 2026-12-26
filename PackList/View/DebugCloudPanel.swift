@@ -17,7 +17,8 @@ struct DebugCloudGate: ViewModifier {
 
     func body(content: Content) -> some View {
         Group {
-            if sync.locked && !sync.editorSuspended {
+            // 起動時の確認が終わってから閲覧専用に切り替える
+            if sync.showsReadOnly {
                 // 未取得でも同期パネルへ遷移せず、端末内のコピーで再試行できるようにする
                 CloudBrowser(preview: sync.preview, refresh: refresh)
                     .id(sync.preview?.tag)

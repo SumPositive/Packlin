@@ -250,14 +250,18 @@ final class DebugCloudSync {
     @ObservationIgnored private var monitor: NWPathMonitor?
     // 画面はアプリの実行中だけ保持し、端末やiCloudには記録しない
     private(set) var editorSuspended = false
+    // 前回の編集権の状態だけで起動直後に「見るだけ」を表示しない
+    private var awaitingInitialCheck = false
     private var preparingRelease = false
     var locked: Bool { premium && (preparingRelease || (!offlineEditing && session?.owner.isEmpty == true) || session?.checkingRelease == true) }
-    var blocksImports: Bool { locked || switching || replacing }
+    var showsReadOnly: Bool { locked && !editorSuspended && !awaitingInitialCheck }
+    var blocksImports: Bool { locked || switching || replacing || (premium && awaitingInitialCheck) }
     var blocksEditing: Bool { blocksImports || editorSuspended }
 
     private init() {
         if let key = Self.sessionKey, let data = UserDefaults.standard.data(forKey: key) {
             session = try? JSONDecoder().decode(Session.self, from: data)
+            awaitingInitialCheck = session != nil
         }
         loadBackups()
     }
@@ -332,6 +336,7 @@ final class DebugCloudSync {
         delay?.cancel()
         releaseFailed = false
         editorSuspended = false
+        awaitingInitialCheck = false
         notice = nil
         monitor?.cancel()
         monitor = nil
@@ -585,6 +590,10 @@ final class DebugCloudSync {
             if (action == .release || action == .stop) && editing && !offlineEditing && message != nil { releaseFailed = true }
             // 編集権を取れなかった場合は従来の閲覧専用画面に切り替える
             preparingRelease = false
+            // 再確認やバックグラウンド移行を挟んでも、最初の確認結果が出るまで一覧を保つ
+            if action == .resume && !inBackground && nextPhaseAction == nil {
+                awaitingInitialCheck = false
+            }
             if action == .resume || !locked { editorSuspended = false }
             switching = false
             busy = false
