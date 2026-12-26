@@ -296,20 +296,24 @@ final class DebugCloudSync {
         }
     }
 
-    // 反映直後に終了しても、同じ競合を二重に複製しないための記録
+    // 端末は送信成功まで変更しない。送信前の版と入力だけで再試行を判定する
     struct OfflineWork: Codable {
         let account: String
-        let base: Snapshot
-        var installed: Snapshot?
-        var server: Snapshot?
+        var base: Snapshot
+        var sentTag: String?
+        var sentLocal: Snapshot?
         var keptBoth = false
-        // 旧版の反映予定と区別し、反映後に追加編集しても比較元を巻き戻さない
-        var applied: Bool? = nil
+        // 旧版で端末に反映済みの作業は送信結果を判別できない
+        var installed: Snapshot?
 
-        func comparisonBase(local: Snapshot, cloud: Snapshot) -> Snapshot {
-            if applied == true && installed == cloud { return cloud }
-            if applied == true || installed == local { return server ?? base }
-            return base
+        // 同じ版なら元の比較元から再試行し、自端末の取得が確定したら追加入力だけを扱う
+        func comparisonBase(tag: String, owner: String, pending: String?) -> Snapshot? {
+            guard installed == nil else { return nil }
+            guard let sentTag else { return base }
+            guard let sentLocal else { return nil }
+            if sentTag == tag { return base }
+            guard !owner.isEmpty, owner == pending else { return nil }
+            return sentLocal
         }
 
         static func url(_ id: UUID) -> URL {
@@ -469,6 +473,8 @@ final class DebugCloudSync {
             record["manifest"] = manifest as NSData
             obsolete = plan.removed
         }
+        // 内容の送信が不要でも編集権の変更前に端末を再確認する
+        if snapshot == nil { try verify?() }
         if snapshot == nil, record["version"] as? String == "3" {
             record["version"] = "4" as CKRecordValue
         }
@@ -779,7 +785,7 @@ final class DebugCloudSync {
 
             // 通常の復帰はiCloudを採用し、手動のオフライン編集だけ三者比較する
             let workID = session?.manualWorkID
-            let conflict = session?.hasLocalWork == true && workID == nil
+            var conflict = session?.hasLocalWork == true && workID == nil
             if workID != nil || local != snapshot {
                 replacing = true
                 NotificationCenter.default.post(name: Self.finishItemEdit, object: context)
@@ -788,7 +794,9 @@ final class DebugCloudSync {
             if context.hasChanges { try context.save() }
             let before = try history.cloudSnapshot(context)
             var target = snapshot
-            var checkpoint: OfflineWork?
+            var original: OfflineWork?
+            var retryBase: Snapshot?
+            var keptBoth = false
             if let workID {
                 // 比較元が欠落・破損した場合は端末を退避し、通常の再取得へ戻す
                 let work: OfflineWork
@@ -796,7 +804,7 @@ final class DebugCloudSync {
                     work = try JSONDecoder().decode(OfflineWork.self, from: Data(contentsOf: OfflineWork.url(workID)))
                     try work.base.validateCloudIDs()
                     try work.installed?.validateCloudIDs()
-                    try work.server?.validateCloudIDs()
+                    try work.sentLocal?.validateCloudIDs()
                 } catch {
                     let detail = error as NSError
                     guard error is DecodingError || error is DebugCloudError ||
@@ -807,15 +815,19 @@ final class DebugCloudSync {
                     throw DebugCloudError.invalid
                 }
                 guard work.account == account else { throw DebugCloudError.account }
-                // 反映済みなら直前に取り込んだiCloudの内容から再開する
-                let base = work.comparisonBase(local: before, cloud: snapshot)
-                let merge = try await Task.detached(priority: .utility) {
-                    try DebugCloudMerge(base: base, local: before, cloud: snapshot)
-                }.value
-                target = merge.snapshot
-                // 最初の比較元は送信が確定するまで残す
-                checkpoint = OfflineWork(account: account, base: work.base, installed: target, server: snapshot,
-                                         keptBoth: merge.keptBoth || work.keptBoth, applied: true)
+                original = work
+                if let base = work.comparisonBase(tag: tag, owner: owner, pending: pendingClaim) {
+                    // 上の版まで保存済みなら、次の再送も同じ基準から計算する
+                    retryBase = base
+                    let merge = try await Task.detached(priority: .utility) {
+                        try DebugCloudMerge(base: base, local: before, cloud: snapshot)
+                    }.value
+                    target = merge.snapshot
+                    keptBoth = merge.keptBoth || work.keptBoth
+                } else {
+                    // 応答不明のまま他端末が更新した場合は古い差分を再送しない
+                    conflict = true
+                }
             }
             guard !inBackground || action == .release else { return }
             guard try history.cloudSnapshot(context) == before else { throw DebugCloudError.localChange }
@@ -824,43 +836,50 @@ final class DebugCloudSync {
                 stage = "端末のバックアップ"
                 try backupLocal(context)
             }
+            // 編集権と一覧を同時に確定する。取得済みの自端末の編集権は維持する
+            let previousClaim = pendingClaim
             let newOwner = (owner.isEmpty || action.isTakeover) ? UUID().uuidString : owner
-            let migration = version == "1" || version == "2" ? snapshot : nil
-            let saved = try await commit(record, snapshot: migration, owner: newOwner, account: account)
+            let upload = target != snapshot || version == "1" || version == "2"
+            let saved: CKRecord
             do {
-                stage = "端末への反映"
+                saved = try await commit(record, snapshot: upload ? target : nil, owner: newOwner, account: account) {
+                    guard try history.cloudSnapshot(context) == before else { throw DebugCloudError.localChange }
+                    if let workID, var work = original {
+                        if let retryBase { work.base = retryBase }
+                        work.sentTag = tag
+                        // iCloud優先と判定済みなら、中断後も古い入力を再送しない
+                        work.sentLocal = conflict ? nil : before
+                        work.keptBoth = keptBoth
+                        try work.save(workID)
+                    }
+                }
+            } catch let error as CKError where error.code == .serverRecordChanged {
+                // 拒否が確定した要求は送信前の状態に戻して再比較する
+                pendingClaim = previousClaim
+                if let workID, let original { try original.save(workID) }
+                throw error
+            }
+            // iCloudの保存後にだけ端末に反映し、完了まで手動編集の比較元を残す
+            stage = "端末への反映"
+            do {
                 guard premium, try history.cloudSnapshot(context) == before else { throw DebugCloudError.localChange }
                 if target != before {
                     try history.installCloudSnapshot(target, in: context)
                     navigation?.resetAfterCloudReplacement()
                 }
-                // 編集権の取得だけでは同期を完了しない。送信失敗時は手動編集のまま再試行する
-                var confirmed = saved
-                if let checkpoint, let workID, target != snapshot {
-                    try checkpoint.save(workID)
-                    confirmed = try await commit(saved, snapshot: target, owner: newOwner, account: account) {
-                        guard try history.cloudSnapshot(context) == target else { throw DebugCloudError.localChange }
-                    }
-                }
-                // 送信不要の場合も、取得時に確認したiCloudの内容と一致している
-                try remember(confirmed, account: account, owner: newOwner, snapshot: target)
+                try remember(saved, account: account, owner: newOwner, snapshot: target)
             } catch {
-                // 端末への反映やiCloudへの送信が失敗しても、比較元と編集権の識別子を残す
-                pendingClaim = newOwner
-                if workID == nil {
-                    session = session?.readOnly() ?? Session(account: account, owner: "", changeTag: tag)
-                }
+                // 初回取得でも、取得済みの編集権を次回の確認で解放できるようにする
+                if session == nil { session = Session(account: account, owner: "", changeTag: tag) }
                 throw error
             }
+            if conflict && target != before { notice = .cloud }
             if let workID {
-                // 反映と送信が両方完了してから比較元を削除する
                 try? FileManager.default.removeItem(at: OfflineWork.url(workID))
-                if checkpoint?.keptBoth == true { notice = .keptBoth }
+                if keptBoth { notice = .keptBoth }
                 if action == .release {
                     try await perform(.release, context: context, history: history)
                 }
-            } else if conflict && target != before {
-                notice = .cloud
             }
             return
         }

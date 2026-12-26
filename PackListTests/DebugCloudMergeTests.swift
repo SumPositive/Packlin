@@ -59,28 +59,43 @@ struct DebugCloudMergeTests {
         try legacy.snapshot.validateCloudIDs()
     }
 
-    // 送信に失敗してから両端末でさらに編集しても、反映した変更を二重に複製しない
+    // 送信前の版が変わらなければ、手元の追加入力を含めて再計算する
     @MainActor
-    @Test("マージ送信待ちから復帰し、他端末の再編集と端末の追加入力を残す")
+    @Test("手動マージの失敗と応答だけの消失を区別する")
     func retryAfterMergeFailure() throws {
         typealias Work = DebugCloudSync.OfflineWork
         let original = data([item()])
-        let server = data([item(name: "長袖")])
-        let installed = data([item(name: "長袖", need: 3)])
-        let local = data([item(name: "長袖", need: 5)])
-        let remote = data([item(name: "半袖")])
-        let work = Work(account: "A", base: original, installed: installed, server: server, applied: true)
+        let sent = data([item(need: 3)])
+        let local = data([item(need: 5)])
+        let cloud = data([item(name: "長袖", need: 3)])
+        let work = Work(account: "A", base: original, sentTag: "1", sentLocal: sent)
         let restored = try JSONDecoder().decode(Work.self, from: JSONEncoder().encode(work))
-        #expect(restored.base == original)
-        let base = restored.comparisonBase(local: local, cloud: remote)
-        #expect(base == server)
-        let merged = try DebugCloudMerge(base: base, local: local, cloud: remote)
-        #expect(merged.snapshot == data([item(name: "半袖", need: 5)]))
+        #expect(restored.comparisonBase(tag: "1", owner: "", pending: "mine") == original)
+        let base = try #require(restored.comparisonBase(tag: "2", owner: "mine", pending: "mine"))
+        #expect(base == sent)
+        let merged = try DebugCloudMerge(base: base, local: local, cloud: cloud)
+        #expect(merged.snapshot == data([item(name: "長袖", need: 5)]))
         #expect(!merged.keptBoth)
-        // 送信だけ成功していた場合は、端末で追加した数量をそのまま採用する
-        let acknowledged = restored.comparisonBase(local: local, cloud: installed)
-        #expect(acknowledged == installed)
-        #expect(try DebugCloudMerge(base: acknowledged, local: local, cloud: installed).snapshot == local)
+    }
+
+    // 他端末が必要数を元に戻した場合、古い比較元で再送しない
+    @MainActor
+    @Test("応答不明のまま編集権が移った場合は端末版を退避してiCloudを採用する")
+    func handoffAfterUnknownMerge() {
+        typealias Work = DebugCloudSync.OfflineWork
+        let original = data([item()])
+        let local = data([item(need: 3)])
+        var work = Work(account: "A", base: original)
+        #expect(work.comparisonBase(tag: "1", owner: "", pending: nil) == original)
+        work.sentTag = "1"
+        work.sentLocal = local
+        #expect(work.comparisonBase(tag: "2", owner: "other", pending: "mine") == nil)
+        #expect(work.comparisonBase(tag: "3", owner: "", pending: "mine") == nil)
+        #expect(work.comparisonBase(tag: "3", owner: "mine", pending: nil) == nil)
+        work.sentLocal = nil
+        #expect(work.comparisonBase(tag: "1", owner: "", pending: nil) == nil)
+        let legacy = Work(account: "A", base: original, installed: local)
+        #expect(legacy.comparisonBase(tag: "2", owner: "", pending: nil) == nil)
     }
 
     @Test("必要数の競合は別IDで両方残す")

@@ -161,7 +161,8 @@ struct DebugCloudPanel: View {
             ], systemImage: "icloud.slash"),
             HelpTextSection(title: "通信できないときに編集すると", paragraphs: [
                 "「オフラインで編集を始める」を選んだ場合だけ、通信が戻り編集権を取得したときに、この端末とiCloudの変更を自動でまとめます",
-                "同じ項目を別々の内容に変更すると、両方を残すためにアイテムやパックが複製されることがあります。削除と編集が重なると、編集した内容が残ります"
+                "同じ項目を別々の内容に変更すると、両方を残すためにアイテムやパックが複製されることがあります。削除と編集が重なると、編集した内容が残ります",
+                "保存結果が分からないまま別の端末に切り替わった場合は、この端末の内容をバックアップしてiCloudの内容を優先します"
             ], systemImage: "exclamationmark.triangle"),
             HelpTextSection(title: "バックアップのすすめ", paragraphs: [
                 "iCloud同期では、うっかり消したパックは他の端末からも消えます",
