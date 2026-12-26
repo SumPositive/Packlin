@@ -26,7 +26,7 @@ enum DebugCloudError: LocalizedError {
             "この端末の「設定」でApple Accountにサインインし、iCloudを有効にしてください"
             #endif
         case .restricted: "この端末ではiCloudの利用が制限されています。端末の利用制限を確認してください"
-        case .temporarilyUnavailable: "現在iCloudを利用できません。しばらくしてからもう一度お試しください"
+        case .temporarilyUnavailable: "現在iCloudを利用できません。端末の「設定」でApple Accountの確認を求められていないか確かめ、しばらくしてからもう一度お試しください"
         case .unavailable: "iCloudの状態を確認できません。通信状態を確認してもう一度お試しください"
         case .account: "iCloudアカウントが変わりました。元のアカウントに戻すか、同期を解除してください"
         case .premium: "プレミアムで利用できます"
@@ -290,6 +290,14 @@ final class DebugCloudSync {
         lastSnapshot = nil
         lastSaved = nil
         message = nil
+    }
+
+    // iCloudに届かず解除できない場合も、端末内の利用へ戻せるようにする
+    // 残った編集ロックは、再び同期するときにこの端末から強行せずに取り戻せる
+    func abandon() {
+        guard !busy, editing, !offlineEditing else { return }
+        if let owner = session?.owner, !owner.isEmpty { pendingClaim = owner }
+        disconnect()
     }
 
     private var archiveFolder: URL {

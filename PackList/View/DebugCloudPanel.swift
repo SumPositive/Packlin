@@ -50,20 +50,14 @@ struct DebugCloudGate: ViewModifier {
                     }
             } else {
                 // 編集権の確認中は一覧を作り直さず、スクロール位置や絞り込みを保つ
-                content
+                VStack(spacing: 0) {
+                    // プレミアム限定のため広告バナーは出ない。画面の一番上に並べる
+                    if sync.offlineEditing { offlineHeader }
+                    content
+                }
                     .disabled(sync.locked || sync.applyingMerge)
                     .allowsHitTesting(!sync.locked && !sync.applyingMerge)
                     .accessibilityHidden(sync.locked || sync.applyingMerge)
-                    .safeAreaInset(edge: .top, spacing: 0) {
-                        // 編集権のない端末内だけの変更を通常の同期と区別する
-                        if sync.offlineEditing {
-                            Label("この端末で編集中・同期待ち", systemImage: "icloud.slash")
-                                .font(.caption.bold())
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 5)
-                                .background(Color.orange.opacity(0.18))
-                        }
-                    }
                     .overlay {
                         if showsChecking && checking { checkingCloud }
                     }
@@ -129,6 +123,22 @@ struct DebugCloudGate: ViewModifier {
             .padding()
             .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
     }
+
+    // 編集権のない端末内だけの変更を、「見るだけ」と同じ大きさのヘッダーで区別する
+    private var offlineHeader: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Label("オフライン編集中・同期待ち", systemImage: "icloud.slash")
+                    .font(.subheadline.bold())
+                Text("通信が戻ると自動で同期します")
+                    .font(.caption)
+            }
+            Spacer(minLength: 4)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
+        .background(Color.orange.opacity(0.18))
+    }
 }
 
 struct DebugCloudPanel: View {
@@ -159,7 +169,11 @@ struct DebugCloudPanel: View {
             HelpTextSection(title: "オフラインで編集を始める", paragraphs: [
                 "通信できないときは、この端末に保存されたパックで編集を始められます。他端末での編集は止められません",
                 "通信が戻り、他端末の編集が終わると、両方の変更を自動でまとめます。削除と編集が重なった場合は、編集した内容を残します"
-            ], systemImage: "arrow.triangle.2.circlepath")
+            ], systemImage: "arrow.triangle.2.circlepath"),
+            HelpTextSection(title: "バックアップのすすめ", paragraphs: [
+                "iCloud同期では、うっかり全部消した場合なども、その状態がほかの端末に反映されます",
+                "大きく変更する前や定期的に、「設定」→「全パックを書き出す（バックアップ）」でファイルに保存しておくと安心です"
+            ], systemImage: "externaldrive")
         ]), isPushed: true)
     }
 
@@ -168,11 +182,13 @@ struct DebugCloudPanel: View {
         case start = "この端末から同期を開始"
         case take = "この端末で編集する"
         case disconnect = "この端末の同期を解除"
+        case abandon = "保存せずに同期を解除"
         var id: String { rawValue }
         var detail: String {
             switch self {
             case .start: "この端末の全パックを自分のiCloudに保存します"
             case .take: "この端末のパックを退避し、iCloudの内容に置き換えます。編集中は他端末からの変更を防ぎます"
+            case .abandon: "iCloudに保存できないまま同期をやめます。この端末のパックはそのまま残りますが、未保存の変更はiCloudに送られません。他端末は「この端末で編集を強行する」で編集を再開できます"
             case .disconnect: "編集中の場合は保存してから編集ロックを解除します。同期をやめた後は、この端末のデータだけで編集を続けます"
             }
         }
@@ -183,7 +199,7 @@ struct DebugCloudPanel: View {
             if UsagePlanStore.shared.plan == .plus {
                 Section {
                     if sync.offlineEditing {
-                        Label("この端末で編集中・同期待ち", systemImage: "icloud.slash")
+                        Label("オフライン編集中・同期待ち", systemImage: "icloud.slash")
                     } else if sync.locked || sync.preview?.heldByOther == true {
                         Label("見るだけ", systemImage: "lock.fill")
                     } else if sync.editing {
@@ -287,6 +303,10 @@ struct DebugCloudPanel: View {
                 if sync.session != nil && !sync.offlineEditing {
                     Section {
                         Button(Request.disconnect.rawValue, role: .destructive) { confirmation = .disconnect }
+                        // 保存と解除に失敗した後だけ、iCloudを通さずに解除できる
+                        if sync.editing && sync.releaseFailed {
+                            Button(Request.abandon.rawValue, role: .destructive) { confirmation = .abandon }
+                        }
                     }
                 }
                 if !sync.backups.isEmpty {
@@ -334,6 +354,7 @@ struct DebugCloudPanel: View {
                       case .start: run(.start)
                       case .take: run(.take)
                       case .disconnect: run(.stop)
+                      case .abandon: sync.abandon()
                       }
                   }, secondaryButton: .cancel(Text("cancel")))
         }
@@ -446,23 +467,26 @@ private struct CloudBrowser: View {
         }
         return """
         **なぜ「見るだけ」なの？**
-        他端末でモチメモを使っているか、iCloudへの保存が終わっていません。編集できるのは1台ずつです
+        他の端末で編集中のためです。編集できるのは、いつも1台だけです
 
-        **通常との違い**
-        パックやアイテムはいつもどおり開けます。チェックや個数を変えても保存されず、「見るだけ」を終えると元に戻ります
+        **見るだけでできること**
+        いつも通りパックを開いたり、チェックしたりできます。ただし、変更は保存されません
 
         **この端末で編集するには**
-        他端末のモチメモを閉じます。自動保存が終わるまで数秒待ち、この端末の「更新」をタップします
+        1. 他の端末でモチメモを閉じます
+        2. この端末で「更新」をタップします
 
-        **他端末を操作できないとき**
-        「この端末で編集を強行する」をタップすると、iCloudに最後に保存された内容から編集できます。他端末の未同期の変更は引き継がれません
+        **他の端末を操作できないとき**
+        他の端末が手元にない、通信できない、故障したなどで閉じられないときは、下のボタンで強制的に編集を始められます
+
+        ご注意：他の端末でiCloudに保存されていなかった変更は失われます
         """
     }
 
     // 通常の画面ヘルプと同じ位置に説明用のアイコンを並べる
     private var browserHelpSections: [HelpTextSection] {
         var sections = HelpTextSection.parse(String(localized: browserHelp))
-        let icons = refresh == nil ? ["eye", "info.circle"] : ["lock", "eye", "arrow.clockwise", "exclamationmark.triangle"]
+        let icons = refresh == nil ? ["eye", "info.circle"] : ["eye", "info.circle", "arrow.clockwise", "exclamationmark.triangle"]
         for (index, icon) in zip(sections.indices, icons) {
             sections[index].systemImage = icon
         }
@@ -515,7 +539,7 @@ private struct CloudBrowser: View {
                     }
                     .font(.subheadline.bold())
                     // 閲覧の理由にかかわらず保存されないことを伝える
-                    Text("変更は保存されません")
+                    Text("変更しても保存されません")
                         .font(.caption)
                 }
                 Spacer(minLength: 4)
