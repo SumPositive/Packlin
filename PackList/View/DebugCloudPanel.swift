@@ -151,27 +151,28 @@ struct DebugCloudPanel: View {
     private var syncHelp: some View {
         ScreenHelpSheet(page: .sections("iCloud同期", [
             HelpTextSection(title: "1人で使う", paragraphs: [
-                "同じApple AccountでiCloudにサインインしたiPhoneやiPadを、1人で切り替えて使う機能です",
-                "複数端末での同時編集や、複数人での共同編集はできません"
+                "同じApple AccountでサインインしたiPhoneやiPadの間で、パックを同期します",
+                "1人で端末を切り替えて使うための機能です。同時に編集したり、複数人で共有したりはできません"
             ], systemImage: "person"),
             HelpTextSection(title: "交互に使う", paragraphs: [
-                "今使っている端末でアプリを閉じてから、他端末で開くと編集できます。同時に開くと、後から開いた端末は「見るだけ」になります"
+                "編集できるのは、いつも1台だけです",
+                "1. 今使っている端末でホーム画面に戻ります\n2. 別の端末でモチメモを開くと、そのまま編集できます",
+                "両方で開いたままにすると、後から開いた端末は「見るだけ」になります"
             ], systemImage: "arrow.left.arrow.right"),
             HelpTextSection(title: "見るだけ", paragraphs: [
-                "画面に赤い枠が表示されます。変更は保存されません",
-                "他端末のモチメモを閉じます。自動保存が終わるまで数秒待ち、この端末の「更新」をタップします",
+                "画面に赤い枠が出ている間は、変更しても保存されません",
+                "編集するには、他の端末でホーム画面に戻ってから、この端末で「更新」をタップします",
                 "同期の状態は「設定」→「iCloud同期」で確認できます"
             ], systemImage: "eye"),
             HelpTextSection(title: "編集中にオフラインになったら", paragraphs: [
-                "変更は元の端末に保存されます。iCloudへの保存が完了するまで、他端末は「見るだけ」になります",
-                "通信が戻ったら、元の端末でモチメモを開き、ホーム画面に戻ります"
+                "変更はこの端末に残ります。iCloudに保存されるまで、他の端末は「見るだけ」のままです",
+                "通信が戻ったら、この端末でモチメモを開いてからホーム画面に戻ると、iCloudに保存されます"
             ], systemImage: "icloud.slash"),
-            HelpTextSection(title: "オフラインで編集を始める", paragraphs: [
-                "通信できないときは、この端末に保存されたパックで編集を始められます。他端末での編集は止められません",
-                "通信が戻り、他端末の編集が終わると、両方の変更を自動でまとめます。削除と編集が重なった場合は、編集した内容を残します"
-            ], systemImage: "arrow.triangle.2.circlepath"),
+            HelpTextSection(title: "通信できないときに編集すると", paragraphs: [
+                "「オフラインで編集を始める」で編集すると、他の端末でも同時に編集できてしまいます。両方で同じところを変えると、同期したときにアイテムが2つになったり、消したアイテムが戻ったりします"
+            ], systemImage: "exclamationmark.triangle"),
             HelpTextSection(title: "バックアップのすすめ", paragraphs: [
-                "iCloud同期では、うっかり全部消した場合なども、その状態がほかの端末に反映されます",
+                "iCloud同期では、うっかり消したパックは他の端末からも消えます",
                 "大きく変更する前や定期的に、「設定」→「全パックを書き出す（バックアップ）」でファイルに保存しておくと安心です"
             ], systemImage: "externaldrive")
         ]), isPushed: true)
@@ -233,7 +234,7 @@ struct DebugCloudPanel: View {
                             CloudTakeoverButton(preview: preview, perform: run)
                         }
                         if sync.releaseFailed && !sync.offlineEditing {
-                            Text("保存完了を確認できなかったため、他端末は編集できません。「今すぐ同期」が完了したらホーム画面に戻ってください")
+                            Text("保存を確認できなかったため、他の端末では編集できません。「今すぐ同期」が終わったら、ホーム画面に戻ってください")
                                 .font(.subheadline)
                         }
                         if let date = sync.lastSaved {
@@ -254,7 +255,7 @@ struct DebugCloudPanel: View {
                     if sync.offlineEditing {
                         Text("通信が戻り、他端末の編集が終わると自動で同期します。同期が完了するまで、この端末の変更は他端末に反映されません")
                     } else if sync.editing && !sync.locked {
-                        Text("ホーム画面に戻ると自動保存し、保存後に他端末で編集できるようになります")
+                        Text("ホーム画面に戻ると自動で保存し、他の端末で編集できるようになります")
                     } else if !sync.locked && sync.preview?.heldByOther != true {
                         Text("1人で複数の端末を切り替えて使えます。編集は1台ずつです")
                     }
@@ -263,15 +264,15 @@ struct DebugCloudPanel: View {
                     Section {
                         // 遠隔では編集中と通信障害を判別できないため、両方を案内する
                         if preview.heldByOther {
-                            let device = preview.device.isEmpty ? "他端末" : preview.device
+                            let device = preview.device.isEmpty ? "他の端末" : preview.device
                             Label("別の端末でロック中", systemImage: "lock.fill").font(.headline)
-                            Text("「\(device)」で編集中か、最後の保存が完了していません。今は「見るだけ」です")
+                            Text("「\(device)」で編集中か、iCloudへの保存が終わっていません。今は「見るだけ」です")
                             VStack(alignment: .leading, spacing: 8) {
                                 Text("ロックを解除するには").font(.headline)
-                                Text("1. 「\(device)」をインターネットに接続し、モチメモを開きます")
-                                Text("2. ホーム画面に戻り、自動保存が終わるまで待ちます")
+                                Text("1. 「\(device)」を通信できる状態にして、モチメモを開きます")
+                                Text("2. 「\(device)」でホーム画面に戻ります")
                                 Text("3. この端末で下のボタンをタップします")
-                                Text("解除されない場合は、元の端末の「設定」→「iCloud同期」でエラーを確認してください")
+                                Text("解除されないときは、「\(device)」のモチメモで「設定」→「iCloud同期」を開き、エラーを確認してください")
                             }
                             .font(.subheadline)
                             Button(sync.locked ? "再確認して編集を再開" : "ロックを再確認") {
@@ -444,25 +445,27 @@ private struct CloudBrowser: View {
         if DebugCloudSync.shared.canStartOffline {
             return """
             **なぜ「見るだけ」なの？**
-            オフラインのため、他端末の状態を確認できません
+            通信できないため、他の端末で編集中かどうかを確認できません
 
-            **通常との違い**
-            「見るだけ」での変更は保存されません
+            **見るだけでできること**
+            いつも通りパックを開いたり、チェックしたりできます。ただし、変更は保存されません
 
             **この端末で編集するには**
-            通信が戻ったら「更新」をタップします
+            通信が戻ったら、この端末で「更新」をタップします
 
             **今すぐ編集したいとき**
-            この端末の保存内容で編集を始められます。通信が戻り、他端末の編集が終わると、両方の変更を自動でまとめます
+            下の「オフラインで編集を始める」で編集できます
+
+            ご注意：他の端末でも同時に編集できてしまいます。両方で同じところを変えると、同期したときにアイテムが2つになったり、消したアイテムが戻ったりします
             """
         }
         if preview?.heldByOther != true || DebugCloudSync.shared.message != nil {
             return """
             **見るだけ**
-            編集を始めるには「更新」をタップしてください。同期の状態は「設定」→「iCloud同期」で確認できます
+            編集を始めるには、この端末で「更新」をタップします。同期の状態は「設定」→「iCloud同期」で確認できます
 
-            **通常との違い**
-            「見るだけ」での変更は保存されません
+            **見るだけでできること**
+            いつも通りパックを開いたり、チェックしたりできます。ただし、変更は保存されません
             """
         }
         return """
@@ -473,11 +476,11 @@ private struct CloudBrowser: View {
         いつも通りパックを開いたり、チェックしたりできます。ただし、変更は保存されません
 
         **この端末で編集するには**
-        1. 他の端末でモチメモを閉じます
+        1. 他の端末でホーム画面に戻ります
         2. この端末で「更新」をタップします
 
         **他の端末を操作できないとき**
-        他の端末が手元にない、通信できない、故障したなどで閉じられないときは、下のボタンで強制的に編集を始められます
+        他の端末が手元にない、通信できない、故障したなどで操作できないときは、下のボタンで強制的に編集を始められます
 
         ご注意：他の端末でiCloudに保存されていなかった変更は失われます
         """
