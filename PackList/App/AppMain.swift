@@ -109,6 +109,10 @@ struct AppMain: App {
             }
         }
 
+        // ファイルアプリに公開する前の Documents の内容（旧版のデータベースなど）を見えない場所へ移す
+        // 移行処理より前に移し、移した先から旧データを読み込む
+        BackupFolder.hideLegacyDocuments()
+
         if let container = sharedModelContainer {
             // Migrate： V2-CoreData --> V3-SwiftData
             let migration = MigratingFromV2toV3().migrateIfNeeded(modelContainer: container)

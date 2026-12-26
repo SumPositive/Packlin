@@ -560,15 +560,20 @@ struct SettingView: View {
     }
 
     /// 全パックを1つのバックアップファイルに書き出す
+    /// ファイルアプリの「このiPhone内 → モチメモ → Backups」に保存するか、共有シートで渡す
     struct BackupExportView: View {
         @Environment(\.modelContext) private var modelContext
+        @State private var choosingDestination = false
         @State private var shareURL: URL?
         @State private var isPresentingShare = false
         @State private var errorAlert: String?
+        @State private var savedName: String?
         @State private var isExporting = false
 
         var body: some View {
-            Button(action: startExport) {
+            Button {
+                choosingDestination = true
+            } label: {
                 Label {
                     HStack(spacing: 8) {
                         Text(LocalizedStringKey(isExporting ? "exporting" : "export.all.packs.backup"))
@@ -587,11 +592,28 @@ struct SettingView: View {
             }
             .buttonStyle(.plain)
             .disabled(isExporting)
+            // 決まったフォルダに保存すれば、読み込むときに一覧から選べる
+            .confirmationDialog(Text("backup.destination.title"), isPresented: $choosingDestination,
+                                titleVisibility: .visible) {
+                Button("backup.save.to.folder") { startExport(sharing: false) }
+                Button("backup.share") { startExport(sharing: true) }
+                Button("cancel", role: .cancel) {}
+            } message: {
+                Text(String(format: String(localized: "backup.destination.message"), BackupFolder.locationDescription))
+            }
             .sheet(isPresented: $isPresentingShare, onDismiss: cleanupShareResource) {
                 if let shareURL {
                     ActivityView(activityItems: [shareURL])
                         .ignoresSafeArea()
                 }
+            }
+            .alert(String(localized: "backup.saved"), isPresented: Binding(
+                get: { savedName != nil },
+                set: { if !$0 { savedName = nil } }
+            )) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(verbatim: "\(BackupFolder.locationDescription)\n\(savedName ?? "")")
             }
             .alert(String(localized: "export.failed"), isPresented: Binding(
                 get: { errorAlert != nil },
@@ -603,11 +625,11 @@ struct SettingView: View {
             }
         }
 
-        private func startExport() {
+        private func startExport(sharing: Bool) {
             guard !isExporting else { return }
             isExporting = true
-            // バックアップ書き出しの利用頻度を集計する
-            GALogger.log(.feature_use(name: "backup_export", source: "settings", detail: "start"))
+            // バックアップ書き出しの利用頻度と保存先を集計する
+            GALogger.log(.feature_use(name: "backup_export", source: "settings", detail: sharing ? "share" : "folder"))
 
             Task {
                 do {
@@ -627,23 +649,17 @@ struct SettingView: View {
                         let encoder = JSONEncoder()
                         encoder.outputFormatting = [.prettyPrinted]
                         let data = try encoder.encode(backup)
-
-                        let formatter = DateFormatter()
-                        // ファイル名は端末の言語・暦設定に左右されず、西暦の数字で付ける
-                        formatter.locale = Locale(identifier: "en_US_POSIX")
-                        formatter.calendar = Calendar(identifier: .gregorian)
-                        formatter.dateFormat = "yyyyMMdd_HHmmss"
-                        let dateStr = formatter.string(from: Date())
-                        let url = FileManager.default.temporaryDirectory
-                            .appendingPathComponent("Backup_\(dateStr)")
-                            .appendingPathExtension(PACK_FILE_EXTENSION)
-                        try data.write(to: url, options: [.atomic])
-                        return url
+                        // 共有するときは一時ファイルにし、共有シートを閉じたら消す
+                        let folder = sharing ? FileManager.default.temporaryDirectory : BackupFolder.url
+                        return try BackupFolder.save(data, date: backup.exportedAt, in: folder)
                     }.value
 
-                    // メインアクターでシートを表示
-                    shareURL = fileURL
-                    isPresentingShare = true
+                    if sharing {
+                        shareURL = fileURL
+                        isPresentingShare = true
+                    } else {
+                        savedName = fileURL.lastPathComponent
+                    }
                 } catch {
                     // バックアップ書き出し失敗をAnalyticsへ送り、保存/共有問題の分析に使う
                     logError(error, domain: "settings_backup_export", message: "バックアップ書き出し失敗")
@@ -654,12 +670,146 @@ struct SettingView: View {
         }
 
         private func cleanupShareResource() {
-            guard let shareURL else {
-                shareURL = nil
-                return
-            }
+            guard let shareURL else { return }
             try? FileManager.default.removeItem(at: shareURL)
             self.shareURL = nil
+        }
+    }
+
+    /// Backups フォルダのファイルを新しい順に並べ、読み込むファイルを選ぶ
+    private struct BackupPickerView: View {
+        /// 選んだファイル。nil でほかの場所から選ぶ
+        let onSelect: (URL?) -> Void
+        @Environment(\.dismiss) private var dismiss
+        @State private var files: Result<[BackupFolder.File], Error> = .success([])
+        @State private var deleting: BackupFolder.File?
+        @State private var deleteError: String?
+
+        var body: some View {
+            NavigationStack {
+                List {
+                    Section {
+                        switch files {
+                        case .success(let list):
+                            if list.isEmpty {
+                                Text("backup.none").foregroundStyle(.secondary)
+                            }
+                            ForEach(list) { file in
+                                row(file, isLatest: file.id == list.first?.id)
+                            }
+                        case .failure(let error):
+                            Text(verbatim: error.localizedDescription).foregroundStyle(.secondary)
+                        }
+                    } header: {
+                        Text(verbatim: BackupFolder.locationDescription)
+                    }
+                    Section {
+                        // Backups 以外に置いたファイルや、共有で受け取ったファイルも選べる
+                        Button {
+                            onSelect(nil)
+                            dismiss()
+                        } label: {
+                            Label("backup.choose.other", systemImage: "folder")
+                        }
+                    }
+                }
+                .sheetContentBackground()
+                .navigationTitle(Text("backup.choose.title"))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        SheetCloseButton { dismiss() }
+                    }
+                }
+                .onAppear(perform: reload)
+                .alert(Text("backup.delete.confirm"), isPresented: Binding(
+                    get: { deleting != nil },
+                    set: { if !$0 { deleting = nil } }
+                ), presenting: deleting) { file in
+                    Button("delete", role: .destructive) { delete(file) }
+                    Button("cancel", role: .cancel) {}
+                } message: { file in
+                    Text(verbatim: file.name)
+                }
+                .alert(Text("backup.delete.failed"), isPresented: Binding(
+                    get: { deleteError != nil },
+                    set: { if !$0 { deleteError = nil } }
+                )) {
+                    Button("OK", role: .cancel) {}
+                } message: {
+                    Text(deleteError ?? "")
+                }
+            }
+        }
+
+        private func row(_ file: BackupFolder.File, isLatest: Bool) -> some View {
+            HStack(spacing: 8) {
+                selectButton(file, isLatest: isLatest)
+                // 最新のバックアップは誤って消さないよう、削除アイコンを置かない
+                if !isLatest {
+                    Button {
+                        deleting = file
+                    } label: {
+                        Image(systemName: "trash")
+                            .foregroundStyle(.red)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel(Text("delete"))
+                }
+            }
+        }
+
+        private func selectButton(_ file: BackupFolder.File, isLatest: Bool) -> some View {
+            Button {
+                onSelect(file.url)
+                dismiss()
+            } label: {
+                VStack(alignment: .leading, spacing: 3) {
+                    if let modified = file.modified {
+                        Text(modified.formatted(date: .numeric, time: .standard))
+                            .font(.body.weight(.medium))
+                            .monospacedDigit()
+                            // 削除アイコンがあっても改行せず、収まらなければ縮める
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                    }
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        if isLatest {
+                            Text("backup.latest")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.tint)
+                                .fixedSize()
+                        }
+                        Text(verbatim: file.name)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                            .truncationMode(.middle)
+                    }
+                }
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            // 同じ行の削除アイコンとタップを分ける
+            .buttonStyle(.borderless)
+            .foregroundStyle(.primary)
+        }
+
+        private func reload() {
+            files = Result { try BackupFolder.files() }
+        }
+
+        private func delete(_ file: BackupFolder.File) {
+            do {
+                try FileManager.default.removeItem(at: file.url)
+            } catch {
+                deleteError = error.localizedDescription
+            }
+            reload()
         }
     }
 
@@ -671,16 +821,28 @@ struct SettingView: View {
         @AppStorage(AppStorageKey.insertionPosition) private var insertionPosition: InsertionPosition = .default
         @State private var isPresentingImporter = false
         @State private var importAlert: ImportAlert?
+        @State private var isPresentingPicker = false
+        /// 一覧で選んだ操作。一覧を閉じてから実行する
+        @State private var pendingSelection: URL??
+        /// 上書きの確認に出すファイル
+        @State private var confirming: URL?
+        @AppStorage(AppStorageKey.fontScale) private var fontScale: FontScale = .default
 
         var body: some View {
             Button(action: {
-                isPresentingImporter = true
+                isPresentingPicker = true
                 GALogger.log(.feature_use(name: "pack_import", source: "settings", detail: "open"))
             }) {
                 Label {
-                    Text("import.pack.overwrites.existing")
-                        .font(.body.weight(.bold))
-                        .foregroundColor(.accentColor)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("backup.import.open")
+                            .font(.body.weight(.bold))
+                            .foregroundColor(.accentColor)
+                        // 全部を消してから入れ直すのではなく、パックごとに上書きと追加をする
+                        Text("backup.import.note")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
                 } icon: {
                     Image(systemName: "square.and.arrow.down")
                         .symbolRenderingMode(.hierarchical)
@@ -688,6 +850,12 @@ struct SettingView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .buttonStyle(.plain)
+            .sheet(isPresented: $isPresentingPicker, onDismiss: openPendingSelection) {
+                BackupPickerView { pendingSelection = .some($0) }
+                    .appFontScale(fontScale)
+                    .opaqueSheetBackground()
+                    .presentationDragIndicator(.visible)
+            }
             .fileImporter(
                 isPresented: $isPresentingImporter,
                 allowedContentTypes: [PACK_FILE_UTTYPE],
@@ -696,21 +864,22 @@ struct SettingView: View {
                 switch result {
                 case .success(let urls):
                     guard let url = urls.first else { return }
-                    let data: Data
-                    do {
-                        data = try readData(from: url)
-                    } catch {
-                        // 読み込み失敗をAnalyticsへ送り、ファイル読込問題の分析に使う
-                        logError(error, domain: "settings_import", message: "取り込み失敗")
-                        importAlert = .failure(message: error.localizedDescription)
-                        return
-                    }
-                    runImport(data: data)
+                    confirming = url
                 case .failure(let error):
                     // ファイル選択失敗をAnalyticsへ送り、DocumentPickerまわりの問題分析に使う
                     logError(error, domain: "settings_file_importer", message: "ファイル選択失敗")
                     importAlert = .failure(message: error.localizedDescription)
                 }
+            }
+            // 今のパックを上書きするため、どこから選んだファイルでも確認してから読み込む
+            .alert(Text("backup.import.confirm"), isPresented: Binding(
+                get: { confirming != nil },
+                set: { if !$0 { confirming = nil } }
+            ), presenting: confirming) { url in
+                Button("backup.import") { importFile(at: url) }
+                Button("cancel", role: .cancel) {}
+            } message: { url in
+                Text(String(format: String(localized: "backup.import.confirm.message"), url.lastPathComponent))
             }
             .alert(item: $importAlert) { alert in
                 if let retryData = alert.retryData {
@@ -732,6 +901,31 @@ struct SettingView: View {
                     )
                 }
             }
+        }
+
+        /// 一覧を閉じてから、選んだファイルの確認か、ほかの場所のファイル選択を開く
+        private func openPendingSelection() {
+            guard let selection = pendingSelection else { return }
+            pendingSelection = nil
+            if let url = selection {
+                confirming = url
+            } else {
+                isPresentingImporter = true
+            }
+        }
+
+        private func importFile(at url: URL) {
+            let data: Data
+            do {
+                data = try readData(from: url)
+            } catch {
+                // 読み込み失敗をAnalyticsへ送り、ファイル読込問題の分析に使う
+                logError(error, domain: "settings_import", message: "取り込み失敗")
+                importAlert = .failure(message: error.localizedDescription)
+                return
+            }
+            // 確認のアラートが閉じてから結果のアラートを出す
+            DispatchQueue.main.async { runImport(data: data) }
         }
 
         /// 読み込んだデータを取り込み、結果のアラートを出す
