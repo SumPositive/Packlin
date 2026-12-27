@@ -480,7 +480,8 @@ AI差分の適用も1回の履歴操作として囲み、利用者が通常のUn
 - 入口は、パック追加メニューの「AIに作ってもらう」と、パック編集の「AIに直してもらう」
 - `ExternalPack`が依頼文の作成と回答の検証、`ExternalPackSheet`が送信・貼り付け・内容確認を担当する
 - 回答は内容を確認してから保存し、件数上限を超えるものは取り込まない
-- AI用のスキルは`docs/skills/packlin/SKILL.md`を正とし、`PackList/Resources/packlin.zip`として同梱する
+- AI用のスキルは`docs/skills/packlin/SKILL.md`を正とし、`PackList/Resources/packlin.zip`として同梱する。ヘルプには共有ボタンを置かない
+- 手順は依頼シートに示し、ヘルプは依頼方法ごとの違い、ショートカットが動かないときの手動への切り替え、回答の見本だけを案内する
 
 ## 13. azuki-api通信
 

@@ -250,8 +250,8 @@ struct ScreenHelpSheet: View {
             tagTopics
         case .fontSize:
             fontSizeTopics
-        case .externalAI(let editing, let shortcut):
-            externalTopics(editing: editing, shortcut: shortcut)
+        case .externalAI(_, let shortcut):
+            externalTopics(shortcut: shortcut)
         case .items:
             itemIntroduction
             addItem
@@ -351,33 +351,31 @@ struct ScreenHelpSheet: View {
         }
     }
 
-    // 外部AIの操作手順を、依頼から取り込みまで画面と同じ順に示す
-    @ViewBuilder private func externalTopics(editing: Bool, shortcut: PacklinAI?) -> some View {
-        topic("external.request") {
-            row("square.and.pencil", editing ? "external.example.edit" : "external.example")
-            // 端末内生成にはショートカットが不要なことを案内する
-            if PacklinAI.appleAvailable { row("iphone", "ai.local.note") }
+    // 操作手順は元のシートに表示するため、ここでは依頼方法ごとの違いだけを示す
+    @ViewBuilder private func externalTopics(shortcut: PacklinAI?) -> some View {
+        Text("ai.help.intro")
+            .font(.subheadline)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.vertical, 6)
+        // 依頼方法のメニューと同じ順序・条件で表示する
+        choice("ai.unselected") { row("sparkles", "ai.help.manual") }
+        if PacklinAI.appleAvailable {
+            choice("Apple Intelligence") { row("iphone", "ai.help.apple") }
         }
-        // 標準のコピー方式を先に説明し、再追加は有効な経路だけに表示する
-        topic("Claude / ChatGPT") {
-            row("doc.on.doc", "ai.copy.guide")
-            row("link", "ai.instructions")
-            row("checkmark.shield", "ai.first")
+        choice("ai.help.apps") {
+            row("doc.on.doc", "ai.help.copy")
+            row("link", "ai.help.shortcut")
+            row("lightbulb", "ai.help.trouble")
             // キャンセルや削除後は選択中の経路だけを再追加できる
-            if let shortcut, let url = shortcut.installURL {
+            if let url = shortcut?.installURL {
                 Link(destination: url) {
                     Label("ai.reinstall", systemImage: "arrow.clockwise")
                 }
                 .buttonStyle(.borderless)
-                Text(verbatim: shortcut.name).font(.footnote).foregroundStyle(.secondary)
             }
         }
-        topic("ai.manual") {
-            row("doc.on.doc", "external.help.send")
-            if editing { row("lock", "external.privacy") }
-        }
         topic("external.reply") {
-            row("curlybraces", "external.help.json")
+            row("curlybraces", "ai.help.json")
             // 小さな画面でも横スクロールせずに読める短い例にする
             Text(verbatim: ExternalPack.exampleJSON)
                 .font(.system(.footnote, design: .monospaced))
@@ -386,35 +384,21 @@ struct ScreenHelpSheet: View {
                 .padding(12)
                 .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 10))
         }
-        topic("external.receive") {
-            row("doc.on.clipboard", "external.help.paste")
-            row("folder", "external.help.file")
-            // 修正時は新規追加専用の共有ファイルを案内しない
-            row("doc.text", editing ? "external.guide" : "external.formats")
-            if editing { row("arrow.triangle.2.circlepath", "external.help.edit") }
+        topic("external.preview") { row("checkmark.shield", "ai.help.review") }
+    }
+
+    // 選択肢は1つずつ独立したカードに分け、薄いアクセント色で説明のカードと区別する
+    private func choice<Content: View>(_ title: LocalizedStringKey,
+                                       @ViewBuilder content: () -> Content) -> some View {
+        Section {
+            topic(title, content: content)
+                // 角丸はOSごとに異なるため、形は一覧のカードに任せて塗りだけを重ねる
+                .listRowBackground(
+                    Color(.secondarySystemGroupedBackground)
+                        .overlay(Color.accentColor.opacity(0.15))
+                )
         }
-        // 実際に回答を取り込めたサービスだけを載せる
-        if !ExternalPack.verifiedApps.isEmpty {
-            topic("external.help.verified") {
-                ForEach(ExternalPack.verifiedApps, id: \.self) { app in
-                    Text(verbatim: "・\(app)")
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.75)
-                }
-                // 確認済みの一覧と、ほかのAIについての補足を分ける
-                Text("external.help.other")
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        topic("external.skill") {
-            row("shippingbox", "external.skill.hint")
-            // スキルはアプリに同梱し、ネットワーク接続なしでも配布できる
-            if let url = Bundle.main.url(forResource: "packlin", withExtension: "zip") {
-                ShareLink(item: url) { Label("external.skill", systemImage: "square.and.arrow.up") }
-                    .buttonStyle(.borderless)
-            }
-        }
+        .listSectionSpacing(12)
     }
 
     // 設定アプリへのリンクを変更手順のすぐ下に置く

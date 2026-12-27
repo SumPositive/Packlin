@@ -59,13 +59,6 @@ struct ExternalPack: Codable {
         }
     }
 
-    // 同じサービスのモデルを1行にまとめる
-    static let verifiedApps: [String] = [
-        String(localized: "external.help.google"),
-        "ChatGPT-5.6Luna/6.3Astra",
-        "Claude Haiku5.5/Opus5.5"
-    ]
-
     // 依頼文とヘルプには、文字列内の空白を保った1行のJSONを使う
     static var exampleJSON: String {
         let item = Item(name: String(localized: "external.help.shirt"), need: 2,
