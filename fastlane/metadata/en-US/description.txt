@@ -21,7 +21,18 @@ Type an item name and press Return to move straight to a new item. The keyboard 
 While you type, item names from your other packs appear as suggestions. Pick one to bring over its weight per item, required count, and tags too.
 
 ■ Undo / Redo
-No confirmation dialogs and no Save button, so you can work fast. Made a mistake? Undo up to 10 steps back.
+Your changes are kept without pressing a Save button. Made a mistake? Undo up to 10 steps back.
+
+■ Ask AI to create
+Ask the AI you already use to create or revise a pack. Send the request to Claude, ChatGPT, or another AI, then bring the reply back into the app. On supported devices, you can also use Apple Intelligence.
+
+■ Usage plans
+- Ad-free (free): up to 5 packs and 100 items in total
+- With ads (free): up to 20 packs and 1,000 items in total
+- Premium (one-time in-app purchase): no ads, unlimited packs and items
+
+■ Premium features
+Combine and compare packs, export or print an A4 checklist as a PDF, and search across all packs.
 
 ■ Public packs
 Publish your packs, and import packs published by other users. You can search by tag name too.

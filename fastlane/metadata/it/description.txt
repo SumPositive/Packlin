@@ -21,7 +21,18 @@ Scrivi il nome di un elemento e premi Invio per passare subito a un nuovo elemen
 Mentre scrivi, compaiono come suggerimenti i nomi degli elementi dei tuoi altri pack. Scegliendone uno si riprendono anche peso per elemento, quantità necessaria e tag.
 
 ■ Annulla / Ripeti
-Nessuna finestra di conferma e nessun pulsante Salva, così lavori in fretta. Hai sbagliato? Annulla fino a 10 passaggi.
+Le modifiche restano senza premere alcun pulsante Salva. Hai sbagliato? Annulla fino a 10 passaggi.
+
+■ Chiedi all'IA
+Chiedi all'IA che usi già di creare o modificare un pack. Invia la richiesta a Claude, ChatGPT o un'altra IA e importa la risposta nell'app. Sui dispositivi supportati puoi usare anche Apple Intelligence.
+
+■ Piani
+- Senza pubblicità (gratis): fino a 5 pack e 100 elementi in totale
+- Con pubblicità (gratis): fino a 20 pack e 1.000 elementi in totale
+- Premium (acquisto in-app una tantum): senza pubblicità, pack ed elementi illimitati
+
+■ Funzioni Premium
+Combina e confronta i pack, esporta o stampa una checklist A4 in PDF e cerca in tutti i pack.
 
 ■ Pack pubblici
 Pubblica i tuoi pack e importa quelli pubblicati da altri. Puoi cercare anche per nome del tag.

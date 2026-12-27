@@ -1,30 +1,39 @@
-Novedades de la 3.6.0
+Novedades de la 3.6.0 y cambios importantes
 
-■ Seguir añadiendo
-Escribe el nombre de un ítem y pulsa Intro para pasar directamente a uno nuevo. El teclado sigue abierto, así que puedes anotar las cosas según se te ocurren.
+■ Planes de uso
+La cantidad de packs e ítems que puedes añadir depende ahora de tu plan.
+- Sin anuncios (gratis): hasta 5 packs y 100 ítems en total
+- Con anuncios (gratis): hasta 20 packs y 1000 ítems en total
+- Premium (pago único): sin anuncios, packs e ítems ilimitados
+Tus datos se conservan. Aunque superes el límite, puedes ver, marcar, editar y eliminar. Mientras los packs o los ítems superen el límite, no podrás añadir ni packs ni ítems.
 
-■ Sugerencias de nombres
-Mientras escribes, aparecen como sugerencias nombres de ítems de tus otros packs. Al elegir uno, también se copian el peso por ítem, la cantidad necesaria y las etiquetas.
+■ Fin de Chappy
+Chappy, la IA integrada en la app, ya no está disponible. Ahora puedes pedir a tu propia IA que cree los packs.
+
+■ Pedir a la IA
+Pide a la IA que ya usas que cree o modifique un pack. Envía la petición a Claude, ChatGPT u otra IA e importa la respuesta en la app. En los dispositivos compatibles también puedes usar Apple Intelligence. Podrás revisar el resultado antes de guardarlo.
+
+■ Funciones Premium
+- Combinar packs: crea un pack nuevo a partir de varios
+- Comparar packs: compara las cantidades necesarias de dos packs y copia los ítems que falten
+- Exportar PDF e imprimir: crea una lista en A4
+- Buscar en todos los packs: busca por nombre de ítem, memo o etiqueta
+
+■ Escribe más rápido
+Escribe el nombre de un ítem y pulsa Intro para pasar directamente a uno nuevo. Mientras escribes, se sugieren nombres de tus otros packs. Al elegir uno, también se copian el peso por ítem, la cantidad necesaria y las etiquetas.
 
 ■ Nuevas pantallas de edición
-Las pantallas de edición de pack, grupo e ítem muestran primero el contenido. «Anterior» y «Siguiente» de los ítems quedan fijos abajo.
-En un ítem, «Completar» iguala la cantidad lista a la necesaria y «Vaciar» la vuelve a 0.
-En un pack o grupo, «Marcar todo» y «Desmarcar todo» marcan o desmarcan a la vez los ítems que contiene.
-Puedes volver al diseño clásico en Ajustes, en «Diseño de edición». Si usabas una versión anterior, empiezas con el diseño clásico.
+Ahora muestran primero el contenido, con botones como «Completar» y «Marcar todo» para hacerlo de un toque. Si usabas una versión anterior, empiezas con el diseño clásico. Puedes cambiarlo en Ajustes, en «Diseño de edición».
 
-■ Filas más claras
-Las filas de packs y grupos muestran el avance con una barra fina.
-El peso y las cantidades aparecen en cápsulas: azul si está completo, naranja si falta algo.
-Los nombres largos de ítems ya no se cortan: se muestran completos en varias líneas, con las cantidades a la derecha de la última.
-
-■ Ver solo sin marcar o lo que falta
-En la vista de ítems, un botón cambia entre «Mostrar todo», «Solo sin marcar» y «Solo lo que falta».
-
-■ Elige cómo llamar al stock
-En Ajustes, en «Nombre de la cantidad que tienes», elige Listos, Preparados, Disponibles o Stock. Por defecto es Listos.
+■ Listas más claras
+- El avance se muestra con una barra
+- Azul si está completo, naranja si falta algo
+- Los nombres largos de ítems se muestran completos en varias líneas
+- «Solo sin marcar» o «Solo lo que falta» en «Explorar ítems»
 
 ■ Otras mejoras
-Al duplicar o eliminar algo, el resultado aparece un momento en la parte superior de la pantalla.
-Los nombres admiten ahora hasta 50 caracteres. Los detalles van en la memo. Los nombres más largos que ya tenías se conservan.
-VoiceOver ahora lee el nombre del campo y la unidad en los botones de cantidad.
-Pequeños ajustes de visualización.
+- Nuevos temas de color en «Aspecto»
+- Elige cómo llamar al stock: Listos, Preparados, Disponibles o Stock (por defecto, Listos)
+- Se pide confirmación antes de eliminar un pack
+- Los nombres que escribas admiten hasta 50 caracteres. Los saltos de línea en los nombres de ítems pasan a ser espacios
+- Mejor lectura con VoiceOver y pequeños ajustes de visualización

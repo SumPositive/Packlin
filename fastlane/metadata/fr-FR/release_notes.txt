@@ -1,30 +1,39 @@
-Nouveautés de la 3.6.0
+Nouveautés de la 3.6.0 et changements importants
 
-■ Ajouter à la suite
-Saisissez le nom d'un élément et appuyez sur Retour pour passer aussitôt à un nouvel élément. Le clavier reste ouvert : notez les choses au fil des idées.
+■ Formules
+Le nombre de packs et d'éléments que vous pouvez ajouter dépend désormais de votre formule.
+- Sans publicité (gratuit) : jusqu'à 5 packs et 100 éléments au total
+- Avec publicité (gratuit) : jusqu'à 20 packs et 1 000 éléments au total
+- Premium (achat unique) : sans publicité, packs et éléments illimités
+Vos données existantes sont conservées. Même au-delà de la limite, vous pouvez consulter, cocher, modifier et supprimer. Tant que le nombre de packs ou d'éléments dépasse la limite, vous ne pouvez ajouter ni pack ni élément.
 
-■ Suggestions de noms
-Pendant la saisie, des noms d'éléments de vos autres packs sont proposés. En choisir un reprend aussi le poids par élément, la quantité nécessaire et les tags.
+■ Fin de Chappy
+Chappy, l'IA intégrée à l'app, n'est plus disponible. Vous pouvez désormais demander à votre propre IA de créer des packs.
+
+■ Demander à l'IA
+Demandez à l'IA que vous utilisez déjà de créer ou de modifier un pack. Envoyez la demande à Claude, ChatGPT ou une autre IA, puis importez la réponse dans l'app. Sur les appareils compatibles, vous pouvez aussi utiliser Apple Intelligence. Vous vérifiez le résultat avant de l'enregistrer.
+
+■ Fonctions Premium
+- Combiner des packs : créer un pack à partir de plusieurs autres
+- Comparer des packs : comparer les quantités nécessaires de deux packs et copier les éléments manquants
+- Exporter en PDF et imprimer : créer une checklist A4
+- Rechercher dans tous les packs : par nom d'élément, mémo ou tag
+
+■ Saisie plus rapide
+Saisissez le nom d'un élément et appuyez sur Retour pour passer aussitôt à un nouvel élément. Pendant la saisie, des noms de vos autres packs sont proposés. En choisir un reprend aussi le poids par élément, la quantité nécessaire et les tags.
 
 ■ Nouveaux écrans de modification
-Les écrans de modification du pack, du groupe et de l'élément montrent d'abord le contenu. « Précédent » et « Suivant » des éléments restent en bas de l'écran.
-Pour un élément, « Compléter » aligne la quantité prête sur la quantité nécessaire, et « Vider » la remet à 0.
-Pour un pack ou un groupe, « Tout cocher » et « Tout décocher » agissent d'un coup sur les éléments qu'il contient.
-Vous pouvez revenir au design classique dans Réglages, sous « Design d'édition ». Si vous utilisiez une version précédente, vous commencez avec le design classique.
+Le contenu s'affiche d'abord, et des boutons comme « Compléter » ou « Tout cocher » agissent d'un seul geste. Si vous utilisiez une version précédente, vous commencez avec le design classique. Pour en changer, allez dans Réglages, sous « Design d'édition ».
 
-■ Des lignes plus lisibles
-Les lignes de pack et de groupe affichent l'avancement par une fine barre.
-Le poids et les quantités s'affichent dans des capsules : bleu quand c'est complet, orange quand il manque quelque chose.
-Les noms d'éléments longs ne sont plus coupés : ils s'affichent en entier sur plusieurs lignes, avec les quantités à droite de la dernière.
-
-■ Afficher seulement les non cochés ou les manquants
-Dans la vue des éléments, un bouton passe de « Tout afficher » à « Non cochés seulement » puis à « Manquants seulement ».
-
-■ Choisir le nom du stock
-Dans Réglages, sous « Nom de la quantité que vous avez », choisissez Prêts, Préparés, Disponibles ou Stock. Prêts est le réglage par défaut.
+■ Des listes plus lisibles
+- L'avancement s'affiche sous forme de barre
+- Bleu quand c'est complet, orange quand il manque quelque chose
+- Les noms d'éléments longs s'affichent en entier sur plusieurs lignes
+- « Non cochés seulement » ou « Manquants seulement » dans « Parcourir les éléments »
 
 ■ Autres améliorations
-Après une copie ou une suppression, le résultat s'affiche brièvement en haut de l'écran.
-Les noms sont désormais limités à 50 caractères. Les détails trouvent leur place dans le mémo. Les noms plus longs existants sont conservés.
-VoiceOver lit désormais le nom du champ et l'unité pour les boutons de quantité.
-Petits ajustements d'affichage.
+- Nouveaux thèmes de couleurs sous « Apparence »
+- Nom du stock au choix : Prêts, Préparés, Disponibles ou Stock (Prêts par défaut)
+- Une confirmation s'affiche avant la suppression d'un pack
+- Les noms saisis sont limités à 50 caractères. Les retours à la ligne dans les noms d'éléments deviennent des espaces
+- Lecture VoiceOver améliorée et petits ajustements d'affichage

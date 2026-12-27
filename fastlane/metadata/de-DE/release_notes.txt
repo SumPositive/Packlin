@@ -1,30 +1,39 @@
-Neu in 3.6.0
+Neu in 3.6.0 und wichtige Änderungen
 
-■ Weiter hinzufügen
-Gib einen Objektnamen ein und drücke Return, um direkt ein neues Objekt anzulegen. Die Tastatur bleibt offen, sodass du alles eintippen kannst, was dir einfällt.
+■ Nutzungspläne
+Wie viele Packs und Objekte du anlegen kannst, hängt jetzt vom Nutzungsplan ab.
+- Ohne Werbung (kostenlos): bis zu 5 Packs und insgesamt 100 Objekte
+- Mit Werbung (kostenlos): bis zu 20 Packs und insgesamt 1.000 Objekte
+- Premium (einmaliger Kauf): werbefrei, unbegrenzte Packs und Objekte
+Deine vorhandenen Daten bleiben erhalten. Auch über dem Limit kannst du alles ansehen, abhaken, bearbeiten und löschen. Solange die Zahl der Packs oder der Objekte über dem Limit liegt, lassen sich weder Packs noch Objekte hinzufügen.
 
-■ Namensvorschläge
-Beim Tippen erscheinen Objektnamen aus deinen anderen Packs als Vorschläge. Wählst du einen, werden auch Gewicht pro Objekt, benötigte Anzahl und Tags übernommen.
+■ Chappy wurde eingestellt
+Chappy, die KI in der App, ist nicht mehr verfügbar. Stattdessen kannst du jetzt deine eigene KI Packs erstellen lassen.
+
+■ Von KI erstellen lassen
+Lass die KI, die du bereits nutzt, ein Pack erstellen oder überarbeiten. Gib die Anfrage an Claude, ChatGPT oder eine andere KI und übernimm die Antwort in die App. Auf unterstützten Geräten geht das auch mit Apple Intelligence. Vor dem Sichern kannst du das Ergebnis prüfen.
+
+■ Premium-Funktionen
+- Packs kombinieren: aus mehreren Packs ein neues erstellen
+- Packs vergleichen: benötigte Anzahl in zwei Packs vergleichen und fehlende Objekte kopieren
+- PDF-Export und Druck: eine Checkliste in A4 erstellen
+- Alle Packs durchsuchen: nach Objektname, Memo oder Tag suchen
+
+■ Schneller eingeben
+Gib einen Objektnamen ein und drücke Return, um direkt ein neues Objekt anzulegen. Beim Tippen erscheinen Namen aus deinen anderen Packs als Vorschläge. Wählst du einen, werden auch Gewicht pro Objekt, benötigte Anzahl und Tags übernommen.
 
 ■ Neue Bearbeitungsansichten
-Die Bearbeitung von Pack, Gruppe und Objekt zeigt jetzt zuerst den Inhalt. „Zurück“ und „Weiter“ bei Objekten bleiben unten am Bildschirm.
-Bei einem Objekt setzt „Auffüllen“ die bereitgelegte Anzahl auf die benötigte Anzahl, „Leeren“ setzt sie auf 0 zurück.
-Bei Pack und Gruppe setzt oder entfernt „Alle abhaken“ bzw. „Alle abwählen“ die Häkchen aller enthaltenen Objekte auf einmal.
-In den Einstellungen unter „Design der Bearbeitung“ kannst du zum klassischen Design wechseln. Wer eine frühere Version genutzt hat, startet mit dem klassischen Design.
+Der Inhalt steht jetzt an erster Stelle, und Tasten wie „Auffüllen“ oder „Alle abhaken“ erledigen vieles mit einem Tipp. Wer eine frühere Version genutzt hat, startet mit dem klassischen Design. Wechseln kannst du in den Einstellungen unter „Design der Bearbeitung“.
 
-■ Übersichtlichere Zeilen
-Pack- und Gruppenzeilen zeigen den Fortschritt als schmalen Balken.
-Gewicht und Anzahl stehen in Kapseln: blau, wenn alles da ist, orange, wenn etwas fehlt.
-Lange Objektnamen werden nicht mehr abgeschnitten, sondern vollständig umbrochen. Die Anzahl steht rechts neben der letzten Zeile.
-
-■ Nur nicht abgehakte oder fehlende anzeigen
-In der Objektübersicht wechselt eine Taste zwischen „Alle anzeigen“, „Nur nicht abgehakte“ und „Nur fehlende“.
-
-■ Name für den Bestand wählbar
-In den Einstellungen unter „Name für die vorhandene Anzahl“ wählst du Bereitgelegt, Vorbereitet, Vorhanden oder Bestand. Standard ist Bereitgelegt.
+■ Übersichtlichere Listen
+- Fortschritt als Balken
+- Blau, wenn alles da ist, orange, wenn etwas fehlt
+- Lange Objektnamen werden vollständig umbrochen
+- „Nur nicht abgehakte“ oder „Nur fehlende“ unter „Objekte durchsuchen“ anzeigen
 
 ■ Weitere Verbesserungen
-Nach dem Kopieren oder Löschen erscheint das Ergebnis kurz oben am Bildschirm.
-Namen haben jetzt höchstens 50 Zeichen. Details gehören ins Memo. Bestehende längere Namen bleiben erhalten.
-VoiceOver liest bei den Mengentasten jetzt Feldname und Einheit vor.
-Kleine Anpassungen an der Darstellung.
+- Neue Farbdesigns unter „Darstellung“
+- Name für den Bestand wählbar: Bereitgelegt, Vorbereitet, Vorhanden oder Bestand (Standard: Bereitgelegt)
+- Vor dem Löschen eines Packs erscheint eine Bestätigung
+- Eingegebene Namen haben höchstens 50 Zeichen. Zeilenumbrüche in Objektnamen werden zu Leerzeichen
+- Verbesserte VoiceOver-Ausgabe und kleine Anpassungen an der Darstellung

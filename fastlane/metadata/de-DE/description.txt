@@ -21,7 +21,18 @@ Gib einen Objektnamen ein und drücke Return, um direkt ein neues Objekt anzuleg
 Beim Tippen erscheinen Objektnamen aus deinen anderen Packs als Vorschläge. Wählst du einen, werden auch Gewicht pro Objekt, benötigte Anzahl und Tags übernommen.
 
 ■ Rückgängig / Wiederholen
-Keine Bestätigungsdialoge und keine Sichern-Taste, damit du zügig arbeiten kannst. Vertippt? Mache bis zu 10 Schritte rückgängig.
+Änderungen bleiben erhalten, ohne dass du eine Sichern-Taste drücken musst. Vertippt? Mache bis zu 10 Schritte rückgängig.
+
+■ Von KI erstellen lassen
+Lass die KI, die du bereits nutzt, ein Pack erstellen oder überarbeiten. Gib die Anfrage an Claude, ChatGPT oder eine andere KI und übernimm die Antwort in die App. Auf unterstützten Geräten geht das auch mit Apple Intelligence.
+
+■ Nutzungspläne
+- Ohne Werbung (kostenlos): bis zu 5 Packs und insgesamt 100 Objekte
+- Mit Werbung (kostenlos): bis zu 20 Packs und insgesamt 1.000 Objekte
+- Premium (einmaliger In-App-Kauf): werbefrei, unbegrenzte Packs und Objekte
+
+■ Premium-Funktionen
+Packs kombinieren und vergleichen, eine A4-Checkliste als PDF exportieren oder drucken und alle Packs durchsuchen.
 
 ■ Öffentliche Packs
 Veröffentliche deine Packs und übernimm Packs, die andere veröffentlicht haben. Du kannst auch nach Tag-Namen suchen.

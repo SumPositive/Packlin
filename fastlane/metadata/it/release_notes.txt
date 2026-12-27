@@ -1,30 +1,39 @@
-Novità della 3.6.0
+Novità della 3.6.0 e modifiche importanti
 
-■ Aggiungi di seguito
-Scrivi il nome di un elemento e premi Invio per passare subito a un nuovo elemento. La tastiera resta aperta, così puoi annotare le cose man mano che ti vengono in mente.
+■ Piani
+Il numero di pack ed elementi che puoi aggiungere ora dipende dal piano.
+- Senza pubblicità (gratis): fino a 5 pack e 100 elementi in totale
+- Con pubblicità (gratis): fino a 20 pack e 1.000 elementi in totale
+- Premium (acquisto singolo): senza pubblicità, pack ed elementi illimitati
+I dati che hai già restano. Anche oltre il limite puoi vedere, spuntare, modificare ed eliminare. Finché i pack o gli elementi superano il limite, non puoi aggiungere né pack né elementi.
 
-■ Nomi suggeriti
-Mentre scrivi, compaiono come suggerimenti i nomi degli elementi dei tuoi altri pack. Scegliendone uno si riprendono anche peso per elemento, quantità necessaria e tag.
+■ Chappy non è più disponibile
+Chappy, l'IA integrata nell'app, è stata ritirata. Ora puoi chiedere alla tua IA di creare i pack.
+
+■ Chiedi all'IA
+Chiedi all'IA che usi già di creare o modificare un pack. Invia la richiesta a Claude, ChatGPT o un'altra IA e importa la risposta nell'app. Sui dispositivi supportati puoi usare anche Apple Intelligence. Puoi controllare il risultato prima di salvarlo.
+
+■ Funzioni Premium
+- Combina pack: crea un nuovo pack da più pack
+- Confronta pack: confronta le quantità necessarie di due pack e copia gli elementi mancanti
+- Esporta PDF e stampa: crea una checklist in A4
+- Cerca in tutti i pack: cerca per nome dell'elemento, memo o tag
+
+■ Inserimento più rapido
+Scrivi il nome di un elemento e premi Invio per passare subito a un nuovo elemento. Mentre scrivi, vengono suggeriti i nomi degli altri tuoi pack. Scegliendone uno si riprendono anche peso per elemento, quantità necessaria e tag.
 
 ■ Nuove schermate di modifica
-Le schermate di modifica di pack, gruppo ed elemento mostrano prima il contenuto. «Indietro» e «Avanti» degli elementi restano fissi in basso.
-Per un elemento, «Completa» porta la quantità pronta a quella necessaria e «Svuota» la riporta a 0.
-Per un pack o un gruppo, «Spunta tutto» e «Deseleziona tutto» agiscono in una volta sugli elementi contenuti.
-Puoi tornare al design classico in Impostazioni, alla voce «Design di modifica». Se usavi una versione precedente, parti con il design classico.
+Ora mostrano prima il contenuto, con pulsanti come «Completa» e «Spunta tutto» per fare tutto con un tocco. Se usavi una versione precedente, parti con il design classico. Puoi cambiarlo in Impostazioni, alla voce «Design di modifica».
 
-■ Righe più leggibili
-Le righe di pack e gruppi mostrano l'avanzamento con una barra sottile.
-Peso e quantità compaiono in capsule: blu quando è completo, arancione quando manca qualcosa.
-I nomi lunghi degli elementi non vengono più troncati: vanno a capo e si leggono per intero, con le quantità a destra dell'ultima riga.
-
-■ Mostra solo non spuntati o mancanti
-Nella vista elementi, un pulsante passa da «Mostra tutto» a «Solo non spuntati» e a «Solo mancanti».
-
-■ Scegli come chiamare le scorte
-In Impostazioni, alla voce «Nome della quantità che hai», scegli Pronti, Preparati, Disponibili o Scorte. L'impostazione predefinita è Pronti.
+■ Elenchi più leggibili
+- L'avanzamento è mostrato con una barra
+- Blu quando è completo, arancione quando manca qualcosa
+- I nomi lunghi degli elementi vanno a capo e si leggono per intero
+- «Solo non spuntati» o «Solo mancanti» in «Sfoglia elementi»
 
 ■ Altri miglioramenti
-Dopo una copia o un'eliminazione, il risultato compare per un attimo in alto nello schermo.
-I nomi ora arrivano al massimo a 50 caratteri. I dettagli si scrivono nel memo. I nomi più lunghi già presenti restano invariati.
-VoiceOver ora legge il nome del campo e l'unità per i pulsanti delle quantità.
-Piccoli ritocchi alla visualizzazione.
+- Nuovi temi di colore in «Aspetto»
+- Scegli come chiamare le scorte: Pronti, Preparati, Disponibili o Scorte (predefinito: Pronti)
+- Prima di eliminare un pack viene chiesta conferma
+- I nomi che scrivi possono avere al massimo 50 caratteri. Gli a capo nei nomi degli elementi diventano spazi
+- Lettura VoiceOver migliorata e piccoli ritocchi alla visualizzazione

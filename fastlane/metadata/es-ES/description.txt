@@ -21,7 +21,18 @@ Escribe el nombre de un ítem y pulsa Intro para pasar directamente a uno nuevo.
 Mientras escribes, aparecen como sugerencias nombres de ítems de tus otros packs. Al elegir uno, también se copian el peso por ítem, la cantidad necesaria y las etiquetas.
 
 ■ Deshacer / Rehacer
-Sin diálogos de confirmación ni botón Guardar, para que trabajes rápido. ¿Te equivocaste? Deshaz hasta 10 pasos.
+Los cambios se conservan sin pulsar ningún botón Guardar. ¿Te equivocaste? Deshaz hasta 10 pasos.
+
+■ Pedir a la IA
+Pide a la IA que ya usas que cree o modifique un pack. Envía la petición a Claude, ChatGPT u otra IA e importa la respuesta en la app. En los dispositivos compatibles también puedes usar Apple Intelligence.
+
+■ Planes de uso
+- Sin anuncios (gratis): hasta 5 packs y 100 ítems en total
+- Con anuncios (gratis): hasta 20 packs y 1000 ítems en total
+- Premium (compra única dentro de la app): sin anuncios, packs e ítems ilimitados
+
+■ Funciones Premium
+Combina y compara packs, exporta o imprime una lista A4 en PDF y busca en todos los packs.
 
 ■ Packs públicos
 Publica tus packs e importa los que han publicado otras personas. También puedes buscar por nombre de etiqueta.
