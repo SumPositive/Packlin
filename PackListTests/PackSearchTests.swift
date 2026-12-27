@@ -9,7 +9,7 @@ struct PackSearchTests {
     @Test("同じ名前のパックを区別し、名称・メモ・タグを指定順で検索する")
     func matchingItems() throws {
         let container = try ModelContainer(for: M1Pack.self, M2Group.self, M3Item.self,
-                                           configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+                                           configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none))
         let context = container.mainContext
         let first = M1Pack(name: "旅行")
         let second = M1Pack(name: "旅行")

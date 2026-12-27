@@ -168,6 +168,27 @@ final class M3Item {
     }
 }
 
+extension M3Item {
+    private static let singleLineNamesKey = "M3Item.singleLineNames"
+
+    /// 旧版の入力欄で名前に入った改行を、一度だけ空白に直す（旧データの移行が済んでから呼ぶ）
+    /// 保存できなかったときは変更を取り消し、次回の起動でやり直す
+    @MainActor
+    static func joinNameLinesIfNeeded(in context: ModelContext, defaults: UserDefaults = .standard) {
+        guard !defaults.bool(forKey: singleLineNamesKey) else { return }
+        do {
+            for item in try context.fetch(FetchDescriptor<M3Item>()) where item.name.contains(where: \.isNewline) {
+                item.name = item.name.joinedIntoSingleLine
+            }
+            if context.hasChanges { try context.save() }
+            defaults.set(true, forKey: singleLineNamesKey)
+        } catch {
+            context.rollback()
+            logError(error, domain: "item_name_single_line", message: "アイテム名の改行を直せませんでした")
+        }
+    }
+}
+
 /// アイテムの中身の写し（名前とIDと並び順は除く）
 /// 続けて追加で作ったアイテムを、空欄のまま終えたときに消してよいか（作ったときから変えていないか）を比べる
 struct M3ItemContent: Equatable {

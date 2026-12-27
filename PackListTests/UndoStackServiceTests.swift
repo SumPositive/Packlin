@@ -27,7 +27,7 @@ struct UndoStackServiceTests {
     }
 
     private func makeFixture() throws -> Fixture {
-        let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
+        let configuration = ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
         let container = try ModelContainer(for: M1Pack.self, M2Group.self, M3Item.self, configurations: configuration)
         let context = container.mainContext
         let service = UndoStackService(maxStackSize: 10)
@@ -292,7 +292,7 @@ struct UndoStackServiceTests {
 
     @Test("maxStackSize を超える操作で古い履歴は捨てられる")
     func undoStackRespectsMaxSize() throws {
-        let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
+        let configuration = ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
         let container = try ModelContainer(for: M1Pack.self, M2Group.self, M3Item.self, configurations: configuration)
         let context = container.mainContext
         let service = UndoStackService(maxStackSize: 3)

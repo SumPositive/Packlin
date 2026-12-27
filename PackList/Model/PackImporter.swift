@@ -318,7 +318,7 @@ private extension PackImporter {
                     .map { $0.element }
                     .map { item in
                         SanitizedItem(
-                            name: Sanitizer.clampedName(item.name),
+                            name: Sanitizer.clampedItemName(item.name),
                             memo: Sanitizer.clampedMemo(item.memo),
                             check: item.check,
                             // 新フォーマットでは取り込み時に stock を 0 にリセットするのが原則。
@@ -347,7 +347,7 @@ private extension PackImporter {
     enum Sanitizer {
 
         /// 名前の長さを APP_MAX_NAME_LEN にクランプする
-        /// - 制御文字や改行は残す（編集画面で見えるようにユーザーが直せる前提）
+        /// - パック名・グループ名の制御文字や改行は残す（編集画面で見えるようにユーザーが直せる前提）
         static func clampedName(_ s: String) -> String {
             // Swift の Character 単位で先頭から切り出す。これにより絵文字や
             // 結合文字でも「文字数」のセマンティクスを保ったまま切り詰められる。
@@ -355,6 +355,11 @@ private extension PackImporter {
                 return s
             }
             return String(s.prefix(APP_MAX_NAME_LEN))
+        }
+
+        /// アイテム名は入力欄と同じく1行にそろえてから長さをクランプする
+        static func clampedItemName(_ s: String) -> String {
+            clampedName(s.joinedIntoSingleLine)
         }
 
         /// メモの長さを APP_MAX_MEMO_LEN にクランプする

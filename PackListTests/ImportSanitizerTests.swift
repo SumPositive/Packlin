@@ -41,7 +41,7 @@ struct ImportSanitizerTests {
     }
 
     private func makeFixture() throws -> Fixture {
-        let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
+        let configuration = ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
         let container = try ModelContainer(
             for: M1Pack.self, M2Group.self, M3Item.self,
             configurations: configuration
@@ -89,6 +89,35 @@ struct ImportSanitizerTests {
     }
 
     // MARK: - 文字列長クランプ
+
+    @Test("取り込んだアイテム名の改行は空白にする")
+    func itemNameLineBreaks() throws {
+        let fixture = try makeFixture()
+        let source = M1Pack(name: "旅行")
+        fixture.context.insert(source)
+        let group = M2Group(name: "洗面", order: 0, parent: source)
+        fixture.context.insert(group)
+        fixture.context.insert(M3Item(name: "歯ブラシ\n予備", order: 0, parent: group))
+        let pack = PackImporter.insertPack(from: source.exportRepresentation(), into: fixture.context, order: 1)
+        #expect(pack.child.flatMap(\.child).map(\.name) == ["歯ブラシ 予備"])
+    }
+
+    @Test("保存済みのアイテム名の改行は一度だけ直す")
+    func existingItemNameLineBreaks() throws {
+        let fixture = try makeFixture()
+        let suite = "ImportSanitizerTests." + UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let group = M2Group(name: "洗面", order: 0, parent: nil)
+        fixture.context.insert(group)
+        let item = M3Item(name: "歯ブラシ\n予備", order: 0, parent: group)
+        fixture.context.insert(item)
+        M3Item.joinNameLinesIfNeeded(in: fixture.context, defaults: defaults)
+        #expect(item.name == "歯ブラシ 予備")
+        item.name = "a\nb"
+        M3Item.joinNameLinesIfNeeded(in: fixture.context, defaults: defaults)
+        #expect(item.name == "a\nb")
+    }
 
     @Test("200文字を超える Pack.name は APP_MAX_NAME_LEN に切り詰められる")
     func packNameIsTruncatedToMaxLength() throws {

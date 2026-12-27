@@ -26,7 +26,7 @@ struct JsonRoundTripTests {
     }
 
     private func makeFixture() throws -> Fixture {
-        let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
+        let configuration = ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
         let container = try ModelContainer(
             for: M1Pack.self, M2Group.self, M3Item.self,
             configurations: configuration
@@ -77,7 +77,7 @@ struct JsonRoundTripTests {
         let decoded = try decoder.decode(PackJsonDTO.self, from: jsonData)
 
         // 新しいコンテキストにインポート（既存とは別の場所で復元）
-        let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
+        let configuration = ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
         let container2 = try ModelContainer(
             for: M1Pack.self, M2Group.self, M3Item.self,
             configurations: configuration
@@ -105,7 +105,7 @@ struct JsonRoundTripTests {
         let decoded = try decoder.decode(PackJsonDTO.self, from: jsonData)
 
         // 別のコンテナにインポート
-        let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
+        let configuration = ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
         let container2 = try ModelContainer(
             for: M1Pack.self, M2Group.self, M3Item.self,
             configurations: configuration

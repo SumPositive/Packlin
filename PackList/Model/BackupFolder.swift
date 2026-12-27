@@ -66,7 +66,7 @@ enum BackupFolder {
 
     private static let legacyHiddenKey = "BackupFolder.legacyDocumentsHidden"
 
-    /// Documents を公開する前からある内容（旧版のデータベースや共有の受け取り用フォルダ）を利用者に見せない
+    /// Documents を公開する前からある内容（旧版のデータベースなど）を利用者に見せない
     /// 移行処理は Application Support の中を再帰的に探すため、移した後も旧データを読み込める
     /// 一部を移せなかった場合は、次回の起動で残りを移す
     static func hideLegacyDocuments(defaults: UserDefaults = .standard,
@@ -83,7 +83,8 @@ enum BackupFolder {
             if !fileManager.fileExists(atPath: documents.path) { defaults.set(true, forKey: legacyHiddenKey) }
             return
         }
-        let targets = items.filter { $0.lastPathComponent != url.lastPathComponent }
+        // 共有で受け取ったファイルから起動すると、この後で Inbox の中を読むので移さない
+        let targets = items.filter { ![url.lastPathComponent, "Inbox"].contains($0.lastPathComponent) }
         // 名前が1つでも重なったら、この回の分はまとめて別フォルダへ移す
         // 名前は変えず、SQLite の本体と付属ファイルを同じフォルダにそろえる
         let collides = targets.contains { fileManager.fileExists(atPath: destination.appending(path: $0.lastPathComponent).path) }

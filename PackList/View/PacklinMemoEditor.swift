@@ -110,8 +110,7 @@ struct PacklinMemoEditor: View {
         // 改行の代わりに onReturn を呼ぶ。貼り付けた改行は空白にする
         if onReturn != nil, newValue.contains(where: \.isNewline) {
             // 改行キーを押した（改行1文字だけ増えた）ときだけ呼ぶ。貼り付けでは呼ばない
-            typedReturn = newValue.count == oldValue.count + 1
-                && newValue.filter(\.isNewline).count == 1
+            typedReturn = Self.isTypedReturn(newValue, previous: oldValue)
             result = newValue.joinedIntoSingleLine
         }
         result = limitedText(result, previous: oldValue)
@@ -150,6 +149,12 @@ struct PacklinMemoEditor: View {
                 }
             }
         }
+    }
+
+    /// 改行キーを押した（増えた1文字が改行）か。もともと名前に入っていた改行は数えない
+    static func isTypedReturn(_ newValue: String, previous oldValue: String) -> Bool {
+        newValue.count == oldValue.count + 1
+            && newValue.filter(\.isNewline).count == oldValue.filter(\.isNewline).count + 1
     }
 
     /// 上限を超える分を切る。ただし文字が増えたときだけ切る

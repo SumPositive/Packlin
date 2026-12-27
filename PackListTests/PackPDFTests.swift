@@ -8,7 +8,7 @@ import SwiftData
 struct PackPDFTests {
     private func makeContainer() throws -> ModelContainer {
         try ModelContainer(for: M1Pack.self, M2Group.self, M3Item.self,
-                           configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+                           configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none))
     }
 
     @Test("同名グループを区別し、複数タグがあっても各アイテムは1回だけ載せる")

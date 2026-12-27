@@ -15,7 +15,7 @@ final class ExternalPackInbox: ObservableObject {
     @Published var reply: Reply?
     func receive(_ pending: PacklinAIRequest, answer: String) {
         reply = Reply(pending: pending, answer: answer)
-        if !isEditing { showingFile = true }
+        present()
     }
 
     @Published var file: URL?
@@ -48,7 +48,57 @@ final class ExternalPackInbox: ObservableObject {
 
     func open(_ url: URL) {
         file = url
-        if !isEditing { showingFile = true }
+        present()
+    }
+
+    // 別のシートが出ている間は根元のシートを表示できないため、その上に重ねる画面をアプリ側で用意する
+    var makeOverlay: (() -> UIViewController)?
+    private weak var overlay: UIViewController?
+    private var presentation: Task<Void, Never>?
+
+    private func present() {
+        guard !isEditing, overlay == nil, presentation == nil else { return }
+        presentation = Task { @MainActor in
+            defer { presentation = nil }
+            while !Task.isCancelled, !isEditing {
+                // 根元の画面だけが出ているとき（起動直後を含む）は通常のシートで開く
+                guard let top = UIApplication.topMostViewController(), top.presentingViewController != nil,
+                      let makeOverlay else {
+                    showingFile = true
+                    return
+                }
+                // アラートや共有画面の上には重ねられないので、閉じるまで待つ
+                let isBusy = top.isBeingPresented || top.isBeingDismissed || top is UIAlertController
+                    || top is UIActivityViewController || top is UIDocumentPickerViewController
+                if !isBusy {
+                    let controller = makeOverlay()
+                    overlay = controller
+                    top.present(controller, animated: true)
+                    return
+                }
+                try? await Task.sleep(for: .milliseconds(300))
+            }
+        }
+    }
+}
+
+// 別のシートに重ねるときも、根元から開いたときと同じ配色・文字サイズ・前面復帰の通知を渡す
+struct ExternalPackOverlay: View {
+    @AppStorage(AppStorageKey.appearanceMode) private var appearanceMode: AppearanceMode = .default
+    @AppStorage(AppStorageKey.fontScale) private var fontScale: FontScale = .default
+    @State private var phase: ScenePhase = .active
+
+    var body: some View {
+        ExternalPackSheet()
+            .environment(\.scenePhase, phase)
+            .modifier(PacklinAppearance(mode: appearanceMode))
+            .appFontScale(fontScale)
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+                phase = .active
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
+                phase = .inactive
+            }
     }
 }
 

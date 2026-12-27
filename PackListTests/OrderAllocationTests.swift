@@ -32,7 +32,7 @@ struct OrderAllocationTests {
     }
 
     private func makeFixtureWithThreePacks() throws -> Fixture {
-        let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
+        let configuration = ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
         let container = try ModelContainer(
             for: M1Pack.self, M2Group.self, M3Item.self,
             configurations: configuration
@@ -78,7 +78,7 @@ struct OrderAllocationTests {
     @Test("隣接 order が +1 でも duplicate は衝突せず正しく挿入される")
     func duplicateHandlesAdjacentOrderWithoutCollision() throws {
         // 個別にコンテナを作る（密配置の特殊ケース）
-        let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
+        let configuration = ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
         let container = try ModelContainer(
             for: M1Pack.self, M2Group.self, M3Item.self,
             configurations: configuration
@@ -156,7 +156,7 @@ struct OrderAllocationTests {
 
     @Test("Group.duplicate は親パック配下で元の Group の直後に配置される")
     func duplicateGroupInsertsImmediatelyAfterOriginal() throws {
-        let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
+        let configuration = ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
         let container = try ModelContainer(
             for: M1Pack.self, M2Group.self, M3Item.self,
             configurations: configuration
@@ -190,7 +190,7 @@ struct OrderAllocationTests {
 
     @Test("Item.duplicate は親グループ配下で元の Item の直後に配置される")
     func duplicateItemInsertsImmediatelyAfterOriginal() throws {
-        let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
+        let configuration = ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
         let container = try ModelContainer(
             for: M1Pack.self, M2Group.self, M3Item.self,
             configurations: configuration
@@ -224,7 +224,7 @@ struct OrderAllocationTests {
 
     @Test("Item.duplicate で複製したアイテムは check=false かつ stock=0 にリセットされる")
     func duplicatedItemHasResetProgressFields() throws {
-        let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
+        let configuration = ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
         let container = try ModelContainer(
             for: M1Pack.self, M2Group.self, M3Item.self,
             configurations: configuration

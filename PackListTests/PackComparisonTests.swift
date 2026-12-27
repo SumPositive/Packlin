@@ -7,7 +7,7 @@ import SwiftData
 struct PackComparisonTests {
     private func makeContainer() throws -> ModelContainer {
         try ModelContainer(for: M1Pack.self, M2Group.self, M3Item.self,
-                           configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+                           configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none))
     }
 
     @Test("同名を合算し、未登録と必要数0を区別して指定順に並べる")

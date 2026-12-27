@@ -86,7 +86,7 @@ struct PacklinTests {
     @MainActor
     func insertPackPreservesJsonOrderOnDuplicateOrders() throws {
         // In-MemoryのSwiftDataコンテナを用意し、JSON読み込み時の挙動を再現する
-        let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
+        let configuration = ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
         let container = try ModelContainer(for: M1Pack.self, M2Group.self, M3Item.self, configurations: configuration)
         let context = container.mainContext
 

@@ -55,9 +55,10 @@ struct BackupFolderTests {
         }
         let store = defaults()
         BackupFolder.hideLegacyDocuments(defaults: store, documents: documents, destination: destination)
-        #expect(try files.contentsOfDirectory(atPath: documents.path) == ["Backups"])
+        // 共有で受け取ったファイルから起動しても読めるよう、Inbox は残す
+        #expect(Set(try files.contentsOfDirectory(atPath: documents.path)) == ["Backups", "Inbox"])
         #expect(Set(try files.contentsOfDirectory(atPath: destination.path))
-                == ["AzPackList.sqlite", "AzPackList.sqlite-wal", "Inbox"])
+                == ["AzPackList.sqlite", "AzPackList.sqlite-wal"])
 
         // 公開後に利用者が置いたファイルは移さない
         try Data().write(to: documents.appending(path: "mine.packlin"))

@@ -65,6 +65,14 @@ struct NameLengthLimitTests {
         #expect(PacklinMemoEditor.limited("あいうえおかきく", previous: "あいうえおかき", maxLength: max) == "あいうえおかき")
     }
 
+    @Test("もともと改行のある名前に文字を足しても、改行キーとはみなさない")
+    func typedReturn() {
+        #expect(PacklinMemoEditor.isTypedReturn("歯ブラシ\n", previous: "歯ブラシ"))
+        #expect(PacklinMemoEditor.isTypedReturn("歯ブラシ\n予備\n", previous: "歯ブラシ\n予備"))
+        #expect(!PacklinMemoEditor.isTypedReturn("歯ブラシ\n予備a", previous: "歯ブラシ\n予備"))
+        #expect(!PacklinMemoEditor.isTypedReturn("歯ブラシ\n予備", previous: "歯ブラシ"))
+    }
+
     @Test("上限なしなら切らない")
     func noLimit() {
         #expect(PacklinMemoEditor.limited("あいうえおかき", previous: "", maxLength: nil) == "あいうえおかき")

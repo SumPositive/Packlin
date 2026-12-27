@@ -326,7 +326,7 @@ erDiagram
 - 再試行で移行できたら、既存パックの最大`order`の後ろへ並べる。保存に失敗したら`rollback`して、途中まで入れたデータが自動保存で残らないようにする
 - 旧ストアがない、または中が空なら完了フラグを立てる
 - `failed`のときは起動時にアラート（`legacy.migration.failed.title`／`.message`）で、移せなかったこと・旧データは残っていてアプリを完全に終了してから開き直すと再び読み込むこと・このまま使っても新しいパックは消えないことを知らせる。失敗が続く間は起動のたびに出る
-- Documents をファイルアプリに公開する前の内容（旧ストアや共有の受け取り用の`Inbox`）は、移行より前に一度だけ`Application Support/LegacyDocuments`へ移す（`BackupFolder.hideLegacyDocuments`）。移行処理は Application Support の中を再帰的に探すため、移した後も旧データを読み込める。移し先に同じ名前があれば、その回の分を名前を変えずに別フォルダへまとめて移し、SQLite の本体と付属ファイルをそろえる。一部を移せなかったら次回の起動で残りを移す
+- Documents をファイルアプリに公開する前の内容（旧ストアなど）は、移行より前に一度だけ`Application Support/LegacyDocuments`へ移す（`BackupFolder.hideLegacyDocuments`）。移行処理は Application Support の中を再帰的に探すため、移した後も旧データを読み込める。移し先に同じ名前があれば、その回の分を名前を変えずに別フォルダへまとめて移し、SQLite の本体と付属ファイルをそろえる。一部を移せなかったら次回の起動で残りを移す。共有の受け取り用の`Inbox`は、受け取ったファイルから起動した直後に読むため移さない
 
 ### 7.3 DB初期化失敗
 

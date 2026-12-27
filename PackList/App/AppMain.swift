@@ -122,6 +122,7 @@ struct AppMain: App {
             // 移行が済んだ登録数で初期プランを決め、空ならサンプルを読み込む
             // 旧データの移行に失敗したときは入れない（サンプルを移行済みデータと取り違えて、次回の再試行が止まるため）
             if migration.allowsSampleLoading {
+                M3Item.joinNameLinesIfNeeded(in: container.mainContext)
                 initializePlanAndSamplesIfNeeded()
             } else {
                 // 失敗したことと、次回の起動でもう一度読み込むことを知らせる
@@ -159,6 +160,12 @@ struct AppMain: App {
                         PackNavigationView()
                     }
                     .onAppear {
+                        externalInbox.makeOverlay = { [externalInbox, navigationStore] in
+                            UIHostingController(rootView: ExternalPackOverlay()
+                                .environmentObject(externalInbox)
+                                .environmentObject(navigationStore)
+                                .modelContainer(container))
+                        }
                         PacklinAIRequest.removeExpired()
                         // ModelContextにHistoryServiceを接続してUndo/Redoを反映させる
                         let context = container.mainContext

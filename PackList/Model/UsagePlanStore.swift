@@ -113,6 +113,11 @@ final class UsagePlanStore {
     }
 
     func refreshEntitlement() async {
+        _ = await checkEntitlement()
+    }
+
+    // 後から始まった確認に状態の更新を譲った場合も、確かめた結果は呼び出し元へ返す
+    private func checkEntitlement() async -> Entitlement {
         refreshGeneration += 1
         let generation = refreshGeneration
         // 返金やファミリー共有の解除も現在の購入権利から判定する
@@ -128,8 +133,8 @@ final class UsagePlanStore {
             }
             if status == .plus { break }
         }
-        guard !Task.isCancelled, generation == refreshGeneration else { return }
-        entitlement = status
+        if !Task.isCancelled, generation == refreshGeneration { entitlement = status }
+        return status
     }
 
     func observePurchases() async {
@@ -214,10 +219,12 @@ final class UsagePlanStore {
         do {
             // 認証が必要なため、設定のボタンを押された時だけ強制同期する
             try await AppStore.sync()
-            await refreshEntitlement()
-            if entitlement == .plus { return String(localized: "plan.restored") }
-            if entitlement == .unverified { return String(localized: "plan.unverified") }
-            return String(localized: "plan.missing")
+            // サインイン画面が閉じると別の確認も始まるため、共有の状態ではなくこの確認の結果で判定する
+            switch await checkEntitlement() {
+            case .plus: return String(localized: "plan.restored")
+            case .unverified: return String(localized: "plan.unverified")
+            case .none, .checking: return String(localized: "plan.missing")
+            }
         } catch {
             return String(localized: "plan.restore.failed")
         }

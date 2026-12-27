@@ -29,7 +29,7 @@ struct ManualOrderTests {
 
     /// タグ式のパック: G1 [A(x), B(y)] と G2 [C(x), D(y)]。指定順は A B C D
     private func makeFixture() throws -> Fixture {
-        let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
+        let configuration = ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
         let container = try ModelContainer(
             for: M1Pack.self, M2Group.self, M3Item.self,
             configurations: configuration

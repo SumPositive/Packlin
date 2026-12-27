@@ -28,7 +28,7 @@ struct TagModeTests {
     }
 
     private func makeFixture() throws -> Fixture {
-        let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
+        let configuration = ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
         let container = try ModelContainer(
             for: M1Pack.self, M2Group.self, M3Item.self,
             configurations: configuration
