@@ -318,7 +318,7 @@ struct PackListView: View {
                 .opaqueSheetBackground()
                 .presentationDragIndicator(.visible)
         }
-        // 自分のAIで作るシート
+        // AIに作ってもらうシート
         .sheet(isPresented: $showExternalAI) {
             ExternalPackSheet().appFontScale(fontScale)
         }

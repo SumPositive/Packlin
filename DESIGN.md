@@ -347,8 +347,8 @@ flowchart TD
     GroupList --> ItemBrowse["アイテム縦覧"]
     PackList --> Settings["設定"]
     PackList --> PublicPacks["公開パック一覧"]
-    PackList --> ExternalNew["自分のAIで作成"]
-    PackEdit["パック編集"] --> ExternalEdit["自分のAIで修正"]
+    PackList --> ExternalNew["AIに作ってもらう"]
+    PackEdit["パック編集"] --> ExternalEdit["AIに直してもらう"]
 ```
 
 ### 8.2 AppDestination
@@ -477,7 +477,7 @@ AI差分の適用も1回の履歴操作として囲み、利用者が通常のUn
 
 内蔵のAI「チャッピー」とAI利用券は3.6.0で廃止した。代わりに、利用者が普段使うAIへ依頼文を渡し、回答を取り込む。サーバーは使わない。
 
-- 入口は、パック追加メニューの「自分のAIで作成」と、パック編集の「自分のAIで修正」
+- 入口は、パック追加メニューの「AIに作ってもらう」と、パック編集の「AIに直してもらう」
 - `ExternalPack`が依頼文の作成と回答の検証、`ExternalPackSheet`が送信・貼り付け・内容確認を担当する
 - 回答は内容を確認してから保存し、件数上限を超えるものは取り込まない
 - AI用のスキルは`docs/skills/packlin/SKILL.md`を正とし、`PackList/Resources/packlin.zip`として同梱する

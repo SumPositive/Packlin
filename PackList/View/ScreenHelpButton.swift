@@ -362,6 +362,7 @@ struct ScreenHelpSheet: View {
         topic("Claude / ChatGPT") {
             row("doc.on.doc", "ai.copy.guide")
             row("link", "ai.instructions")
+            row("checkmark.shield", "ai.first")
             // キャンセルや削除後は選択中の経路だけを再追加できる
             if let shortcut, let url = shortcut.installURL {
                 Link(destination: url) {
@@ -388,6 +389,8 @@ struct ScreenHelpSheet: View {
         topic("external.receive") {
             row("doc.on.clipboard", "external.help.paste")
             row("folder", "external.help.file")
+            // 修正時は新規追加専用の共有ファイルを案内しない
+            row("doc.text", editing ? "external.guide" : "external.formats")
             if editing { row("arrow.triangle.2.circlepath", "external.help.edit") }
         }
         // 実際に回答を取り込めたサービスだけを載せる
@@ -406,6 +409,11 @@ struct ScreenHelpSheet: View {
         }
         topic("external.skill") {
             row("shippingbox", "external.skill.hint")
+            // スキルはアプリに同梱し、ネットワーク接続なしでも配布できる
+            if let url = Bundle.main.url(forResource: "packlin", withExtension: "zip") {
+                ShareLink(item: url) { Label("external.skill", systemImage: "square.and.arrow.up") }
+                    .buttonStyle(.borderless)
+            }
         }
     }
 

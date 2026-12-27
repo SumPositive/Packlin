@@ -77,6 +77,24 @@ private struct ExternalRequestEditor: View {
             .onChange(of: text) { _, _ in
                 if copied { copied = false }
             }
+            // 入力した文字が消去ボタンの下に隠れないよう右側を空ける
+            .padding(.trailing, text.isEmpty ? 0 : 28)
+            .overlay(alignment: .topTrailing) {
+                // 入力欄だけを消し、依頼先や回答待ちの受付情報は変えない
+                if !text.isEmpty {
+                    Button {
+                        text = ""
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.title3)
+                            .foregroundStyle(.secondary)
+                            .frame(width: 44, height: 44, alignment: .topTrailing)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel(Text("clear"))
+                }
+            }
     }
 }
 
@@ -288,71 +306,43 @@ struct ExternalPackSheet: View {
                                       text: $draft.text, copied: $copied)
                     .focused($editingRequest)
             } header: {
-                HStack {
-                    Text("external.request")
-                    Spacer()
-                    // 入力欄だけを消し、依頼先や回答待ちの受付情報は変えない
-                    Button("clear") {
-                        draft.text = ""
-                        copied = false
-                    }
-                    .buttonStyle(.borderless)
-                    .foregroundStyle(Color.accentColor)
-                    .textCase(nil)
-                    .disabled(request.isEmpty)
-                    .opacity(request.isEmpty ? 0 : 1)
-                }
+                // 取り込みの手順がないときは番号を付けない
+                Text(showsReceive ? "external.request" : "external.request.single")
             } footer: {
-                if selectedProvider != .apple {
-                    Text(LocalizedStringKey(source == nil ? "external.hint" : "external.privacy"))
+                // 修正時だけ、外部AIへ送る内容を画面上で示す
+                if source != nil && selectedProvider != .apple {
+                    Text("external.privacy")
                 }
             }
 
             aiSection
 
-            Section {
-                Button {
-                    preparePrompt(share: false)
-                } label: {
-                    Label(LocalizedStringKey(copied ? "external.copied" : "external.copy"), systemImage: copied ? "checkmark" : "doc.on.doc")
-                }
-                Button {
-                    preparePrompt(share: true)
-                } label: {
-                    Label("external.share", systemImage: "square.and.arrow.up")
-                }
-            } header: {
-                Text("ai.manual")
-            }
-            Section {
-                // 標準のペーストボタンを押したときだけクリップボードを読む
-                HStack {
-                    Text("external.reply")
-                    Spacer()
-                    PasteButton(payloadType: String.self) { strings in
-                        if let text = strings.first { parse(text) }
-                    }
-                }
-                .id("external.reply")
-                Button { showPicker = true } label: {
-                    Label("external.file", systemImage: "folder")
-                }
-            } header: {
-                Text("external.receive")
-            } footer: {
-                // 修正時は新規追加専用の共有ファイルを案内しない
-                Text(LocalizedStringKey(pack == nil ? "external.formats" : "external.guide"))
-            }
-            // スキルはアプリに同梱し、ネットワーク接続なしでも配布できる
-            if let url = Bundle.main.url(forResource: "packlin", withExtension: "zip") {
+            if showsReceive {
                 Section {
-                    ShareLink(item: url) { Label("external.skill", systemImage: "shippingbox") }
-                } footer: {
-                    Text("external.skill.hint")
+                    // 標準のペーストボタンを押したときだけクリップボードを読む
+                    HStack {
+                        Text("external.reply")
+                        Spacer()
+                        PasteButton(payloadType: String.self) { strings in
+                            if let text = strings.first { parse(text) }
+                        }
+                    }
+                    .id("external.reply")
+                    Button { showPicker = true } label: {
+                        Label("external.file", systemImage: "folder")
+                    }
+                } header: {
+                    Text("external.receive")
                 }
             }
         }
         .scrollDismissesKeyboard(.interactively)
+    }
+
+    // Apple Intelligenceとショートカットは回答を自動で受け取り確認画面へ進むため、取り込みは不要。
+    // 依頼文をコピーした直後は、選択を切り替えても回答を貼り付けられるようにする
+    private var showsReceive: Bool {
+        (selectedProvider != .apple && selectedShortcut == nil) || copied
     }
 
     // 利用可能なAIを表示し、未選択なら手動の依頼方法だけを残す
@@ -403,30 +393,28 @@ struct ExternalPackSheet: View {
                 if available {
                     Text(verbatim: PacklinAI.apple.rawValue).tag(PacklinAI.apple.rawValue)
                 }
+                // 外部AIはアプリを開く方式なので、アプリ名として表示する
                 ForEach([PacklinAI.claude, .chatGPT]) { ai in
-                    Text(verbatim: ai.rawValue).tag(ai.rawValue)
+                    Text(ai == .claude ? "ai.app.claude" : "ai.app.chatgpt").tag(ai.rawValue)
                 }
             }
             if provider == .apple {
                 // Apple Intelligenceは外部アプリを開かず、この画面で生成する
                 Button(action: generateLocally) {
-                    Label("ai.run", systemImage: "sparkles")
-                        .frame(maxWidth: .infinity)
+                    ProminentLabel("ai.run", systemImage: "sparkles")
                 }
                 .buttonStyle(.borderedProminent)
                 .disabled(request.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             } else if let provider {
                 if let shortcut {
                     Button { runShortcut(shortcut) } label: {
-                        Label("ai.run", systemImage: "sparkles")
-                            .frame(maxWidth: .infinity)
+                        ProminentLabel("ai.run", systemImage: "sparkles")
                     }
                     .buttonStyle(.borderedProminent)
                 } else {
                     Button { preparePrompt(share: false, opening: provider) } label: {
-                        Label(provider == .claude ? LocalizedStringKey("ai.copy.claude") : "ai.copy.chatgpt",
-                              systemImage: "doc.on.doc")
-                            .frame(maxWidth: .infinity)
+                        ProminentLabel(provider == .claude ? "ai.copy.claude" : "ai.copy.chatgpt",
+                                       systemImage: "doc.on.doc")
                     }
                     .buttonStyle(.borderedProminent)
                     .disabled(request.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -441,19 +429,45 @@ struct ExternalPackSheet: View {
                         set: { setShortcut(true, for: provider, extensionEnabled: $0) }
                     ))
                 }
+            } else {
+                // 手動はコピーを主な操作にし、共有はアイコンで横に並べる
+                HStack(spacing: 12) {
+                    Button { preparePrompt(share: false) } label: {
+                        // コピー後は次に何をするかまでボタン内で伝える
+                        ProminentLabel(copied ? "external.copied" : "external.copy",
+                                       systemImage: copied ? "checkmark" : "doc.on.doc",
+                                       lineLimit: copied ? 2 : 1)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    Button { preparePrompt(share: true) } label: {
+                        Image(systemName: "square.and.arrow.up")
+                            .padding(.horizontal, 4)
+                    }
+                    .buttonStyle(.bordered)
+                    .accessibilityLabel(Text("external.share"))
+                }
+                .disabled(request.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
+            // 選んだ依頼方法で次に何をすればよいかを、パネルの最後に番号付きで示す
+            steps(provider: provider, shortcut: shortcut)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
         } footer: {
-            if provider == .apple {
-                Text("ai.local.note")
-            } else if shortcut != nil {
-                Text("ai.first")
-            } else if provider != nil {
-                Text("ai.copy.guide")
-            }
             if shortcut == .chatGPT {
                 Text("ai.requirements")
             }
         }
+    }
+
+    private func steps(provider: PacklinAI?, shortcut: PacklinAI?) -> Text {
+        guard let provider else { return Text("ai.steps.manual") }
+        if provider == .apple { return Text("ai.steps.apple") }
+        // 実際に追加・実行されるショートカット名を示す
+        if let shortcut { return Text("ai.steps.shortcut \(shortcut.name)") }
+        // ボタンの「コピーして〇〇を開く」と同じアプリ名を使う
+        return Text("ai.steps.app \(provider == .claude ? PacklinAI.claude.rawValue : PacklinAI.chatGPT.rawValue)")
     }
 
     // 元のパックと入力を固定して生成し、外部AIと同じ保存前の確認を行う
@@ -705,5 +719,30 @@ struct ExternalPackSheet: View {
             if target == nil { navigation.packListScrollTargetID = saved.id }
             dismiss()
         } catch { errorText = error.localizedDescription }
+    }
+}
+
+// Form内のLabelはアイコン列の幅を確保して右に寄るため、アイコンと文字をまとめて中央に置く
+private struct ProminentLabel: View {
+    let title: LocalizedStringKey
+    let systemImage: String
+    let lineLimit: Int
+
+    init(_ title: LocalizedStringKey, systemImage: String, lineLimit: Int = 1) {
+        self.title = title
+        self.systemImage = systemImage
+        self.lineLimit = lineLimit
+    }
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Image(systemName: systemImage)
+            Text(title)
+        }
+        // 長い言語でも指定した行数に収める
+        .lineLimit(lineLimit)
+        .multilineTextAlignment(.center)
+        .minimumScaleFactor(0.7)
+        .frame(maxWidth: .infinity)
     }
 }
