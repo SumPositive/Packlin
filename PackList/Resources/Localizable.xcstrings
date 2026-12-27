@@ -885,49 +885,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Claude-App / ChatGPT-App"
+            "value" : "Claude-/ChatGPT-App"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Claude app / ChatGPT app"
+            "value" : "Claude / ChatGPT app"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App de Claude / App de ChatGPT"
+            "value" : "App de Claude / ChatGPT"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App Claude / App ChatGPT"
+            "value" : "App Claude / ChatGPT"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App Claude / App ChatGPT"
+            "value" : "App Claude / ChatGPT"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Claudeアプリ／ChatGPTアプリ"
+            "value" : "Claude／ChatGPTアプリ"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Claude 앱 / ChatGPT 앱"
+            "value" : "Claude / ChatGPT 앱"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Claude App／ChatGPT App"
+            "value" : "Claude／ChatGPT App"
           }
         }
       }
@@ -10112,6 +10112,59 @@
         }
       }
     },
+    "external.limits" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notizen, gepackte Mengen und Häkchen kann die KI nicht ändern."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The AI can’t change notes, packed quantities or checkmarks."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La IA no puede cambiar las notas, las cantidades preparadas ni las marcas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’IA ne peut pas modifier les notes, les quantités préparées ni les coches."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’IA non può modificare note, quantità preparate e spunte."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メモ・用意数・チェック状態を変えてもらうことはできません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메모, 준비 수량, 체크 상태는 AI가 변경할 수 없습니다."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 無法變更備註、已準備數量或勾選狀態。"
+          }
+        }
+      }
+    },
     "external.preview" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10161,59 +10214,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "檢查行李包"
-          }
-        }
-      }
-    },
-    "external.privacy" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enthalten sind Pack-, Gruppen- und Objektnamen, benötigte Mengen, Tags und Gewichte. Notizen, gepackte Mengen und Häkchen bleiben privat."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The prompt includes pack, group and item names, quantities needed, tags and weights. Notes, packed quantities and checkmarks stay private."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Incluye nombres de pack, grupos e ítems, cantidades necesarias, etiquetas y pesos. Omite notas, cantidades preparadas y marcas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La demande contient les noms du pack, des groupes et des éléments, les quantités requises, étiquettes et poids. Les notes, quantités préparées et coches restent privées."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Include nomi di pack, gruppi ed elementi, quantità richieste, tag e pesi. Note, quantità preparate e spunte restano private."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "依頼文にはパック名・グループ名・品名・必要数・タグ・重量を含めます。メモ・用意数・チェック状態は含めません"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "요청문에 팩·그룹·항목 이름, 필요 수량, 태그와 무게가 포함됩니다. 메모, 준비 수량, 체크 상태는 제외됩니다."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "提示詞包含行李包、群組和物品名稱、所需數量、標籤與重量，不含備註、已準備數量或勾選狀態。"
           }
         }
       }

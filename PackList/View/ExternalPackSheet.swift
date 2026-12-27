@@ -309,9 +309,9 @@ struct ExternalPackSheet: View {
                 // 取り込みの手順がないときは番号を付けない
                 Text(showsReceive ? "external.request" : "external.request.single")
             } footer: {
-                // 修正時だけ、外部AIへ送る内容を画面上で示す
-                if source != nil && selectedProvider != .apple {
-                    Text("external.privacy")
+                // 修正時は、どの依頼方法でも元の値を引き継ぐ項目を示す
+                if source != nil {
+                    Text("external.limits")
                 }
             }
 
@@ -401,14 +401,14 @@ struct ExternalPackSheet: View {
             if provider == .apple {
                 // Apple Intelligenceは外部アプリを開かず、この画面で生成する
                 Button(action: generateLocally) {
-                    ProminentLabel("ai.run", systemImage: "sparkles")
+                    ProminentLabel("ai.run", systemImage: "wand.and.stars")
                 }
                 .buttonStyle(.borderedProminent)
                 .disabled(request.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             } else if let provider {
                 if let shortcut {
                     Button { runShortcut(shortcut) } label: {
-                        ProminentLabel("ai.run", systemImage: "sparkles")
+                        ProminentLabel("ai.run", systemImage: "wand.and.stars")
                     }
                     .buttonStyle(.borderedProminent)
                 } else {

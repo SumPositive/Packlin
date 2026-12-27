@@ -358,7 +358,7 @@ struct ScreenHelpSheet: View {
             .fixedSize(horizontal: false, vertical: true)
             .padding(.vertical, 6)
         // 依頼方法のメニューと同じ順序・条件で表示する
-        choice("ai.unselected") { row("sparkles", "ai.help.manual") }
+        choice("ai.unselected") { row("wand.and.stars", "ai.help.manual") }
         if PacklinAI.appleAvailable {
             choice("Apple Intelligence") { row("iphone", "ai.help.apple") }
         }
