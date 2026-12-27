@@ -44,6 +44,12 @@ clear_previous_screenshots(true)
 stop_after_first_error(true)
 concurrent_simulators(false)
 
+# --- テスト用クローンを作らせない ---
+# スキームのテストは並列実行が有効なので、そのままだと撮影のたびにシミュレータが複製される。
+# デバイス本体は USB、複製先（~/Library/Developer/XCTestDevices）は内蔵ディスクのため、
+# 毎回数GBの実コピーになり、容量不足で "Failed to clone device" になる。
+xcargs("-parallel-testing-enabled NO")
+
 # --- シミュレータ起動失敗（Clone の launch-failed / RequestDenied）対策 ---
 # USB上のXcodeでクローン起動が拒否されることがあるため、リトライを増やす。
 # 失敗が続く場合は、実行前に `xcrun simctl shutdown all` +
