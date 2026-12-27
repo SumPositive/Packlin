@@ -1104,6 +1104,10 @@ struct SettingView: View {
             try saveBeforeImport()
             // 既存パック取得失敗は取り込み失敗として呼び出し元でAnalytics送信する
             var existingPacks = try modelContext.fetch(FetchDescriptor<M1Pack>())
+            // 同じIDの二重書き込みを防ぎ、同名の旧形式パックはそれぞれ追加する
+            guard let targets = PackImporter.backupTargets(for: backup.packs, in: existingPacks) else {
+                throw ImportError.invalidFormat
+            }
             // バックアップ全件の取り込みを 1 つの Undo 操作にまとめる
             modelContext.undoManager?.groupingBegin()
             defer {
@@ -1111,10 +1115,9 @@ struct SettingView: View {
             }
 
             var added = 0, overwritten = 0
-            for dto in backup.packs {
+            for (dto, existing) in zip(backup.packs, targets) {
                 // バックアップは表示順に書き出してあるので、追加位置の設定に関係なく末尾へ順に足して並びを保つ
                 // （「先頭」のままだと 1 件ずつ先頭へ入り、A → B → C が C → B → A に逆転する）
-                let existing = matchingPack(dto, in: existingPacks)
                 let (_, wasOverwritten) = upsertPack(dto: dto, replacing: existing, existingPacks: &existingPacks, position: .tail)
                 if wasOverwritten { overwritten += 1 } else { added += 1 }
             }
@@ -1166,12 +1169,6 @@ struct SettingView: View {
             if version != PACK_JSON_DTO_VERSION {
                 throw ImportError.versionMismatch
             }
-        }
-
-        // 一括復元では従来通りIDを優先し、旧形式だけ名前で照合する
-        private func matchingPack(_ dto: PackJsonDTO, in packs: [M1Pack]) -> M1Pack? {
-            if let id = dto.id { return packs.first { $0.id == id } }
-            return packs.first { $0.name == dto.name }
         }
 
         /// IDまたは名前でパックを照合して上書き、なければ挿入位置に新規作成する

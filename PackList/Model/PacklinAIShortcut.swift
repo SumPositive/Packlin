@@ -116,7 +116,8 @@ struct PacklinAIRequest: Codable {
         prompt = message
     }
 
-    private static func digest(_ source: PackJsonDTO) throws -> Data {
+    // 手動の依頼も同じ方法で元パックの変更を検出する
+    static func digest(_ source: PackJsonDTO) throws -> Data {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
         return Data(SHA256.hash(data: try encoder.encode(source)))

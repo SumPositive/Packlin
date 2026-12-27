@@ -149,10 +149,13 @@ private struct ExternalRequestEditor: View {
 }
 
 struct ExternalPackSheet: View {
-    // 共有を選んだ時点の依頼文を渡す
+    // 共有が成立するまで依頼文と照合情報を一時保持する
     private struct SharedPrompt: Identifiable {
         let id = UUID()
         let text: String
+        let requestID: UUID?
+        let source: PackJsonDTO?
+        let packID: M1Pack.ID?
     }
 
     @State private var sharedPrompt: SharedPrompt?
@@ -286,6 +289,9 @@ struct ExternalPackSheet: View {
             .confirmationDialog("external.confirm", isPresented: $confirming, titleVisibility: .visible) {
                 Button("external.replace", role: .destructive) { save() }
                 Button("cancel", role: .cancel) {}
+            } message: {
+                // 回答から直接開いたときも変更前のパック名を確認できるようにする
+                if let source { source.name.placeholderText("new.pack") }
             }
             .fileImporter(isPresented: $showPicker, allowedContentTypes: [.json, .plainText, PACK_FILE_UTTYPE]) { result in
                 switch result {
@@ -298,7 +304,15 @@ struct ExternalPackSheet: View {
         }
         .opaqueSheetBackground()
         .sheet(item: $sharedPrompt) { prompt in
-            ActivityView(activityItems: [prompt.text])
+            ActivityView(activityItems: [prompt.text], onShared: {
+                // 共有中に別パックの回答を受け取った場合は依頼を切り替えない
+                guard pack?.id == prompt.packID, source == prompt.source else { return }
+                do {
+                    try activateManualRequest(prompt.requestID, source: prompt.source)
+                    // 共有した依頼に切り替わったら、前のコピー完了表示を消す
+                    copied = false
+                } catch { errorText = error.localizedDescription }
+            })
         }
         .onAppear {
             inbox.isEditing = true
@@ -308,7 +322,14 @@ struct ExternalPackSheet: View {
                 guard restoreRequest(pending) else { return }
             }
             #endif
-            if source == nil { source = pack?.exportRepresentation() }
+            // 同じパックを開き直したら、貼り付けやファイル受信より先に修正依頼を復元する
+            if source == nil, let current = pack?.exportRepresentation() {
+                source = current
+                if let id = draft.pendingRevision(for: current) {
+                    requestID = id
+                    copied = true
+                }
+            }
             receiveReply()
             receiveFile()
         }
@@ -531,6 +552,7 @@ struct ExternalPackSheet: View {
             return
         }
         PacklinAIRequest.discard()
+        draft.clearRevision()
         ticket = nil
         requestID = nil
         copied = false
@@ -563,6 +585,8 @@ struct ExternalPackSheet: View {
             let pending = try PacklinAIRequest(text: request, packID: pack?.id, source: source, shortcut: shortcut)
             guard let url = shortcut.launchURL(ticket: pending.ticket) else { throw ShortcutFailure.expired }
             try pending.store()
+            // 新たな依頼で前の手動回答の受付を終了する
+            draft.clearRevision()
             ticket = pending.ticket
             requestID = pending.requestID
             copied = false
@@ -605,18 +629,24 @@ struct ExternalPackSheet: View {
         } catch { errorText = error.localizedDescription }
     }
 
+    // コピー時と共有成功時にだけ、前の依頼から新しい依頼へ切り替える
+    private func activateManualRequest(_ id: UUID?, source: PackJsonDTO?) throws {
+        if let id, let source { try draft.rememberRevision(id, source: source) }
+        PacklinAIRequest.discard()
+        ticket = nil
+        requestID = id
+    }
+
     // 入力のたびに依頼文や共有ボタンを作り直さず、タップ時にだけ生成する
     private func preparePrompt(share: Bool, opening provider: PacklinAI? = nil) {
         do {
             let id = source == nil ? nil : UUID()
             let prompt = try ExternalPack.prompt(request: request, source: source, requestID: id)
-            // 手動の依頼に切り替えたら、前のショートカットの回答を無効にする
-            PacklinAIRequest.discard()
-            ticket = nil
-            requestID = id
             if share {
-                sharedPrompt = SharedPrompt(text: prompt)
+                // キャンセルや共有失敗の場合は前の回答を引き続き受け付ける
+                sharedPrompt = SharedPrompt(text: prompt, requestID: id, source: source, packID: pack?.id)
             } else {
+                try activateManualRequest(id, source: source)
                 UIPasteboard.general.string = prompt
                 copied = true
                 if let links = provider?.chatLinks {
@@ -720,8 +750,27 @@ struct ExternalPackSheet: View {
         confirming = false
         preview = nil
         do {
-            let result = try ExternalPack.preview(text, source: source, requestID: requestID)
+            // 直接開いた修正回答は、照合と内容検証の両方が成功してから修正画面に切り替える
+            var resolved: (pack: M1Pack, source: PackJsonDTO, id: UUID)?
+            let result = try ExternalPack.preview(text, source: source, requestID: requestID) { id in
+                guard pack == nil, shortcut == nil else { throw ExternalPack.Failure.reference }
+                let packs = try context.fetch(FetchDescriptor<M1Pack>())
+                let matches = packs.filter { ExternalRequestDraft(packID: $0.id).hasRevision(id) }
+                guard matches.count == 1, let target = matches.first else { throw ExternalPack.Failure.reference }
+                let snapshot = target.exportRepresentation()
+                guard ExternalRequestDraft(packID: target.id).pendingRevision(for: snapshot) == id else {
+                    throw ExternalPack.Failure.reference
+                }
+                resolved = (target, snapshot, id)
+                return snapshot
+            }
             try PackImporter.validateGroups(of: result.dto)
+            if let resolved {
+                resumedPack = resolved.pack
+                source = resolved.source
+                requestID = resolved.id
+                draft = ExternalRequestDraft(packID: resolved.pack.id)
+            }
             // 手動の貼り付けやファイル読み込みは連携実績に含めない
             shortcut?.markLinked()
             preview = result
@@ -766,7 +815,9 @@ struct ExternalPackSheet: View {
                 context.rollback()
                 throw error
             }
+            // 保存に失敗したときは再試行できるよう、成功後にだけ照合情報を消す
             if target == nil { navigation.packListScrollTargetID = saved.id }
+            else { draft.clearRevision() }
             dismiss()
         } catch { errorText = error.localizedDescription }
     }

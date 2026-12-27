@@ -31,7 +31,7 @@ struct MigratingFromV2toV3 {
 
     @MainActor
     @discardableResult
-    func migrateIfNeeded(modelContainer: ModelContainer) -> Outcome {
+    func migrateIfNeeded(modelContainer: ModelContainer, documentsReady: Bool) -> Outcome {
         guard userDefaults.bool(forKey: migrationFlagKey) == false else {
             // Migrate 完了
             return .completed
@@ -57,14 +57,25 @@ struct MigratingFromV2toV3 {
             return .completed
         }
 
+        // 本体と付属ファイルがそろうまで旧DBを開かず、次回起動で再試行する
+        guard documentsReady else {
+            userDefaults.set(true, forKey: migrationFailedKey)
+            return .failed
+        }
+
         // V2-CoreDataで使用されているSQLiteへのパスを求める
         // 旧ストア（E1 を持つ Core Data）だけを対象にする。Firebase など無関係な SQLite の失敗を移行失敗と数えないため
         var failed = false
-        var candidates: [URL] = []
-        for url in candidateStoreURLs() {
+        // 今回移した旧DBを先に調べ、読めないときは古い退避版で移行を完了しない
+        let destination = URL.applicationSupportDirectory.appending(path: "LegacyDocuments", directoryHint: .isDirectory)
+        let moved = BackupFolder.movedLegacyItems(defaults: userDefaults, destination: destination)
+        let urls = candidateStoreURLs()
+        let preferred = Self.preferredStores(in: urls, moved: moved)
+        stores: for url in preferred + urls.filter({ !preferred.contains($0) }) {
+            let isPreferred = preferred.contains(url)
             switch storeKind(url) {
             case .legacy:
-                candidates.append(url)
+                break
             case .notLegacy:
                 continue
             case .unreadable(let error):
@@ -73,14 +84,17 @@ struct MigratingFromV2toV3 {
                 guard Self.legacyFileNames.contains(url.lastPathComponent) else { continue }
                 logError(error, domain: "legacy_migration_metadata", message: "旧DBメタデータ取得失敗 \(url.lastPathComponent)")
                 failed = true
+                if isPreferred { break stores }
+                continue
             }
-        }
-
-        for url in candidates {
             do {
                 let legacyStack = try LegacyCoreDataStack(storeURL: url)
                 let legacyPacks = try legacyStack.fetchPacks()
-                guard !legacyPacks.isEmpty else { continue }
+                // 今回のDBが空なら、削除済みのパックを過去の版から復活させない
+                if legacyPacks.isEmpty {
+                    if isPreferred { break }
+                    continue
+                }
 
                 // 失敗後に利用者が作ったパックがあれば、その後ろへ並べる
                 let baseOrder = packs.map { $0.order }.max().map { $0 + ORDER_SPARSE } ?? 0
@@ -101,6 +115,7 @@ struct MigratingFromV2toV3 {
                 // 旧DB移行失敗をAnalyticsへ送り、移行できないストアの傾向分析に使う
                 logError(error, domain: "legacy_migration", message: "旧DB移行失敗 \(url.lastPathComponent)")
                 failed = true
+                if isPreferred { break }
             }
         }
 
@@ -145,6 +160,22 @@ struct MigratingFromV2toV3 {
         }
         let hashes = metadata[NSStoreModelVersionHashesKey] as? [String: Any]
         return hashes?["E1"] != nil ? .legacy : .notLegacy
+    }
+
+    // 同名の過去の退避版より、今回移した本体やフォルダ内のDBを優先する
+    static func preferredStores(in urls: [URL], moved: [URL]) -> [URL] {
+        let roots = moved.map { $0.standardizedFileURL.path }
+        let matches = urls.filter { url in
+            let path = url.standardizedFileURL.path
+            return roots.contains { path == $0 || path.hasPrefix($0 + "/") }
+        }
+        // 移動済みの本体が列挙できない場合も、読み取り失敗として再試行する
+        let known = moved.filter { legacyFileNames.contains($0.lastPathComponent) }
+        return Set(matches + known).sorted { lhs, rhs in
+            let a = legacyFileNames.firstIndex(of: lhs.lastPathComponent) ?? Int.max
+            let b = legacyFileNames.firstIndex(of: rhs.lastPathComponent) ?? Int.max
+            return a == b ? lhs.path < rhs.path : a < b
+        }
     }
 
     /// V2-CoreDataで使用されているSQLiteへのパスを求める

@@ -76,6 +76,24 @@ struct PackImporter {
         return packs.filter { $0.name == dto.name }.sorted { $0.order < $1.order }
     }
 
+    // 復元前に全件の上書き先を決め、途中で追加したパックを上書きしない
+    static func backupTargets(for incoming: [PackJsonDTO], in existing: [M1Pack]) -> [M1Pack?]? {
+        let byID = Dictionary(grouping: existing, by: \.id)
+        let byName = Dictionary(grouping: existing, by: \.name)
+        let incomingNames = Dictionary(grouping: incoming, by: \.name)
+        // 空や長すぎるIDは新規採番するため、重複判定からも外す
+        let ids = incoming.compactMap(\.id).filter { !$0.isEmpty && $0.count <= 64 }
+        let incomingIDs = Set(ids)
+        guard incomingIDs.count == ids.count else { return nil }
+        return incoming.map { dto in
+            if let id = dto.id { return incomingIDs.contains(id) ? byID[id]?.first : nil }
+            // 旧形式は双方で名前が一意で、ID指定の復元先とも重ならないときだけ上書きする
+            guard incomingNames[dto.name]?.count == 1, let matches = byName[dto.name],
+                  matches.count == 1, let target = matches.first, !incomingIDs.contains(target.id) else { return nil }
+            return target
+        }
+    }
+
     // 一覧と共有リンクで、並び順の調整から保存までを1回のUndoにまとめる
     @MainActor
     @discardableResult

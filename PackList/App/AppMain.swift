@@ -111,11 +111,11 @@ struct AppMain: App {
 
         // ファイルアプリに公開する前の Documents の内容（旧版のデータベースなど）を見えない場所へ移す
         // 移行処理より前に移し、移した先から旧データを読み込む
-        BackupFolder.hideLegacyDocuments()
+        let documentsReady = BackupFolder.hideLegacyDocuments()
 
         if let container = sharedModelContainer {
             // Migrate： V2-CoreData --> V3-SwiftData
-            let migration = MigratingFromV2toV3().migrateIfNeeded(modelContainer: container)
+            let migration = MigratingFromV2toV3().migrateIfNeeded(modelContainer: container, documentsReady: documentsReady)
             // 編集画面のデザインの初期値を決める（サンプルを入れる前に、もともとデータがあったかで判断する）
             Self.decideEditLayoutIfNeeded(container: container,
                                           migrationFailed: !migration.allowsSampleLoading)
@@ -216,7 +216,7 @@ struct AppMain: App {
                     }
                 } else {
                     DatabaseErrorView(error: containerError) {
-                        renameStoreForRecovery()
+                        try renameStoreForRecovery()
                     }
                 }
             }
@@ -388,20 +388,9 @@ struct AppMain: App {
         }
     }
 
-    /// 破損した SQLite ストアを .bak にリネームし、次回起動時にクリーンな状態で起動できるようにする
-    /// - Note: リネーム後はアプリを強制終了する。次回起動時に空のストアが新規作成される。
-    private func renameStoreForRecovery() {
-        let fm = FileManager.default
-        // メインストア (.store → .store.bak)
-        let bakURL = storeURL.appendingPathExtension("bak")
-        try? fm.moveItem(at: storeURL, to: bakURL)
-        // SQLite WAL モードのサイドカーファイルも退避する
-        for suffix in ["-shm", "-wal"] {
-            let sidecar = URL(fileURLWithPath: storeURL.path + suffix)
-            let sidecarBak = URL(fileURLWithPath: bakURL.path + suffix)
-            try? fm.moveItem(at: sidecar, to: sidecarBak)
-        }
-        // リネーム後はアプリを終了して次回起動時にクリーンな状態にする
+    // 退避に失敗したときは終了せず、復旧画面でエラーを知らせる
+    private func renameStoreForRecovery() throws {
+        try BackupFolder.archiveStore(at: storeURL)
         exit(0)
     }
 

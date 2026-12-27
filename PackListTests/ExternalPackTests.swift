@@ -101,6 +101,33 @@ struct ExternalPackTests {
         }
     }
 
+    // コピー・共有の依頼を再起動後に復元し、別パックや期限切れの回答を除く
+    @Test("手動の修正依頼は元のパックに限って再開できる")
+    func resumeManualRevision() throws {
+        let suite = UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let original = source
+        let id = UUID()
+        let now = Date()
+        let draft = ExternalRequestDraft(packID: "A", defaults: defaults)
+        try draft.rememberRevision(id, source: original, now: now)
+        let restored = ExternalRequestDraft(packID: "A", defaults: defaults)
+        let other = ExternalRequestDraft(packID: "B", defaults: defaults)
+        #expect(other.pendingRevision(for: original) == nil)
+        let reply = #"{"requestID":"\#(id.uuidString)","name":"出張","items":[{"name":"服","ref":1}]}"#
+        let result = try ExternalPack.preview(reply, source: original, requestID: restored.pendingRevision(for: original))
+        #expect(result.dto.groups[0].items[0].memo == "非公開1")
+        var changed = original
+        changed.classifyMode = "tag"
+        #expect(restored.pendingRevision(for: changed) == nil)
+        try draft.rememberRevision(id, source: original, now: now)
+        #expect(restored.pendingRevision(for: original, now: now + PacklinAIRequest.lifetime) == nil)
+        try draft.rememberRevision(id, source: original)
+        restored.clearRevision()
+        #expect(draft.pendingRevision(for: original) == nil)
+    }
+
     // アプリを開き直した場合と同じく、受け渡しのたびにファイルから読み直す
     @Test("依頼と回答は一度だけ渡し、元の内容と修正依頼を照合する")
     func shortcutRoundTrip() throws {
@@ -271,6 +298,35 @@ struct ExternalPackTests {
     }
 
     // 同じ連番でも、依頼が異なる回答や識別子のない旧形式では上書きさせない
+    // 外部から開いた回答を照合し、新規パックへの取り違えを防ぐ
+    @Test("直接開いた修正回答は依頼を照合してから元の進捗を引き継ぐ")
+    func directRevision() throws {
+        let suite = UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let draft = ExternalRequestDraft(packID: "A", defaults: defaults)
+        let id = UUID()
+        let snapshot = source
+        try draft.rememberRevision(id, source: snapshot)
+        let reply = #"{"requestID":"\#(id.uuidString)","name":"出張","items":[{"name":"上着","ref":2}]}"#
+        let result = try ExternalPack.preview(reply) { received in
+            guard draft.hasRevision(received), draft.pendingRevision(for: snapshot) == received else {
+                throw ExternalPack.Failure.reference
+            }
+            return snapshot
+        }
+        #expect(result.dto.groups[0].items[0].check)
+        #expect(result.dto.groups[0].items[0].memo == "非公開2")
+        #expect(result.removed != nil)
+        #expect(!draft.hasRevision(UUID()))
+        // 修正先が不明な回答と依頼番号のない参照を新規作成では受け付けない
+        for text in [reply, #"{"name":"旅行","items":[{"name":"服","ref":1}]}"#] {
+            #expect(throws: ExternalPack.Failure.reference) {
+                _ = try ExternalPack.preview(text)
+            }
+        }
+    }
+
     @Test("最新の修正依頼と回答の識別子が一致しなければ拒否する")
     func mismatchedRevision() {
         let id = UUID()

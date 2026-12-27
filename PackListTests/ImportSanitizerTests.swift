@@ -30,6 +30,42 @@ struct ImportSanitizerTests {
         #expect(PackImporter.replacementCandidates(for: saved, in: [b]).isEmpty)
     }
 
+    // 旧DBの準備失敗時は、旧ストアを開かずに移行を保留する
+    @Test("旧DBを移動できないときはサンプル投入も保留する")
+    func migrationWaitsForDocuments() throws {
+        let suite = UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let fixture = try makeFixture()
+        let migration = MigratingFromV2toV3(userDefaults: defaults)
+        let result = migration.migrateIfNeeded(modelContainer: fixture.container, documentsReady: false)
+        #expect(result == .failed)
+        #expect(!result.allowsSampleLoading)
+        // 保留中にパックが作られても移行済みと取り違えない
+        fixture.context.insert(M1Pack(name: "移行待ち", order: 0))
+        try fixture.context.save()
+        let retry = migration.migrateIfNeeded(modelContainer: fixture.container, documentsReady: false)
+        #expect(retry == .failed)
+    }
+
+    // 復元元と端末のどちらに同名があっても、IDなしで上書きしない
+    @Test("バックアップの上書き先を復元前に確定する")
+    func backupTargets() throws {
+        let a = M1Pack(id: "A", name: "旅行", order: 1)
+        let b = M1Pack(id: "B", name: "旅行", order: 2)
+        let old = a.exportRepresentation()
+        let saved = a.backupRepresentation()
+        let unique = try #require(PackImporter.backupTargets(for: [old], in: [a]))
+        #expect(unique[0]?.id == a.id)
+        let ambiguous = try #require(PackImporter.backupTargets(for: [old], in: [a, b]))
+        #expect(ambiguous[0] == nil)
+        let repeated = try #require(PackImporter.backupTargets(for: [old, old], in: [a]))
+        #expect(repeated.count == 2 && repeated.allSatisfy { $0 == nil })
+        let exact = try #require(PackImporter.backupTargets(for: [old, saved], in: [b, a]))
+        #expect(exact[0] == nil && exact[1]?.id == a.id)
+        #expect(PackImporter.backupTargets(for: [saved, saved], in: []) == nil)
+    }
+
     // MARK: - Fixture
 
     /// container を強参照で保持するための構造体。

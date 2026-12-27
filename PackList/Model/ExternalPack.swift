@@ -5,6 +5,42 @@ import Foundation
 struct ExternalRequestDraft {
     private let defaults: UserDefaults
     private let key: String
+    // 依頼文とは別に、回答の照合に必要な情報だけをパックごとに保持する
+    private struct Revision: Codable {
+        let id: UUID
+        let fingerprint: Data
+        let created: Date
+    }
+    private var revisionKey: String { "external.pending." + key }
+
+    func rememberRevision(_ id: UUID, source: PackJsonDTO, now: Date = Date()) throws {
+        let revision = Revision(id: id, fingerprint: try PacklinAIRequest.digest(source), created: now)
+        defaults.set(try JSONEncoder().encode(revision), forKey: revisionKey)
+    }
+
+    // 回答ファイルを直接開いたときは、依頼番号が一致したパックだけ内容を照合する
+    func hasRevision(_ id: UUID) -> Bool {
+        guard let data = defaults.data(forKey: revisionKey),
+              let revision = try? JSONDecoder().decode(Revision.self, from: data) else { return false }
+        return revision.id == id
+    }
+
+    // 再起動後も元のパックが変わっていない場合だけ照合番号を戻す
+    func pendingRevision(for source: PackJsonDTO, now: Date = Date()) -> UUID? {
+        guard let data = defaults.data(forKey: revisionKey) else { return nil }
+        guard let revision = try? JSONDecoder().decode(Revision.self, from: data),
+              revision.created <= now, now.timeIntervalSince(revision.created) < PacklinAIRequest.lifetime,
+              let digest = try? PacklinAIRequest.digest(source), digest == revision.fingerprint else {
+            clearRevision()
+            return nil
+        }
+        return revision.id
+    }
+
+    func clearRevision() {
+        defaults.removeObject(forKey: revisionKey)
+    }
+
     var text: String {
         didSet {
             if text.isEmpty {
@@ -19,6 +55,7 @@ struct ExternalRequestDraft {
     private static func editKey(_ id: M1Pack.ID) -> String { "external.draft.edit." + id }
 
     static func discardEdit(for id: M1Pack.ID, defaults: UserDefaults = .standard) {
+        ExternalRequestDraft(packID: id, defaults: defaults).clearRevision()
         defaults.removeObject(forKey: editKey(id))
     }
 
@@ -125,7 +162,8 @@ struct ExternalPack: Codable {
         let removed: [String]?
     }
 
-    static func preview(_ text: String, source: PackJsonDTO? = nil, requestID: UUID? = nil) throws -> Preview {
+    static func preview(_ text: String, source: PackJsonDTO? = nil, requestID: UUID? = nil,
+                        resolveRevision: (UUID) throws -> PackJsonDTO = { _ in throw Failure.reference }) throws -> Preview {
         // コードフェンスや回答の前後の説明は除き、複数のJSONは拒否する
         guard text.utf8.count <= maxBytes else { throw Failure.size }
         // 回答の代わりに依頼文を貼り付けても、見本のJSONを取り込まない
@@ -149,7 +187,7 @@ struct ExternalPack: Codable {
                   dto.productName == PACK_JSON_DTO_PRODUCT_NAME, dto.copyright == PACK_JSON_DTO_COPYRIGHT,
                   dto.version == PACK_JSON_DTO_VERSION else { throw Failure.format }
             // 通常の共有ファイルは元のアイテムと照合できない
-            guard source == nil else { throw Failure.reference }
+            guard source == nil, object["requestID"] == nil else { throw Failure.reference }
             return Preview(dto: dto, removed: nil)
         }
         guard let response = try? decoder.decode(Self.self, from: data),
@@ -157,6 +195,11 @@ struct ExternalPack: Codable {
         // 別の依頼の連番でメモや進捗を引き継がないよう、項目の照合前に確認する
         if source != nil {
             guard let requestID, response.requestID == requestID else { throw Failure.reference }
+        } else if let id = response.requestID {
+            // 修正回答を新規パックとして扱わず、照合済みの元データを必須にする
+            return try response.convert(resolveRevision(id))
+        } else if response.items.contains(where: { $0.ref != nil }) {
+            throw Failure.reference
         }
         return try response.convert(source)
     }

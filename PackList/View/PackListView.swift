@@ -554,9 +554,17 @@ private struct PackAddPopoverView: View {
 /// 共有メニュー画面
 struct ActivityView: UIViewControllerRepresentable {
     let activityItems: [Any]
+    // 共有が成立した場合だけ呼び出し元に通知する
+    var onShared: (@MainActor () -> Void)? = nil
 
     func makeUIViewController(context: Context) -> UIActivityViewController {
         let controller = UIActivityViewController(activityItems: activityItems, applicationActivities: nil)
+        if let onShared {
+            controller.completionWithItemsHandler = { _, completed, _, error in
+                guard completed, error == nil else { return }
+                Task { @MainActor in onShared() }
+            }
+        }
         // SwiftUIの.sheet上でUIActivityViewControllerを表示すると背景が透過してしまうため、ここで背景色を明示的に塗りつぶす
         // systemBackgroundを指定することでダークモード・ライトモード双方で自然な色になる
         controller.view.backgroundColor = UIColor.systemBackground
