@@ -1,5 +1,8 @@
 New in 3.6.0, plus important changes
 
+■ Ask your favorite AI
+You can now ask your favorite AI to create or update a packing list. Import the reply from ChatGPT or Claude and review it before saving. You can also use Apple Intelligence on supported devices.
+
 ■ Usage plans
 The number of packs and items you can add now depends on your plan.
 - Ad-free (free): up to 5 packs and 100 items in total
@@ -9,9 +12,6 @@ All your existing data stays. Even above the limit, you can still view, check, e
 
 ■ Chappy has ended
 Chappy, the AI built into the app, is no longer available. You can now ask your own AI to create packs instead.
-
-■ Ask AI to create
-Ask the AI you already use to create or revise a pack. Send the request to Claude, ChatGPT, or another AI, then bring the reply back into the app. On supported devices, you can also use Apple Intelligence. You can review the result before saving.
 
 ■ Premium features
 - Combine packs: make a new pack from several packs

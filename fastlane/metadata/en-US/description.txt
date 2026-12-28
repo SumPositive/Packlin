@@ -1,4 +1,9 @@
-Packlin is a packing list app that helps you get ready for trips, business travel, camping, and more by checking things off as you go. For each pack, choose Tags to sort items freely, or Groups to organize them in layers.
+Packlin is a packing list app that helps you get ready for trips, business travel, camping, and more by checking things off as you go.
+
+■ Ask your favorite AI
+“Four days in Okinawa with the family. Include beach gear for the kids.”
+Describe your trip in Packlin and paste the prompt into ChatGPT or Claude. Import the reply, review the items and quantities, then save your list and check things off as you pack.
+You can also ask for changes to an existing pack, like “Add gear for rainy days.” Apple Intelligence is available on supported devices.
 
 ■ Tags and Groups
 With Tags, all items sit in one list and you sort them loosely by attaching tags. One item can have several tags.
@@ -22,9 +27,6 @@ While you type, item names from your other packs appear as suggestions. Pick one
 
 ■ Undo / Redo
 Your changes are kept without pressing a Save button. Made a mistake? Undo up to 10 steps back.
-
-■ Ask AI to create
-Ask the AI you already use to create or revise a pack. Send the request to Claude, ChatGPT, or another AI, then bring the reply back into the app. On supported devices, you can also use Apple Intelligence.
 
 ■ Usage plans
 - Ad-free (free): up to 5 packs and 100 items in total

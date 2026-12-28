@@ -1,8 +1,7 @@
 # App Store スクリーンショットの自動撮影・アップロード（Packlin / モチメモ）
 
 `fastlane snapshot` でシミュレータからスクショを自動撮影し、`deliver` でアップロードします。
-**まずは「パック一覧 1 カット × ja/en-US × iPhone 17 Pro Max」で仕組みを検証**し、
-動いたら言語・デバイス・カットを増やす方針です。
+各機種・各言語で7カットを撮影し、ストア用に6枚にまとめます。
 
 ---
 
@@ -10,12 +9,12 @@
 
 以下を用意済みです:
 
-- `fastlane/uitest/SnapshotHelper.swift` … fastlane 公式ヘルパー（Xcode 26 対応済みの版）
-- `fastlane/uitest/PacklinSnapshotUITests.swift` … 撮影用 UI テスト（今はパック一覧 1 カットの骨組み）
+- `fastlane/PackListSnapshotUITests/SnapshotHelper.swift` … fastlane 公式ヘルパー（Xcode 26 対応済みの版）
+- `fastlane/PackListSnapshotUITests/PacklinSnapshotUITests.swift` … 撮影用 UI テスト（通常画面5カットとAIの依頼画面・荷造り画面の各1カット）
 - `fastlane/Snapfile` … 撮影対象の言語・デバイス設定
 - `fastlane/Fastfile` … レーン `screenshots` / `upload_screenshots` / `screenshots_and_upload`
 
-`fastlane/uitest/` の 2 つの .swift は「置き場所」です。次のステップで **スクショ専用の
+`fastlane/PackListSnapshotUITests/` の 2 つの .swift は「置き場所」です。次のステップで **スクショ専用の
 新規 UITest ターゲット** に取り込みます。
 
 > ⚠️ 既存の `PackListUITests` には入れません。専用ターゲットに分離することで、
@@ -35,7 +34,7 @@
    `...LaunchTests.swift`）は不要なので **削除**（Move to Trash）
 
 > Snapfile の `only_testing` は
-> `PackListSnapshotUITests/PacklinSnapshotUITests/testTakeScreenshots` を指しています。
+> `PackListSnapshotUITests/PacklinSnapshotUITests` の `testTakeScreenshots`、`testAIRequest`、`testPacking` を指しています。
 > ターゲット名・クラス名・メソッド名がこの3つと一致している必要があります。
 > 別名にする場合は Snapfile も合わせて変更してください。
 
@@ -43,13 +42,13 @@
 
 ## ステップ 2: ファイルを専用ターゲットに紐付け
 
-1. `fastlane/uitest/PacklinSnapshotUITests.swift` を Xcode にドラッグして
+1. `fastlane/PackListSnapshotUITests/PacklinSnapshotUITests.swift` を Xcode にドラッグして
    **PackListSnapshotUITests ターゲットにのみ**追加（Target Membership をこのターゲットだけにチェック）
-2. `fastlane/uitest/SnapshotHelper.swift` も同様に
+2. `fastlane/PackListSnapshotUITests/SnapshotHelper.swift` も同様に
    **PackListSnapshotUITests ターゲットにのみ**追加
 
 > SnapshotHelper.swift はアプリ本体や既存 PackListUITests には入れないこと（撮影専用）。
-> `fastlane/uitest/` を編集したら Xcode 側の実体にも反映すること（両方同期）。
+> `fastlane/PackListSnapshotUITests/` を編集したら Xcode 側の実体にも反映すること（両方同期）。
 
 ---
 
@@ -102,7 +101,7 @@ fastlane screenshots_and_upload      # 撮影 → アップロードを一括
 
 ## カットを増やすとき
 
-`fastlane/uitest/PacklinSnapshotUITests.swift` の `testTakeScreenshots` に
+`fastlane/PackListSnapshotUITests/PacklinSnapshotUITests.swift` の `testTakeScreenshots` に
 `snapshot("02GroupList")` のように追記する。画面遷移は accessibilityIdentifier を
 付けてから CreditMemo の `openMenu` のように識別子タップで行うのが安定する。
 編集後は Xcode 側の実体にも反映すること。
@@ -118,15 +117,18 @@ fastlane screenshots_and_upload      # 撮影 → アップロードを一括
 - スクリプト: `Scripts/StoreScreenshots/compose.swift`（AppKit＋WebKit、追加ライブラリ不要）
 - 入力: `fastlane/screenshots/<言語>/<機種>-<カット>.png`
 - 出力: `fastlane/screenshots_store/<言語>/<機種>-<番号><名前>.png`（git 管理外）
-- 4場面: 01Packs（パック一覧）／02Tags（アイテム縦覧）／03Quantity（アイテム詳細＋数量の吹き出しを拡大）／04PublicPacks（公開パック）
-- 4場面 × 3機種（iPhone 17 Pro Max／iPad Pro 13-inch (M5)／iPhone Duo）× 8言語 = 96枚。文言は azukid.com の取扱説明の前段と同じ
+- 6場面: 01AI（依頼）／02Packing（荷造り）／03Packs（パック一覧）／04Quantity（数量）／05Tags（タグ）／06PublicPacks（公開パック）
+- 6場面 × 3機種（iPhone 17 Pro Max／iPad Pro 13-inch (M5)／iPhone Duo）× 8言語 = 144枚
 
 ```
 fastlane screenshots           # 撮影 → 合成
 fastlane compose_screenshots   # 合成だけ（文言を直したとき）
-fastlane upload_screenshots    # screenshots_store を送る（96枚そろっていないと止まる）
+fastlane upload_screenshots    # screenshots_store を送る（144枚そろっていないと止まる）
 ```
 
+- 1枚目は撮影用の沖縄旅行の依頼文を起動引数で渡し、ChatGPTを選択した画面を撮る。AIへの送信は行わない
+- 2枚目は同じ旅行の持ち物を撮影時だけメモリ上に作り、チェック途中の画面を撮る（07Packing）
+- 1枚目だけ再合成する場合はリポジトリ直下で `xcrun swift Scripts/StoreScreenshots/compose.swift --scene 01AI`
 - 1言語だけ確かめるには `--only ja`
 - 文字が多すぎて端末が下がると「注意:」が出る。文言を短くするか `textHeight` を広げる（機種ごとの荷札・持ち物の大きさは `Device` の `scale`・`gap`・`tilt`）
 - 数量の吹き出しはクリーム色の地を探して切り抜く。吹き出しの色を変えたら `bubbleRect` も直す

@@ -1,5 +1,8 @@
 Novità della 3.6.0 e modifiche importanti
 
+■ Chiedi alla tua IA preferita
+Ora puoi chiedere alla tua IA preferita di creare o modificare la lista dei bagagli. Importa la risposta di ChatGPT o Claude e controllala prima di salvare. Sui dispositivi compatibili puoi usare anche Apple Intelligence.
+
 ■ Piani
 Il numero di pack ed elementi che puoi aggiungere ora dipende dal piano.
 - Senza pubblicità (gratis): fino a 5 pack e 100 elementi in totale
@@ -9,9 +12,6 @@ I dati che hai già restano. Anche oltre il limite puoi vedere, spuntare, modifi
 
 ■ Chappy non è più disponibile
 Chappy, l'IA integrata nell'app, è stata ritirata. Ora puoi chiedere alla tua IA di creare i pack.
-
-■ Chiedi all'IA
-Chiedi all'IA che usi già di creare o modificare un pack. Invia la richiesta a Claude, ChatGPT o un'altra IA e importa la risposta nell'app. Sui dispositivi supportati puoi usare anche Apple Intelligence. Puoi controllare il risultato prima di salvarlo.
 
 ■ Funzioni Premium
 - Combina pack: crea un nuovo pack da più pack

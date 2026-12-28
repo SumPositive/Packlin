@@ -12,7 +12,8 @@ struct PackComparisonView: View {
         if store.isChecking {
             ProgressView()
         } else if store.plan != .plus {
-            UsagePlanSheet(isPushed: true)
+            // 購入前に見比べ方とコピーの例を案内する
+            UsagePlanSheet(isPushed: true, feature: .compare)
         } else {
             let candidates = packs.filter { $0.id != source.id }
             List {

@@ -126,8 +126,12 @@ struct UsagePlanSheet: View {
     /// 設定のシートから開くときは、シートを重ねずにそのナビへ積む
     let isPushed: Bool
 
+    // 機能から開いたときだけ、使い道をプランの上に表示する
+    let feature: PremiumFeature?
+
     // 追加操作から開いた場合は切り替え後も今回の件数で判定する
-    init(addingPacks: Int = 0, addingItems: Int = 0, isPushed: Bool = false) {
+    init(addingPacks: Int = 0, addingItems: Int = 0, isPushed: Bool = false, feature: PremiumFeature? = nil) {
+        self.feature = feature
         self.addingPacks = addingPacks
         self.addingItems = addingItems
         self.isPushed = isPushed
@@ -143,6 +147,9 @@ struct UsagePlanSheet: View {
         let usage = PlanUsage(packs)
         SheetNavigationContainer(isPushed: isPushed) {
             List {
+                if let feature, store.plan != .plus {
+                    Section("plan.plus") { feature }
+                }
                 Section {
                     UsageMeters(usage: usage, addingPacks: addingPacks, addingItems: addingItems)
                 } header: {
@@ -289,14 +296,32 @@ struct UsagePlanSheet: View {
 private struct PremiumFeaturesView: View {
     var body: some View {
         List {
-            feature("combine.title", icon: "square.stack.3d.up", detail: "combine.info")
-            feature("compare.title", icon: "arrow.left.arrow.right", detail: "plan.features.compare")
-            feature("pdf.title", icon: "printer", detail: "plan.features.pdf")
-            feature("search.allPacks", icon: "magnifyingglass", detail: "plan.features.search")
+            PremiumFeature.combine
+            PremiumFeature.compare
+            PremiumFeature.pdf
+            PremiumFeature.search
         }
         .sheetContentBackground()
         .navigationTitle("plan.features.title")
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+// 購入前の案内とプレミアム機能一覧で同じ使用例を見せる
+enum PremiumFeature: View {
+    case combine, compare, pdf, search
+
+    var body: some View {
+        switch self {
+        case .combine:
+            feature("combine.title", icon: "square.stack.3d.up", detail: "combine.useCase")
+        case .compare:
+            feature("compare.title", icon: "arrow.left.arrow.right", detail: "plan.features.compare")
+        case .pdf:
+            feature("pdf.title", icon: "printer", detail: "plan.features.pdf")
+        case .search:
+            feature("search.allPacks", icon: "magnifyingglass", detail: "plan.features.search")
+        }
     }
 
     // アイコンの右側に機能名と短い説明をそろえる

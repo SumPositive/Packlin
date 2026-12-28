@@ -238,7 +238,11 @@ struct ScreenHelpSheet: View {
         case .packEdit(let usesNewLayout):
             editorTopics(isPack: true, usesNewLayout: usesNewLayout)
             // 購入前でも手順を確認できるよう、対象プランを見出しに示す
-            topic("pdf.title", premium: true) { row("printer", "pdf.help") }
+            // 見本とプレミアム限定の出力を分けて案内する
+            topic("pdf.title") {
+                row("doc.text.magnifyingglass", "pdf.preview.notice")
+                row("printer", "pdf.help")
+            }
             topic("external.edit") { row("wand.and.stars", "external.guide") }
             // 比較はパック編集の操作パネルから開く
             topic("compare.title", premium: true) {

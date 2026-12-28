@@ -492,7 +492,9 @@ private struct PackAddPopoverView: View {
 
             Divider()
 
-            optionButton(title: "external.create", systemImage: "wand.and.stars", action: onExternalAI)
+            // 撮影時も言語に依存せずAIの依頼画面を開く
+            optionButton(title: "external.create", systemImage: "wand.and.stars",
+                         identifier: "packAdd_externalAI", action: onExternalAI)
             Divider()
 
             // 公開パックから取得するフローへ誘導

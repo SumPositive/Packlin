@@ -31,8 +31,11 @@ struct PackCombinationSheet: View {
                         VStack(alignment: .leading, spacing: 4) {
                             if !store.isChecking && store.plan != .plus {
                                 Text("combine.premium").fontWeight(.semibold)
+                                // 作成前に身近な組み合わせを紹介する
+                                Text("combine.useCase")
+                            } else {
+                                Text("combine.info")
                             }
-                            Text("combine.info")
                         }
                         .font(.subheadline)
                         Spacer(minLength: 0)
@@ -75,7 +78,7 @@ struct PackCombinationSheet: View {
                 }
             }
             .navigationDestination(isPresented: $showingPlans) {
-                UsagePlanSheet(isPushed: true)
+                UsagePlanSheet(isPushed: true, feature: .combine)
             }
             // 「？」のヘルプも合成シート内のナビで開く
             .sheetNavigationHost()

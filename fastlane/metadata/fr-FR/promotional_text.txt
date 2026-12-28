@@ -1,1 +1,1 @@
-Classez vos affaires avec des tags et cochez selon quantités et poids pour ne rien oublier. Appuyez sur Retour pour enchaîner, avec des noms tirés de vos autres packs.
+Votre IA préférée prépare votre liste de bagages. Décrivez le voyage à ChatGPT ou Claude, importez la réponse dans Packlin et cochez les affaires que vous emportez.

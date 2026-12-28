@@ -6,15 +6,10 @@ import UniformTypeIdentifiers
 
 struct PackPDFView: View {
     let pack: M1Pack
-    private let store = UsagePlanStore.shared
 
     var body: some View {
-        // 購入状態を確認してからPDFを作り、未購入なら同じナビで利用プランを案内する
-        if store.isChecking {
-            ProgressView()
-        } else if store.plan != .plus {
-            UsagePlanSheet(isPushed: true)
-        } else if pack.itemCount == 0 {
+        // 購入前にも自分のパックで印刷の仕上がりを確認できる
+        if pack.itemCount == 0 {
             ContentUnavailableView("pdf.empty", systemImage: "checklist")
         } else {
             ChecklistPreview(pack: pack)
@@ -35,6 +30,8 @@ private struct ChecklistFile: Transferable {
 
 private struct ChecklistPreview: View {
     let pack: M1Pack
+    private let store = UsagePlanStore.shared
+    @State private var showingPlans = false
     @State private var options: PackPDF.Options
     @State private var file: ChecklistFile?
     @State private var preview = PDFView()
@@ -91,29 +88,57 @@ private struct ChecklistPreview: View {
                     if file == nil && errorMessage == nil { ProgressView() }
                 }
             if let file {
-                HStack(spacing: 12) {
-                    ShareLink(item: file, preview: SharePreview(file.name)) {
-                        Label("share", systemImage: "square.and.arrow.up")
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.bordered)
-                    if UIPrintInteractionController.isPrintingAvailable {
-                        Button { printFile(file) } label: {
-                            Label("pdf.print", systemImage: "printer")
-                                .frame(maxWidth: .infinity)
+                // 確認中もプレビューと印刷設定はそのまま残す
+                if store.isChecking {
+                    ProgressView().padding()
+                } else {
+                    VStack(spacing: 8) {
+                        if store.plan != .plus {
+                            Label("pdf.preview.notice", systemImage: "lock.fill")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
-                        .buttonStyle(.borderedProminent)
+                        HStack(spacing: 12) {
+                            // 無料のときは共有先へ渡せるリンクを作らない
+                            if store.plan == .plus {
+                                ShareLink(item: file, preview: SharePreview(file.name)) { shareLabel }
+                            } else {
+                                Button { showingPlans = true } label: { shareLabel }
+                            }
+                            if UIPrintInteractionController.isPrintingAvailable {
+                                Button { printFile(file) } label: {
+                                    Label("pdf.print", systemImage: "printer")
+                                        .frame(maxWidth: .infinity)
+                                }
+                                .buttonStyle(.borderedProminent)
+                            }
+                        }
+                        .buttonStyle(.bordered)
                     }
+                    .padding()
                 }
-                .padding()
             }
         }
-        .navigationTitle("pdf.title")
+        .navigationTitle(store.plan == .plus ? Text("pdf.title") : Text("pdf.preview"))
+        // 購入後は設定を保った見本に戻し、共有・印刷は本人が改めて実行する
+        .navigationDestination(isPresented: $showingPlans) {
+            UsagePlanSheet(isPushed: true, feature: .pdf)
+        }
+        .onChange(of: store.plan) { _, plan in
+            if plan == .plus { showingPlans = false }
+        }
         .navigationBarTitleDisplayMode(.inline)
         .task(id: options) { await refresh(options) }
         .alert("pdf.error", isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
             Button("OK") { errorMessage = nil }
         } message: { Text(errorMessage ?? "") }
+    }
+
+    // 購入前後で共有ボタンの表示位置をそろえる
+    private var shareLabel: some View {
+        Label("share", systemImage: "square.and.arrow.up")
+            .frame(maxWidth: .infinity)
     }
 
     // 設定を連続で切り替えたときは古い描画を中止し、完成した最新のPDFだけを渡す
@@ -143,7 +168,12 @@ private struct ChecklistPreview: View {
 
     // iPadではプレビュー右下を印刷ポップオーバーの起点にする
     private func printFile(_ file: ChecklistFile) {
-        guard UsagePlanStore.shared.plan == .plus else { return }
+        // 印刷直前にも購入状態を確認してからシステムへ渡す
+        guard !store.isChecking else { return }
+        guard store.plan == .plus else {
+            showingPlans = true
+            return
+        }
         let controller = UIPrintInteractionController.shared
         let info = UIPrintInfo(dictionary: nil)
         info.jobName = file.name

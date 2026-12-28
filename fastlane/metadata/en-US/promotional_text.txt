@@ -1,1 +1,1 @@
-Sort your gear loosely with tags and check off counts and weight, so nothing is forgotten or overpacked. Press Return to keep adding, with names from your other packs.
+Your favorite AI can now make your packing list. Tell ChatGPT or Claude about your trip, import the reply into Packlin, and check things off as you pack.

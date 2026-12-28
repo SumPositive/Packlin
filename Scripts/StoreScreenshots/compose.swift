@@ -2,7 +2,7 @@
 // fastlane snapshot の画面写真に、言葉と背景を付けて App Store 用の画像を作る
 //
 // 使い方（リポジトリ直下で）:
-//   xcrun swift Scripts/StoreScreenshots/compose.swift [--only ja] [--out フォルダ]
+//   xcrun swift Scripts/StoreScreenshots/compose.swift [--only ja] [--scene 01AI] [--out フォルダ]
 // 入力: fastlane/screenshots/<言語>/<機種>-<カット>.png
 // 出力: fastlane/screenshots_store/<言語>/<機種>-<番号><名前>.png
 //
@@ -19,13 +19,13 @@ struct Copy { let tab, title, text: String }
 
 /// 場面（並び順がそのまま App Store の並び順になる）
 enum Scene: Int, CaseIterable {
-    case packs, tags, quantity, gallery
+    case ai, packing, packs, quantity, tags, gallery
 
-    var fileName: String { ["01Packs", "02Tags", "03Quantity", "04PublicPacks"][rawValue] }
+    var fileName: String { ["01AI", "02Packing", "03Packs", "04Quantity", "05Tags", "06PublicPacks"][rawValue] }
     /// 取扱説明の前段と同じ色
-    var tone: String { ["#1f6fd1", "#7a4fc4", "#b85c00", "#2a8048"][rawValue] }
+    var tone: String { ["#087b85", "#19734c", "#1f6fd1", "#b85c00", "#7a4fc4", "#2a8048"][rawValue] }
     /// 端末に映す元画像
-    var screen: String { ["01PackList", "02ItemBrowse", "04ItemDetail", "05PublicGallery"][rawValue] }
+    var screen: String { ["06AIRequest", "07Packing", "01PackList", "04ItemDetail", "02ItemBrowse", "05PublicGallery"][rawValue] }
     /// 手前に拡大して重ねる吹き出しの元画像（数量の場面だけ）
     var bubble: String? { self == .quantity ? "03QuantityPanel" : nil }
 }
@@ -33,51 +33,67 @@ enum Scene: Int, CaseIterable {
 /// 折り返してよい位置は <wbr> で示す
 let copies: [String: [Copy]] = [
     "ja": [
+        Copy(tab: "AIで作成", title: "いつものAIに<wbr>作ってもらう", text: "旅の予定を伝えるだけ。<wbr>AIが考えた持ち物を確認して、<wbr>パックに保存できます"),
+        Copy(tab: "荷造り", title: "あとは詰めながら<wbr>チェック", text: "水着、日焼け止め、浮き輪。<wbr>バッグに入れたら、<wbr>一つずつチェック。"),
         Copy(tab: "パック", title: "行き先ごとに<wbr>まとめる", text: "出張・登山・家族旅行。<wbr>行き先ごとにパックを作り、<wbr>重さも一緒に確かめられます"),
-        Copy(tab: "タグ", title: "タグで<wbr>さっと絞る", text: "タグを押せば、<wbr>そのアイテムだけが並びます。<wbr>1つに複数のタグも付けられます"),
         Copy(tab: "数量", title: "数と重さを<wbr>その場で", text: "行の数字を押すと<wbr>吹き出しが開き、<wbr>重さ・在庫・必要数を<wbr>すぐ変えられます"),
+        Copy(tab: "タグ", title: "タグで<wbr>さっと絞る", text: "タグを押せば、<wbr>そのアイテムだけが並びます。<wbr>1つに複数のタグも付けられます"),
         Copy(tab: "公開パック", title: "みんなのリストを<wbr>使える", text: "ほかの人が公開したパックを、<wbr>自分のパックとして<wbr>取り込めます"),
     ],
     "en-US": [
+        Copy(tab: "AI", title: "Ask your favorite AI", text: "Describe your trip. Review the suggested list and save it as a pack."),
+        Copy(tab: "Packing", title: "Check as you pack", text: "Swimsuits, sunscreen, a swim ring. Check each item off as it goes in the bag."),
         Copy(tab: "Packs", title: "One pack per trip", text: "Business trip, hike, family vacation. Make a pack for each and see its weight too."),
-        Copy(tab: "Tags", title: "Filter by tag", text: "Tap a tag to show just those items. One item can have several tags."),
         Copy(tab: "Quantity", title: "Counts and weight, right there", text: "Tap the numbers on a row to change weight, stock and needed count in a bubble."),
+        Copy(tab: "Tags", title: "Filter by tag", text: "Tap a tag to show just those items. One item can have several tags."),
         Copy(tab: "Public packs", title: "Borrow lists from others", text: "Import packs other people have published as your own."),
     ],
     "de-DE": [
+        Copy(tab: "KI", title: "Frag deine Lieblings-KI", text: "Reise beschreiben, Packliste prüfen und als Pack speichern."),
+        Copy(tab: "Packen", title: "Einpacken und abhaken", text: "Badesachen, Sonnencreme, Schwimmring. Hake beim Packen alles einzeln ab."),
         Copy(tab: "Packs", title: "Ein Pack pro Reise", text: "Geschäftsreise, Wanderung, Familienurlaub: Erstelle für jede ein Pack und sieh auch das Gewicht."),
-        Copy(tab: "Tags", title: "Nach Tag filtern", text: "Tippe auf einen Tag, und nur diese Objekte erscheinen. Ein Objekt kann mehrere Tags haben."),
         Copy(tab: "Menge", title: "Menge und Gewicht sofort", text: "Tippe auf die Zahlen einer Zeile und ändere Gewicht, Bestand und Bedarf in einer Sprechblase."),
+        Copy(tab: "Tags", title: "Nach Tag filtern", text: "Tippe auf einen Tag, und nur diese Objekte erscheinen. Ein Objekt kann mehrere Tags haben."),
         Copy(tab: "Öffentliche Packs", title: "Listen von anderen nutzen", text: "Übernimm Packs, die andere veröffentlicht haben, als dein eigenes Pack."),
     ],
     "es-ES": [
+        Copy(tab: "IA", title: "Pídeselo a tu IA favorita", text: "Describe tu viaje, revisa la lista y guárdala como un pack."),
+        Copy(tab: "Equipaje", title: "Marca lo que guardas", text: "Bañadores, protector solar, flotador. Marca cada cosa al meterla en la maleta."),
         Copy(tab: "Packs", title: "Un pack por viaje", text: "Viaje de trabajo, montaña, vacaciones en familia: crea un pack para cada uno y consulta también el peso."),
-        Copy(tab: "Etiquetas", title: "Filtra por etiqueta", text: "Toca una etiqueta y solo verás esos ítems. Un ítem puede tener varias etiquetas."),
         Copy(tab: "Cantidad", title: "Cantidad y peso al momento", text: "Toca los números de una fila para cambiar peso, stock y cantidad necesaria en una burbuja."),
+        Copy(tab: "Etiquetas", title: "Filtra por etiqueta", text: "Toca una etiqueta y solo verás esos ítems. Un ítem puede tener varias etiquetas."),
         Copy(tab: "Packs públicos", title: "Usa listas de otros", text: "Importa como tuyos los packs que otras personas han publicado."),
     ],
     "fr-FR": [
+        Copy(tab: "IA", title: "Demandez à votre IA préférée", text: "Décrivez votre voyage, vérifiez la liste et créez votre pack."),
+        Copy(tab: "Bagages", title: "Un objet, une coche", text: "Maillots, crème solaire, bouée… Cochez chaque objet en le rangeant dans la valise."),
         Copy(tab: "Packs", title: "Un pack par voyage", text: "Déplacement pro, randonnée, vacances en famille&nbsp;: créez un pack pour chacun et voyez aussi son poids."),
-        Copy(tab: "Tags", title: "Filtrez par tag", text: "Touchez un tag pour n’afficher que ces éléments. Un élément peut avoir plusieurs tags."),
         Copy(tab: "Quantité", title: "Quantités et poids sur place", text: "Touchez les chiffres d’une ligne pour modifier poids, stock et quantité nécessaire dans une bulle."),
+        Copy(tab: "Tags", title: "Filtrez par tag", text: "Touchez un tag pour n’afficher que ces éléments. Un élément peut avoir plusieurs tags."),
         Copy(tab: "Packs publics", title: "Profitez des listes des autres", text: "Importez comme les vôtres les packs publiés par d’autres personnes."),
     ],
     "it": [
+        Copy(tab: "IA", title: "Chiedi alla tua IA preferita", text: "Descrivi il viaggio, controlla la lista e salvala come pack."),
+        Copy(tab: "Bagagli", title: "In valigia? Spunta!", text: "Costumi, crema solare, ciambella. Spunta ogni cosa mentre la metti in valigia."),
         Copy(tab: "Pack", title: "Un pack per ogni viaggio", text: "Trasferta, escursione, vacanza in famiglia: crea un pack per ciascuno e controlla anche il peso."),
-        Copy(tab: "Tag", title: "Filtra per tag", text: "Tocca un tag per vedere solo quegli elementi. Un elemento può avere più tag."),
         Copy(tab: "Quantità", title: "Quantità e peso al volo", text: "Tocca i numeri di una riga per cambiare peso, scorte e quantità necessaria in un fumetto."),
+        Copy(tab: "Tag", title: "Filtra per tag", text: "Tocca un tag per vedere solo quegli elementi. Un elemento può avere più tag."),
         Copy(tab: "Pack pubblici", title: "Usa le liste degli altri", text: "Importa come tuoi i pack pubblicati da altre persone."),
     ],
     "ko": [
+        Copy(tab: "AI로 만들기", title: "늘 쓰는 AI에게 맡겨요", text: "여행 계획을 알려 주세요. AI가 추천한 준비물을 확인하고 팩으로 저장할 수 있어요."),
+        Copy(tab: "짐 싸기", title: "짐을 싸면서<wbr>하나씩 체크", text: "수영복, 선크림, 튜브까지.<wbr>가방에 넣을 때마다<wbr>하나씩 체크하세요."),
         Copy(tab: "팩", title: "여행마다 하나의 팩", text: "출장, 등산, 가족 여행. 목적지마다 팩을 만들고 무게도 함께 확인할&nbsp;수&nbsp;있습니다"),
-        Copy(tab: "태그", title: "태그로 빠르게 걸러 보기", text: "태그를 누르면 그 항목만 표시됩니다. 한 항목에 여러 태그를 붙일&nbsp;수&nbsp;있습니다"),
         Copy(tab: "수량", title: "수량과 무게를 그 자리에서", text: "행의 숫자를 누르면 말풍선에서 무게·재고·필요수를 바로 바꿀&nbsp;수&nbsp;있습니다"),
+        Copy(tab: "태그", title: "태그로 빠르게 걸러 보기", text: "태그를 누르면 그 항목만 표시됩니다. 한 항목에 여러 태그를 붙일&nbsp;수&nbsp;있습니다"),
         Copy(tab: "공개 팩", title: "다른 사람의 리스트 활용", text: "다른 사람이 공개한 팩을 내 팩으로 가져올&nbsp;수&nbsp;있습니다"),
     ],
     "zh-Hant": [
+        Copy(tab: "AI 製作", title: "交給常用的 AI<wbr>幫你列清單", text: "告訴 AI 你的旅行計畫，<wbr>確認建議的物品後，<wbr>就能存成行李包。"),
+        Copy(tab: "整理行李", title: "邊收拾，邊勾選", text: "泳衣、防曬乳、兒童泳圈。<wbr>每放進一件，就勾選一項。"),
         Copy(tab: "行李包", title: "每趟旅程<wbr>一個行李包", text: "出差、登山、家庭旅行，<wbr>為每趟行程建立行李包，<wbr>也能同時確認重量"),
-        Copy(tab: "標籤", title: "用標籤快速篩選", text: "點一下標籤，<wbr>就只顯示那些物品。<wbr>一個物品可加上多個標籤"),
         Copy(tab: "數量", title: "當場調整<wbr>數量與重量", text: "點一下列上的數字，<wbr>就能在氣泡中<wbr>修改重量、庫存與需要數"),
+        Copy(tab: "標籤", title: "用標籤快速篩選", text: "點一下標籤，<wbr>就只顯示那些物品。<wbr>一個物品可加上多個標籤"),
         Copy(tab: "公開行李包", title: "借用大家的清單", text: "把其他人公開的行李包，<wbr>匯入為自己的行李包"),
     ],
 ]
@@ -89,7 +105,7 @@ struct Device {
     let scale: Double                     // 荷札・持ち物の大きさ（iPhone 17 Pro Max を 1 とする）
     let pad, pill, title, body: Int       // 荷札の左右の余白と文字の大きさ
     let tagTop: Int                       // 荷札の上端
-    let textHeight: Int                   // 荷札の部分の最低の高さ（4枚で端末の位置をそろえる）
+    let textHeight: Int                   // 荷札の部分の最低の高さ（6枚で端末の位置をそろえる）
     let gap: Int                          // 荷札と端末のあいだ（持ち物を置く）
     let screenWidth, bezel, radius: Int   // 端末の幅・縁の太さ・角丸
     let tilt: Double                      // 端末の傾き（アイコンのバッグは 3.5°）
@@ -133,6 +149,9 @@ let output = option("--out").map { URL(fileURLWithPath: $0) }
     ?? root.appendingPathComponent("fastlane/screenshots_store")
 let locales = option("--only").map { [$0] }
     ?? ["ja", "en-US", "de-DE", "es-ES", "fr-FR", "it", "ko", "zh-Hant"]
+// 既存のカットを変更せず、指定した場面だけを再合成できるようにする
+let scenes = Scene.allCases.filter { option("--scene") == nil || option("--scene") == $0.fileName }
+if scenes.isEmpty { fail("対象の場面が見つかりません") }
 let work = FileManager.default.temporaryDirectory
     .appendingPathComponent("store-screenshots-\(ProcessInfo.processInfo.processIdentifier)")
 try FileManager.default.createDirectory(at: work, withIntermediateDirectories: true)
@@ -222,7 +241,12 @@ func html(_ scene: Scene, _ d: Device, _ locale: String) -> String {
     }
     // 英語の見出しは長いので、1行に収まる大きさにする（欧州語も同じ）
     let latin = !["ja", "ko", "zh-Hant"].contains(locale)
-    let title = latin ? Int(Double(d.title) * 0.8) : d.title
+    var title = latin ? Int(Double(d.title) * 0.8) : d.title
+    // AIと荷造りの見出しを荷札に収め、ほかの場面と端末の位置をそろえる
+    if scene == .ai || scene == .packing {
+        if d.name.hasPrefix("iPad") { title = latin ? 100 : 116 }
+        if d.name == "iPhone Duo" { title = min(title, 85) }
+    }
     let s = d.scale
     func px(_ v: Double) -> Int { Int((v * s).rounded()) }
     let no = String(format: "%02d", scene.rawValue + 1)
@@ -366,7 +390,7 @@ final class Renderer: NSObject, WKNavigationDelegate {
         web.navigationDelegate = self
         for locale in locales {
             guard copies[locale] != nil else { fail("未対応の言語です: \(locale)") }
-            for d in devices { for s in Scene.allCases { jobs.append((s, d, locale)) } }
+            for d in devices { for s in scenes { jobs.append((s, d, locale)) } }
         }
     }
 

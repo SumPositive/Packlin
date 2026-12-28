@@ -1,6 +1,6 @@
 # fastlane snapshot 設定（Packlin / モチメモ）
 # ------------------------------------------------------------
-# 5カット × 8言語 × iPhone/iPad で撮る構成
+# 7カット × 8言語 × iPhone/iPad で撮る構成
 #
 # App Store 必須サイズ:
 #   - iPhone 6.9": iPhone 17 Pro Max（1320x2868）
@@ -32,7 +32,10 @@ scheme("Packlin")
 # こうすることで、通常の Test 実行（Cmd+U / 既存 PackListUITests）では撮影が走らない。
 # TestPlan 経由だと UITest が実行されず snapshot() が呼ばれない（結果0枚）ことがあるため、
 # 撮影対象を UITest のメソッドに固定する。
-only_testing(["PackListSnapshotUITests/PacklinSnapshotUITests/testTakeScreenshots"])
+# AIの依頼画面は撮影専用の下書きを渡して別に起動する
+only_testing(["PackListSnapshotUITests/PacklinSnapshotUITests/testTakeScreenshots",
+              "PackListSnapshotUITests/PacklinSnapshotUITests/testAIRequest",
+              "PackListSnapshotUITests/PacklinSnapshotUITests/testPacking"])
 
 # 出力先。deliver がここから拾う
 output_directory("./fastlane/screenshots")

@@ -71,6 +71,17 @@ struct AppMain: App {
         let modelConfiguration = ModelConfiguration(schema: schema,
                                                     isStoredInMemoryOnly: false, cloudKitDatabase: .none)
         storeURL = modelConfiguration.url
+        #if targetEnvironment(simulator)
+        // 荷造りの撮影はメモリ上で完結させ、通常のパックや初回設定を変更しない
+        if let sample = SnapshotSupport.packingSample {
+            do {
+                sharedModelContainer = try SnapshotSupport.packingContainer(schema, sample: sample)
+            } catch {
+                containerError = error
+            }
+            return
+        }
+        #endif
         #if DEBUG
         // DB復旧後の空データやサンプルでiCloudの既存データを置き換えない
         if !FileManager.default.fileExists(atPath: storeURL.path) {
@@ -152,7 +163,13 @@ struct AppMain: App {
     var body: some Scene {
         WindowGroup {
             Group {
-                if let container = sharedModelContainer {
+                // 撮影用パックは同期・購入確認・復旧処理の対象に含めない
+                if SnapshotSupport.isPacking {
+                    if let container = sharedModelContainer {
+                        NavigationStack { GroupListScene(packID: "okinawa") }
+                            .modelContainer(container)
+                    }
+                } else if let container = sharedModelContainer {
                     VStack(spacing: 0) {
                         // 画面遷移で広告を読み直さないよう、ステータスバー直下に固定する
                         HeaderBannerView()

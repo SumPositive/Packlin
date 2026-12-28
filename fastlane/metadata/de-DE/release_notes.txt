@@ -1,5 +1,8 @@
 Neu in 3.6.0 und wichtige Änderungen
 
+■ Frag deine Lieblings-KI
+Deine Lieblings-KI kann jetzt Packlisten erstellen und überarbeiten. Importiere die Antwort von ChatGPT oder Claude und prüfe sie vor dem Speichern. Auf unterstützten Geräten kannst du auch Apple Intelligence nutzen.
+
 ■ Nutzungspläne
 Wie viele Packs und Objekte du anlegen kannst, hängt jetzt vom Nutzungsplan ab.
 - Ohne Werbung (kostenlos): bis zu 5 Packs und insgesamt 100 Objekte
@@ -9,9 +12,6 @@ Deine vorhandenen Daten bleiben erhalten. Auch über dem Limit kannst du alles a
 
 ■ Chappy wurde eingestellt
 Chappy, die KI in der App, ist nicht mehr verfügbar. Stattdessen kannst du jetzt deine eigene KI Packs erstellen lassen.
-
-■ Von KI erstellen lassen
-Lass die KI, die du bereits nutzt, ein Pack erstellen oder überarbeiten. Gib die Anfrage an Claude, ChatGPT oder eine andere KI und übernimm die Antwort in die App. Auf unterstützten Geräten geht das auch mit Apple Intelligence. Vor dem Sichern kannst du das Ergebnis prüfen.
 
 ■ Premium-Funktionen
 - Packs kombinieren: aus mehreren Packs ein neues erstellen

@@ -463,8 +463,8 @@ struct PackEditView: View {
             }
 
             // 下段はPDF、AI、比較の順で並べる
-            compactActionButton(title: "pdf.title",
-                                locked: UsagePlanStore.shared.plan != .plus,
+            // 無料でも開ける見本には鍵を付けず、出力時に購入を案内する
+            compactActionButton(title: UsagePlanStore.shared.plan == .plus ? "pdf.title" : "pdf.preview",
                                 tint: .accentColor,
                                 action: { showPDF = true }) {
                 Image(systemName: "printer")

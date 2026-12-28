@@ -1,4 +1,9 @@
-Packlin es una app de lista de equipaje que te ayuda a prepararte para viajes, viajes de trabajo, camping y más, marcando cada cosa a medida que avanzas. Para cada pack, elige «Etiquetas» para clasificar los ítems libremente o «Grupos» para organizarlos por niveles.
+Packlin es una app de lista de equipaje que te ayuda a prepararte para viajes, viajes de trabajo, camping y más, marcando cada cosa a medida que avanzas.
+
+■ Pídeselo a tu IA favorita
+«Cuatro días en Okinawa en familia. Incluye cosas de playa para los niños».
+Describe tu viaje en Packlin y pega la petición en ChatGPT o Claude. Importa la respuesta, revisa los artículos y las cantidades y guarda la lista. Marca cada cosa al meterla en la maleta.
+También puedes pedir cambios en un pack, como «Añade ropa para la lluvia». En dispositivos compatibles puedes usar Apple Intelligence.
 
 ■ Etiquetas y grupos
 Con Etiquetas, todos los ítems están en una sola lista y los clasificas con flexibilidad añadiendo etiquetas. Un ítem puede tener varias etiquetas.
@@ -22,9 +27,6 @@ Mientras escribes, aparecen como sugerencias nombres de ítems de tus otros pack
 
 ■ Deshacer / Rehacer
 Los cambios se conservan sin pulsar ningún botón Guardar. ¿Te equivocaste? Deshaz hasta 10 pasos.
-
-■ Pedir a la IA
-Pide a la IA que ya usas que cree o modifique un pack. Envía la petición a Claude, ChatGPT u otra IA e importa la respuesta en la app. En los dispositivos compatibles también puedes usar Apple Intelligence.
 
 ■ Planes de uso
 - Sin anuncios (gratis): hasta 5 packs y 100 ítems en total

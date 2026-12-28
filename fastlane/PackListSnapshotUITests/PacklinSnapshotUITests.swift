@@ -12,6 +12,8 @@
 //    03QuantityPanel … 先頭アイテムの数量パネル（吹き出し）
 //    04ItemDetail    … 先頭アイテムのアイテム詳細（タグ・数量）
 //    05PublicGallery … 公開パックから取得（実サーバのサンプル・広告なし）
+//    06AIRequest     … いつものAIに旅の持ち物を依頼する画面
+//    07Packing       … 沖縄旅行の荷造り途中のチェックリスト
 //
 //  ※ サンプルパックは「パックが1つも無いとき」だけ投入されるので、撮影前にアプリを入れ直す
 //    （Snapfile の reinstall_app(true)）。古いデータが残るとグループ式のままになる。
@@ -82,6 +84,45 @@ final class PacklinSnapshotUITests: XCTestCase {
             sleep(2)
             snapshot("04ItemDetail")
         }
+    }
+
+    // 既存のカットとは別に起動し、下書きとAIの選択を撮影中だけ指定する
+    @MainActor
+    func testAIRequest() throws {
+        let app = XCUIApplication()
+        setupSnapshot(app)
+        // キーボードを出さず、依頼文を送信せずに撮影する
+        let examples = [
+            "ja": "沖縄へ家族で3泊4日。海で遊ぶので、子どもの持ち物も入れて。",
+            "en-US": "Four days in Okinawa with the family. Include beach gear for the kids.",
+            "de-DE": "Vier Tage auf Okinawa mit der Familie. Denk auch an Strandsachen für die Kinder.",
+            "es-ES": "Cuatro días en Okinawa en familia. Incluye cosas de playa para los niños.",
+            "fr-FR": "Quatre jours en famille à Okinawa. Pense aux affaires de plage des enfants.",
+            "it": "Quattro giorni a Okinawa in famiglia. Includi anche il necessario per i bambini in spiaggia.",
+            "ko": "가족과 오키나와로 3박 4일 여행을 가요. 아이들 물놀이 용품도 챙겨 주세요.",
+            "zh-Hant": "全家去沖繩玩四天三夜，會去海邊，請把孩子玩水的用品也列進去。"
+        ]
+        let request = try XCTUnwrap(examples[Snapshot.deviceLanguage])
+        app.launchArguments += ["-external.draft.create", request, "-external.provider", "ChatGPT",
+                                "-external.shortcuts.chatGPT", "NO"]
+        app.launch()
+        XCTAssertTrue(tap(app, "packAdd_button"))
+        XCTAssertTrue(tap(app, "packAdd_externalAI"))
+        let editor = app.textViews.firstMatch
+        XCTAssertTrue(editor.waitForExistence(timeout: 8))
+        XCTAssertEqual(editor.value as? String, request)
+        snapshot("06AIRequest")
+    }
+
+    // 沖縄旅行の例を開き、リストの描画を待ってから撮影する
+    @MainActor
+    func testPacking() throws {
+        let app = XCUIApplication()
+        setupSnapshot(app)
+        app.launchArguments += ["-snapshot.packing", "YES"]
+        app.launch()
+        XCTAssertTrue(app.buttons.matching(identifier: "itemRow_quantity").firstMatch.waitForExistence(timeout: 12))
+        snapshot("07Packing")
     }
 
     /// 表示中のシート/ポップオーバーを閉じる。閉じるボタン→下スワイプの順で試す。

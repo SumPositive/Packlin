@@ -6772,6 +6772,59 @@
         }
       }
     },
+    "combine.useCase" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kombiniere „Reisebedarf“ und „Strandsachen für Kinder“ zu „Okinawa“. Beide ursprünglichen Packs bleiben erhalten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Combine “Travel basics” and “Beach gear for kids” into “Okinawa”. Both original packs stay intact."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Combina «Básicos de viaje» y «Playa con niños» en un pack para Okinawa. Los dos packs originales se conservan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réunissez « Indispensables de voyage » et « Plage avec les enfants » dans un pack « Okinawa ». Les deux packs d’origine sont conservés."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unisci «Essenziali da viaggio» e «Mare con i bambini» in un pack per Okinawa. I due pack originali restano invariati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「いつもの旅行」と「子どもの海遊び」を合わせて「沖縄旅行」を作れます。元のパックはそのまま残ります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘기본 여행 준비물’과 ‘아이 물놀이 용품’을 합쳐 ‘오키나와 여행’ 팩을 만들 수 있습니다. 기존 팩은 그대로 유지됩니다."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將「旅行必備」和「兒童玩水用品」合併成「沖繩之旅」，原本的兩個行李包都會保留"
+          }
+        }
+      }
+    },
     "compare.confirm" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -21019,6 +21072,112 @@
         }
       }
     },
+    "pdf.preview" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF-Vorschau"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF preview"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vista previa del PDF"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aperçu du PDF"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anteprima PDF"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDFプレビュー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF 미리보기"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF 預覽"
+          }
+        }
+      }
+    },
+    "pdf.preview.notice" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Vorschau ist kostenlos. Zum Teilen und Drucken brauchst du Premium."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview for free. Sharing and printing require Premium."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La vista previa es gratuita. Para compartir o imprimir necesitas Premium."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’aperçu est gratuit. Le partage et l’impression nécessitent Premium."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’anteprima è gratuita. Per condividere e stampare serve Premium."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレビューは無料です。共有・印刷にはプレミアムが必要です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미리보기는 무료입니다. 공유와 인쇄에는 프리미엄이 필요합니다."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可免費預覽，分享和列印需使用進階版"
+          }
+        }
+      }
+    },
     "pdf.print" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -21396,49 +21555,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vergleiche die Mengen in zwei Packs und kopiere fehlende Gegenstände."
+            "value" : "Vergleiche den Handtuchbedarf für deine Okinawa-Reisen dieses und letztes Jahr. Fehlt der Schwimmring, kopiere ihn aus dem Pack vom Vorjahr."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Compare quantities in two packs and copy missing items from one to the other."
+            "value" : "Compare how many towels you need for this year’s Okinawa trip with last year’s. If the swim ring is missing, copy it from last year’s pack."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Compara las cantidades de dos packs y copia los artículos que faltan."
+            "value" : "Compara cuántas toallas necesitas para Okinawa este año y cuántas necesitaste el año pasado. Si falta el flotador, cópialo del pack anterior."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comparez les quantités de deux packs et copiez les articles manquants."
+            "value" : "Comparez le nombre de serviettes à prévoir pour Okinawa cette année et l’an dernier. S’il manque la bouée, copiez-la depuis le pack de l’an dernier."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Confronta le quantità di due pack e copia gli articoli mancanti."
+            "value" : "Confronta il numero di asciugamani necessari per Okinawa quest’anno e l’anno scorso. Se manca la ciambella, copiala dal pack precedente."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "2つのパックの必要数を見比べ、片方にしかないアイテムをもう一方にコピーできます"
+            "value" : "去年と今年の沖縄旅行でタオルの必要数を見比べ、去年だけにある「浮き輪」を今年のパックにコピーできます"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "두 팩의 필요 수량을 비교하고 한쪽에만 있는 아이템을 다른 팩으로 복사할 수 있습니다."
+            "value" : "작년과 올해 오키나와 여행에 필요한 수건 수를 비교하고, 작년 팩에만 있는 튜브를 올해 팩으로 복사할 수 있습니다."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "比較兩個行李包的所需數量，並將缺少的物品從另一個行李包複製過來。"
+            "value" : "比較去年和今年去沖繩所需的毛巾數量，還能將只有去年行李包裡才有的泳圈複製到今年的行李包"
           }
         }
       }

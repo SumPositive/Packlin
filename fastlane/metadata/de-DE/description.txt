@@ -1,4 +1,9 @@
-Packlin ist eine Packlisten-App, mit der du dich auf Reisen, Geschäftsreisen, Camping und mehr vorbereitest, indem du alles abhakst. Wähle für jedes Pack „Tags“, um Objekte frei zu ordnen, oder „Gruppen“, um sie in Ebenen zu gliedern.
+Packlin ist eine Packlisten-App, mit der du dich auf Reisen, Geschäftsreisen, Camping und mehr vorbereitest, indem du alles abhakst.
+
+■ Frag deine Lieblings-KI
+„Vier Tage auf Okinawa mit der Familie. Denk auch an Strandsachen für die Kinder.“
+Beschreibe deine Reise in Packlin und füge die Anfrage in ChatGPT oder Claude ein. Importiere die Antwort, prüfe die Dinge und Mengen und speichere die Liste. Beim Packen hakst du alles einzeln ab.
+Auch vorhandene Packs kannst du anpassen lassen, etwa mit „Ergänze noch Regenkleidung“. Auf unterstützten Geräten kannst du auch Apple Intelligence nutzen.
 
 ■ Tags und Gruppen
 Mit Tags stehen alle Objekte in einer Liste, und du ordnest sie locker mit Tags. Ein Objekt kann mehrere Tags haben.
@@ -22,9 +27,6 @@ Beim Tippen erscheinen Objektnamen aus deinen anderen Packs als Vorschläge. Wä
 
 ■ Rückgängig / Wiederholen
 Änderungen bleiben erhalten, ohne dass du eine Sichern-Taste drücken musst. Vertippt? Mache bis zu 10 Schritte rückgängig.
-
-■ Von KI erstellen lassen
-Lass die KI, die du bereits nutzt, ein Pack erstellen oder überarbeiten. Gib die Anfrage an Claude, ChatGPT oder eine andere KI und übernimm die Antwort in die App. Auf unterstützten Geräten geht das auch mit Apple Intelligence.
 
 ■ Nutzungspläne
 - Ohne Werbung (kostenlos): bis zu 5 Packs und insgesamt 100 Objekte
