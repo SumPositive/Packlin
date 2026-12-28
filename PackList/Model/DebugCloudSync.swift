@@ -236,7 +236,20 @@ final class DebugCloudSync {
     var offlineEditing: Bool { session?.manualWorkID != nil }
     var editing: Bool { offlineEditing || session?.owner.isEmpty == false }
     var canStartOffline: Bool {
-        premium && locked && !editing && !busy && !inBackground && (networkDown || connectionFailed)
+        premium && locked && !editing && !busy && !inBackground && !signInRequired && (networkDown || connectionFailed)
+    }
+
+    // 一時的な通信障害や別アカウントへの切り替えとは区別する
+    static func requiresSignIn(_ error: Error) -> Bool {
+        if case DebugCloudError.noAccount = error { return true }
+        return (error as? CKError)?.code == .notAuthenticated
+    }
+
+    private(set) var signInRequired = false
+
+    // 手動で始めたオフライン編集の同期待ちは解除しない
+    var canUseLocalOnly: Bool {
+        signInRequired && premium && session != nil && !offlineEditing && !busy && !inBackground
     }
     // 手動編集の重複と、通常の切り替えによる退避を区別する
     enum Notice: String, Identifiable {
@@ -341,6 +354,7 @@ final class DebugCloudSync {
         monitor?.cancel()
         monitor = nil
         networkDown = false
+        signInRequired = false
         connectionFailed = false
         lastManifest = nil
         session = nil
@@ -353,8 +367,13 @@ final class DebugCloudSync {
 
     // iCloudに届かず解除できない場合も、端末内の利用へ戻せるようにする
     // 残った編集ロックは、再び同期するときにこの端末から強行せずに取り戻せる
-    func abandon(context: ModelContext) {
-        guard !busy, editing, !offlineEditing else { return }
+    func abandon(context: ModelContext, afterSignOut: Bool = false) {
+        // 確認中に再サインインや同期が始まった場合は解除しない
+        if afterSignOut {
+            guard canUseLocalOnly else { return }
+        } else {
+            guard !busy, editing, !offlineEditing, releaseFailed else { return }
+        }
         // 通信できないまま解除する場合も退避失敗時は解除しない
         do { try backupLocal(context) }
         catch { message = error.localizedDescription; return }
@@ -610,6 +629,7 @@ final class DebugCloudSync {
             }
         }
         connectionFailed = false
+        signInRequired = false
         do {
             // 閲覧中の解除でも、未送信の変更は先に退避する
             if action == .stop && !editing {
@@ -636,8 +656,9 @@ final class DebugCloudSync {
             }
             releaseFailed = false
             message = nil
-        } catch let error as CKError where error.code == .notAuthenticated {
-            // 状態確認後にサインアウトされた場合も以前のプレビューを残さない
+        } catch where Self.requiresSignIn(error) {
+            // 起動時の未サインインと確認後の認証切れで同じ復帰操作を表示する
+            signInRequired = true
             preview = nil
             emptyAccount = nil
             message = DebugCloudError.noAccount.localizedDescription

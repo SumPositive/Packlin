@@ -8,6 +8,18 @@ import Testing
 
 @MainActor
 struct DebugCloudSyncTests {
+    // 認証が必要な場合だけ、閲覧画面から端末利用への切り替えを案内する
+    @Test("サインアウトと認証切れを通信断やアカウント変更と区別する")
+    func signInRequired() {
+        #expect(DebugCloudSync.requiresSignIn(DebugCloudError.noAccount))
+        #expect(DebugCloudSync.requiresSignIn(CKError(.notAuthenticated)))
+        #expect(!DebugCloudSync.requiresSignIn(DebugCloudError.account))
+        #expect(!DebugCloudSync.requiresSignIn(DebugCloudError.temporarilyUnavailable))
+        #expect(!DebugCloudSync.requiresSignIn(DebugCloudError.restricted))
+        #expect(!DebugCloudSync.requiresSignIn(CKError(.networkUnavailable)))
+        #expect(!DebugCloudSync.requiresSignIn(CKError(.networkFailure)))
+    }
+
     // 保存結果の応答を失い、再送中に最初の保存が確定しても追加入力を送信できる
     @Test("自端末が送信した一覧に限り新しい変更タグを受け入れる")
     func confirmLostResponse() throws {

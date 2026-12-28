@@ -154,8 +154,13 @@ struct DebugCloudPanel: View {
             HelpTextSection(title: "見るだけ", paragraphs: [
                 "画面に赤い枠が出ている間は、変更しても保存されません",
                 "編集するには、他の端末でホーム画面に戻ってから、この端末で「更新」をタップします",
-                "同期の状態は「設定」→「iCloud同期」で確認できます"
+                "同期の状態は「設定」→「iCloud同期」で確認できます",
+                "サインアウト中は元のApple Accountにサインインして「更新」をタップします。同期をやめる場合は「この端末だけで使う」を選びます"
             ], systemImage: "eye"),
+            HelpTextSection(title: "この端末で編集を強行する", paragraphs: [
+                "他の端末を操作できず、その端末のロックをiCloudで確認できたときだけ使います。サインアウト中は強行できません",
+                "iCloudに最後に保存された内容から編集を始めます。他の端末の未送信の変更は引き継げません"
+            ], systemImage: "exclamationmark.triangle"),
             HelpTextSection(title: "編集中にオフラインになったら", paragraphs: [
                 "変更はこの端末に残ります。保存が終わるまで他の端末での編集はお控えください",
                 "編集権がこの端末にあれば、通信が戻ると変更を保存します。他の端末に編集権が移った場合は、端末の変更を退避してiCloudの内容を優先します"
@@ -216,7 +221,7 @@ struct DebugCloudPanel: View {
                         if sync.canStartOffline && sync.preview?.heldByOther != true {
                             CloudTakeoverButton(preview: nil, perform: run)
                         }
-                        if !sync.busy && !sync.canStartOffline && sync.preview == nil {
+                        if !sync.busy && !sync.signInRequired && !sync.canStartOffline && sync.preview == nil {
                             Text("編集権を確認できるまで編集を停止しています。通信環境を確認し、再確認してください")
                                 .font(.subheadline)
                         }
@@ -295,7 +300,10 @@ struct DebugCloudPanel: View {
                         }
                     }
                 }
-                if sync.session != nil && !sync.offlineEditing {
+                // 未サインイン時はクラウドへの保存を伴う解除を求めない
+                if sync.canUseLocalOnly {
+                    Section { CloudLocalOnlyButton(context: context) }
+                } else if sync.session != nil && !sync.offlineEditing {
                     Section {
                         Button(Request.disconnect.rawValue, role: .destructive) { confirmation = .disconnect }
                         // 保存と解除に失敗した後だけ、iCloudを通さずに解除できる
@@ -357,6 +365,33 @@ struct DebugCloudPanel: View {
 
     private func run(_ action: DebugCloudSync.Action) {
         Task { await sync.run(action, context: context, history: history) }
+    }
+}
+
+// 閲覧用の一時ストアの外に置き、端末に保存済みのパックを退避する
+private struct CloudLocalOnlyButton: View {
+    let context: ModelContext
+    @State private var confirming = false
+    @State private var backupError: String?
+    private let sync = DebugCloudSync.shared
+
+    var body: some View {
+        // 退避できないときは閲覧画面にも失敗の理由を示す
+        if let backupError {
+            Text(backupError).font(.footnote).foregroundStyle(.red)
+        }
+        Button("この端末だけで使う") { confirming = true }
+            .alert("この端末のiCloud同期を解除しますか？", isPresented: $confirming) {
+                Button("同期を解除して編集する", role: .destructive) {
+                    sync.abandon(context: context, afterSignOut: true)
+                    if sync.canUseLocalOnly, let message = sync.message {
+                        backupError = "バックアップできなかったため同期を解除しませんでした。\(message)"
+                    }
+                }
+                Button("cancel", role: .cancel) {}
+            } message: {
+                Text("この端末に保存済みのパックをバックアップし、そのまま編集できるようにします。「見るだけ」での変更は残りません。iCloudのデータや編集権は変更されず、再サインインしても自動では同期しません")
+            }
     }
 }
 
@@ -425,82 +460,98 @@ private struct CloudBrowser: View {
     @State private var pendingTakeover: DebugCloudSync.Action?
     @AppStorage(AppStorageKey.fontScale) private var fontScale: FontScale = .default
 
-    // 同期中は端末を切り替える手順を同期設定のヘルプとそろえる
-    private var browserHelp: String.LocalizationValue {
-        if refresh == nil {
-            return """
-            **見るだけ**
-            同期を始める前に、iCloudに保存されたパックを確認できます
+    @Environment(\.cloudSettingsPresented) private var cloudSettingsPresented
+    @State private var openSettingsAfterHelp = false
 
-            **通常との違い**
-            チェックや個数を変えても保存されません。「戻る」をタップすると変更は取り消されます
-            """
-        }
-        if DebugCloudSync.shared.canStartOffline {
-            return """
-            **なぜ「見るだけ」なの？**
-            通信できないため、他の端末で編集中かどうかを確認できません
-
-            **見るだけでできること**
-            いつも通りパックを開いたり、チェックしたりできます。ただし、変更は保存されません
-
-            **この端末で編集するには**
-            通信が戻ったら、この端末で「更新」をタップします
-
-            **今すぐ編集したいとき**
-            下の「オフラインで編集を始める」で編集できます
-
-            この操作を選んだときだけ、再接続後に両方の変更をまとめます。同じ項目を別々に変更すると、複製されたり削除した項目が戻ったりすることがあります
-            """
-        }
-        if preview?.heldByOther != true || DebugCloudSync.shared.message != nil {
-            return """
-            **見るだけ**
-            編集を始めるには、この端末で「更新」をタップします。同期の状態は「設定」→「iCloud同期」で確認できます
-
-            **見るだけでできること**
-            いつも通りパックを開いたり、チェックしたりできます。ただし、変更は保存されません
-            """
-        }
-        return """
-        **なぜ「見るだけ」なの？**
-        他の端末で編集中のためです。編集できるのは、いつも1台だけです
-
-        **見るだけでできること**
-        いつも通りパックを開いたり、チェックしたりできます。ただし、変更は保存されません
-
-        **この端末で編集するには**
-        1. 他の端末でホーム画面に戻ります
-        2. この端末で「更新」をタップします
-
-        **他の端末を操作できないとき**
-        他の端末が手元にない、通信できない、故障したなどで操作できないときは、下のボタンで強制的に編集を始められます
-
-        ご注意：他の端末でiCloudに保存されていなかった変更は失われます
-        """
+    // 他端末のロックを確認できたときだけ強行操作を有効にする
+    private var canTakeOver: Bool {
+        let sync = DebugCloudSync.shared
+        return preview?.heldByOther == true && sync.message == nil && !sync.busy && !sync.canStartOffline
     }
 
-    // 通常の画面ヘルプと同じ位置に説明用のアイコンを並べる
+    // 説明は常に読めるようにし、実行できる操作の説明をボタンの直前に置く
     private var browserHelpSections: [HelpTextSection] {
-        var sections = HelpTextSection.parse(String(localized: browserHelp))
-        let icons = refresh == nil ? ["eye", "info.circle"] : ["eye", "info.circle", "arrow.clockwise", "exclamationmark.triangle"]
-        for (index, icon) in zip(sections.indices, icons) {
-            sections[index].systemImage = icon
+        guard refresh != nil else {
+            return [
+                HelpTextSection(title: "見るだけ", paragraphs: [
+                    "同期を始める前に、iCloudに保存されたパックを確認できます"
+                ], systemImage: "eye"),
+                HelpTextSection(title: "通常との違い", paragraphs: [
+                    "チェックや個数を変えても保存されません。「戻る」をタップすると変更は取り消されます"
+                ], systemImage: "info.circle")
+            ]
+        }
+
+        let sync = DebugCloudSync.shared
+        let reason: String
+        if sync.signInRequired {
+            reason = "iCloudへのサインインを確認できませんでした。元のアカウントでサインインするか、同期を解除してください"
+        } else if sync.canStartOffline {
+            reason = "通信できないため、他の端末で編集中かどうかを確認できません"
+        } else if canTakeOver {
+            reason = "他の端末で編集中か、最後の保存が終わっていません"
+        } else {
+            reason = "編集権を確認できません。iCloudからサインアウトしている場合は、再サインインするか同期を解除してください"
+        }
+        var sections = [
+            HelpTextSection(title: "なぜ「見るだけ」なの？", paragraphs: [
+                reason + "。赤い枠の中でチェックや個数を変えても保存されません"
+            ], systemImage: "eye")
+        ]
+        if canTakeOver {
+            sections.append(HelpTextSection(title: "他の端末から切り替える", paragraphs: [
+                "他の端末でモチメモを開き、ホーム画面に戻って保存を待ちます。この端末でヘルプを閉じ、「更新」をタップします"
+            ], systemImage: "arrow.left.arrow.right"))
+        } else {
+            sections.append(HelpTextSection(title: "同期を続けるには", paragraphs: [
+                "1. 通信状態と、端末の「設定」でApple Accountを確認します\n2. サインアウトしていたら、同期に使っていたアカウントでサインインします\n3. モチメモに戻り、ヘルプを閉じて「更新」をタップします"
+            ], systemImage: "arrow.clockwise"))
+        }
+
+        let local = HelpTextSection(title: "同期をやめてこの端末で編集する", paragraphs: [
+            sync.canUseLocalOnly
+                ? "「この端末だけで使う」をタップし、確認画面で「同期を解除して編集する」を選びます"
+                : "モチメモの「設定」→「iCloud同期」から「この端末の同期を解除」を選びます。「この端末だけで使う」が表示された場合はそちらを選びます",
+            "端末に保存済みのパックは残ります。解除後の変更は他の端末に反映されません"
+        ], systemImage: "icloud.slash")
+        let takeover = HelpTextSection(title: "この端末で編集を強行する", paragraphs: [
+            "他の端末が故障したなど、そちらで保存を終えられないときの操作です。iCloudに最後に保存された内容から編集を始めます。他の端末の未送信の変更は引き継げません",
+            canTakeOver
+                ? "他の端末で編集を続けていないことを確認してから、下のボタンをタップします"
+                : "「更新」で他の端末のロックを確認できたときに、このヘルプにボタンが表示されます。サインアウト中は強行できません"
+        ], systemImage: "exclamationmark.triangle")
+        // 強行できない場合は、解除手順の前にボタンが表示されない理由を説明する
+        sections += canTakeOver || sync.canStartOffline ? [local, takeover] : [takeover, local]
+        if sync.canStartOffline {
+            sections.append(HelpTextSection(title: "同期を続けたまま今すぐ編集する", paragraphs: [
+                "「オフラインで編集を始める」を選ぶと、再接続後に両方の変更をまとめます。同じ項目を別々に変更すると、両方が残ったり削除した項目が戻ったりすることがあります"
+            ], systemImage: "pencil"))
         }
         return sections
     }
 
-    private var takeoverFooter: AnyView? {
+    private var recoveryFooter: AnyView? {
         let sync = DebugCloudSync.shared
-        guard sync.canStartOffline || (preview?.heldByOther == true && sync.message == nil) else { return nil }
-        return AnyView(
-            CloudTakeoverButton(preview: preview) { action in
-                pendingTakeover = action
-                showsHelp = false
-            }
-            .buttonStyle(.bordered)
-            .padding(.top, 4)
-        )
+        if sync.canUseLocalOnly {
+            // 閲覧用のコピーではなく、親の保存データをバックアップする
+            return AnyView(CloudLocalOnlyButton(context: sourceContext).buttonStyle(.bordered))
+        }
+        if sync.canStartOffline || canTakeOver {
+            return AnyView(
+                CloudTakeoverButton(preview: preview) { action in
+                    pendingTakeover = action
+                    showsHelp = false
+                }
+                .buttonStyle(.bordered)
+                .padding(.top, 4)
+            )
+        }
+        guard cloudSettingsPresented != nil, !sync.busy else { return nil }
+        // 原因が不明でも、パック一覧に戻らず同期設定へ進める
+        return AnyView(Button("モチメモの設定を開く") {
+            openSettingsAfterHelp = true
+            showsHelp = false
+        }.buttonStyle(.bordered))
     }
 
     // 確認後はヘルプが閉じてから、実データを管理する親画面で切り替える
@@ -509,12 +560,18 @@ private struct CloudBrowser: View {
         let button = HelpQuestionButton(accessibilityLabel: "「見るだけ」のヘルプ") { showsHelp = true }
         if let refresh {
             button.sheet(isPresented: $showsHelp, onDismiss: {
+                // ヘルプと設定のシートが同時に開かないようにする
+                if openSettingsAfterHelp {
+                    openSettingsAfterHelp = false
+                    cloudSettingsPresented?.wrappedValue = true
+                    return
+                }
                 guard let action = pendingTakeover else { return }
                 pendingTakeover = nil
                 refresh(action)
             }) {
                 // 画面名と閉じるボタンはスクロール中もヘッダーに残す
-                ScreenHelpSheet(page: .sections("見るだけ", browserHelpSections, footer: takeoverFooter))
+                ScreenHelpSheet(page: .sections("見るだけ", browserHelpSections, footer: recoveryFooter))
                     .appFontScale(fontScale)
                     .opaqueSheetBackground()
                     .presentationDragIndicator(.visible)
@@ -529,7 +586,7 @@ private struct CloudBrowser: View {
         VStack(spacing: 0) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    // 同期エラーは設定で確認できるため、ここでは理由を表示しない
+                    // 詳しい復帰手順は「？」で確認できる
                     HStack(spacing: 6) {
                         Label("見るだけ", systemImage: "eye")
                         helpButton
@@ -556,6 +613,15 @@ private struct CloudBrowser: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
             .background(Color.red.opacity(0.12))
+            // 設定を開けなくても再サインインと端末だけの利用を選べるようにする
+            if refresh != nil && DebugCloudSync.shared.canUseLocalOnly {
+                VStack(spacing: 6) {
+                    Text("同期を続けるには、元のApple Accountにサインインして「更新」をタップしてください")
+                        .font(.footnote)
+                    CloudLocalOnlyButton(context: sourceContext).buttonStyle(.bordered)
+                }
+                .padding(8)
+            }
             if let library {
                 PackNavigationView(isCloudPreview: true)
                     .modelContainer(library.container)
