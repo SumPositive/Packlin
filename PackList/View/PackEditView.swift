@@ -463,7 +463,7 @@ struct PackEditView: View {
             }
 
             // 下段はPDF、AI、比較の順で並べる
-            // 無料でも開ける見本には鍵を付けず、出力時に購入を案内する
+            // 無料でも開ける見本には目印を付けず、出力時に購入を案内する
             compactActionButton(title: UsagePlanStore.shared.plan == .plus ? "pdf.title" : "pdf.preview",
                                 tint: .accentColor,
                                 action: { showPDF = true }) {
@@ -478,7 +478,7 @@ struct PackEditView: View {
                 .disabled(isTogglingCheck)
 
             compactActionButton(title: "compare.title",
-                                locked: UsagePlanStore.shared.plan != .plus,
+                                showsPremiumIcon: UsagePlanStore.shared.plan != .plus,
                                 tint: .accentColor,
                                 action: { showComparison = true }) {
                 Image(systemName: "arrow.left.arrow.right")
@@ -543,7 +543,7 @@ struct PackEditView: View {
     }
 
     private func compactActionButton<Icon: View>(title: LocalizedStringKey,
-                                                 locked: Bool = false,
+                                                 showsPremiumIcon: Bool = false,
                                                  twoLineTitle: (LocalizedStringKey, LocalizedStringKey)? = nil,
                                                  tint: Color,
                                                  action: @escaping () -> Void,
@@ -556,10 +556,10 @@ struct PackEditView: View {
                 EditActionIcon(tint: tint) {
                     iconView
                 }
-                // 鍵はアイコンに重ねてラベルの幅を確保する
+                // プレミアムの目印はアイコンに重ねてラベルの幅を確保する
                 .overlay(alignment: .topTrailing) {
-                    if locked {
-                        Image(systemName: "lock.fill")
+                    if showsPremiumIcon {
+                        Image(systemName: PremiumBadge.symbolName)
                             .font(.caption2)
                             .foregroundStyle(tint)
                             .padding(3)

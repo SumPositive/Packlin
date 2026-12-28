@@ -191,12 +191,12 @@ struct PackListView: View {
 
                     Spacer(minLength: 0)
 
-                    // タイトルの左右に検索とヘルプを並べる
+                    // 横断検索にはパック合成と同じプレミアムの目印を重ねる
                     NavigationLink(value: AppDestination.packSearch) {
                         Image(systemName: "magnifyingglass")
                             .overlay(alignment: .bottomTrailing) {
                                 if UsagePlanStore.shared.plan != .plus && !UsagePlanStore.shared.isChecking {
-                                    Image(systemName: "lock.fill")
+                                    Image(systemName: PremiumBadge.symbolName)
                                         .font(.system(size: 9))
                                         .offset(x: 6, y: 2)
                                 }
@@ -539,7 +539,7 @@ private struct PackAddPopoverView: View {
 
                 Spacer(minLength: 0)
                 if requiresPremium && UsagePlanStore.shared.plan != .plus {
-                    Image(systemName: "lock.fill")
+                    Image(systemName: PremiumBadge.symbolName)
                         .font(.caption)
                         .accessibilityLabel(Text("plan.plus"))
                 }

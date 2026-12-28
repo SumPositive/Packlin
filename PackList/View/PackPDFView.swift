@@ -94,7 +94,8 @@ private struct ChecklistPreview: View {
                 } else {
                     VStack(spacing: 8) {
                         if store.plan != .plus {
-                            Label("pdf.preview.notice", systemImage: "lock.fill")
+                            // プレミアムバッジと同じアイコンで出力条件を示す
+                            Label("pdf.output.premium", systemImage: PremiumBadge.symbolName)
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)

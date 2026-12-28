@@ -601,10 +601,13 @@ struct ScreenHelpSheet: View {
 
 // ヘルプと利用プランで同じプレミアムバッジを使う
 struct PremiumBadge: View {
+    // プレミアム機能の目印を全画面で統一する
+    static let symbolName = "sparkles"
+
     var body: some View {
         HStack(spacing: 2) {
             // 追加機能で便利になることを輝きで表す
-            Image(systemName: "sparkles").accessibilityHidden(true)
+            Image(systemName: PremiumBadge.symbolName).accessibilityHidden(true)
             Text("plan.plus")
         }
         .font(.caption2.weight(.semibold))
