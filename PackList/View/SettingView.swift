@@ -560,19 +560,19 @@ struct SettingView: View {
     }
 
     /// 全パックを1つのバックアップファイルに書き出す
-    /// ファイルアプリの「このiPhone内 → モチメモ → Backups」に保存するか、共有シートで渡す
+    /// アプリ内に保存し、続けて外のフォルダにも書き出せる
     struct BackupExportView: View {
         @Environment(\.modelContext) private var modelContext
-        @State private var choosingDestination = false
-        @State private var shareURL: URL?
-        @State private var isPresentingShare = false
+        /// 保存できたバックアップ
+        @State private var savedURL: URL?
+        /// フォルダを指定して書き出すファイル
+        @State private var exportingURL: URL?
         @State private var errorAlert: String?
-        @State private var savedName: String?
         @State private var isExporting = false
 
         var body: some View {
             Button {
-                choosingDestination = true
+                startBackup()
             } label: {
                 Label {
                     HStack(spacing: 8) {
@@ -592,29 +592,23 @@ struct SettingView: View {
             }
             .buttonStyle(.plain)
             .disabled(isExporting)
-            // 決まったフォルダに保存すれば、読み込むときに一覧から選べる
-            .confirmationDialog(Text("backup.destination.title"), isPresented: $choosingDestination,
-                                titleVisibility: .visible) {
-                Button("backup.save.to.folder") { startExport(sharing: false) }
-                Button("backup.share") { startExport(sharing: true) }
-                Button("cancel", role: .cancel) {}
-            } message: {
-                Text(String(format: String(localized: "backup.destination.message"), BackupFolder.locationDescription))
-            }
-            .sheet(isPresented: $isPresentingShare, onDismiss: cleanupShareResource) {
-                if let shareURL {
-                    ActivityView(activityItems: [shareURL])
-                        .ignoresSafeArea()
-                }
-            }
-            .alert(String(localized: "backup.saved"), isPresented: Binding(
-                get: { savedName != nil },
-                set: { if !$0 { savedName = nil } }
-            )) {
+            // アプリを削除すると中のバックアップも消えるため、外への書き出しも選べるようにする
+            .alert(Text("backup.saved"), isPresented: Binding(
+                get: { savedURL != nil },
+                set: { if !$0 { savedURL = nil } }
+            ), presenting: savedURL) { url in
                 Button("OK", role: .cancel) {}
-            } message: {
-                Text(verbatim: "\(BackupFolder.locationDescription)\n\(savedName ?? "")")
+                Button("backup.export") {
+                    Task { @MainActor in
+                        // 知らせのアラートが閉じてから、フォルダを選ぶ画面を開く
+                        try? await Task.sleep(for: .milliseconds(350))
+                        exportingURL = url
+                    }
+                }
+            } message: { url in
+                Text(verbatim: "\(url.lastPathComponent)\n\n\(String(localized: "backup.saved.note"))")
             }
+            .backupExporter(url: $exportingURL)
             .alert(String(localized: "export.failed"), isPresented: Binding(
                 get: { errorAlert != nil },
                 set: { if !$0 { errorAlert = nil } }
@@ -625,11 +619,11 @@ struct SettingView: View {
             }
         }
 
-        private func startExport(sharing: Bool) {
+        private func startBackup() {
             guard !isExporting else { return }
             isExporting = true
-            // バックアップ書き出しの利用頻度と保存先を集計する
-            GALogger.log(.feature_use(name: "backup_export", source: "settings", detail: sharing ? "share" : "folder"))
+            // バックアップの利用頻度を集計する
+            GALogger.log(.feature_use(name: "backup_export", source: "settings", detail: "folder"))
 
             Task {
                 do {
@@ -649,34 +643,21 @@ struct SettingView: View {
                         let encoder = JSONEncoder()
                         encoder.outputFormatting = [.prettyPrinted]
                         let data = try encoder.encode(backup)
-                        // 共有するときは一時ファイルにし、共有シートを閉じたら消す
-                        let folder = sharing ? FileManager.default.temporaryDirectory : BackupFolder.url
-                        return try BackupFolder.save(data, date: backup.exportedAt, in: folder)
+                        return try BackupFolder.save(data, date: backup.exportedAt)
                     }.value
 
-                    if sharing {
-                        shareURL = fileURL
-                        isPresentingShare = true
-                    } else {
-                        savedName = fileURL.lastPathComponent
-                    }
+                    savedURL = fileURL
                 } catch {
-                    // バックアップ書き出し失敗をAnalyticsへ送り、保存/共有問題の分析に使う
+                    // バックアップ書き出し失敗をAnalyticsへ送り、保存問題の分析に使う
                     logError(error, domain: "settings_backup_export", message: "バックアップ書き出し失敗")
                     errorAlert = error.localizedDescription
                 }
                 isExporting = false
             }
         }
-
-        private func cleanupShareResource() {
-            guard let shareURL else { return }
-            try? FileManager.default.removeItem(at: shareURL)
-            self.shareURL = nil
-        }
     }
 
-    /// Backups フォルダのファイルを新しい順に並べ、読み込むファイルを選ぶ
+    /// アプリ内のバックアップを新しい順に並べ、読み込み・書き出し・削除をする
     private struct BackupPickerView: View {
         /// 選んだファイル。nil でほかの場所から選ぶ
         let onSelect: (URL?) -> Void
@@ -684,6 +665,8 @@ struct SettingView: View {
         @State private var files: Result<[BackupFolder.File], Error> = .success([])
         @State private var deleting: BackupFolder.File?
         @State private var deleteError: String?
+        /// フォルダを指定して書き出すファイル
+        @State private var exportingURL: URL?
 
         var body: some View {
             NavigationStack {
@@ -701,10 +684,10 @@ struct SettingView: View {
                             Text(verbatim: error.localizedDescription).foregroundStyle(.secondary)
                         }
                     } header: {
-                        Text(verbatim: BackupFolder.locationDescription)
+                        Text("backup.list")
                     }
                     Section {
-                        // Backups 以外に置いたファイルや、共有で受け取ったファイルも選べる
+                        // アプリの外に書き出したファイルや、共有で受け取ったファイルも選べる
                         Button {
                             onSelect(nil)
                             dismiss()
@@ -722,6 +705,7 @@ struct SettingView: View {
                     }
                 }
                 .onAppear(perform: reload)
+                .backupExporter(url: $exportingURL)
                 .alert(Text("backup.delete.confirm"), isPresented: Binding(
                     get: { deleting != nil },
                     set: { if !$0 { deleting = nil } }
@@ -745,19 +729,31 @@ struct SettingView: View {
         private func row(_ file: BackupFolder.File, isLatest: Bool) -> some View {
             HStack(spacing: 8) {
                 selectButton(file, isLatest: isLatest)
-                // 最新のバックアップは誤って消さないよう、削除アイコンを置かない
-                if !isLatest {
+                Menu {
                     Button {
-                        deleting = file
+                        exportingURL = file.url
                     } label: {
-                        Image(systemName: "trash")
-                            .foregroundStyle(.red)
-                            .frame(width: 44, height: 44)
-                            .contentShape(Rectangle())
+                        Label("backup.export", systemImage: "folder")
                     }
-                    .buttonStyle(.borderless)
-                    .accessibilityLabel(Text("delete"))
+                    ShareLink(item: file.url) {
+                        Label("backup.share", systemImage: "square.and.arrow.up")
+                    }
+                    // 最新のバックアップは誤って消さないよう、削除を出さない
+                    if !isLatest {
+                        Button(role: .destructive) {
+                            deleting = file
+                        } label: {
+                            Label("delete", systemImage: "trash")
+                        }
+                    }
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                        .foregroundStyle(Color.accentColor)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
+                .buttonStyle(.borderless)
+                .accessibilityLabel(Text("backup.actions"))
             }
         }
 
@@ -771,7 +767,7 @@ struct SettingView: View {
                         Text(modified.formatted(date: .numeric, time: .standard))
                             .font(.body.weight(.medium))
                             .monospacedDigit()
-                            // 削除アイコンがあっても改行せず、収まらなければ縮める
+                            // 右のボタンがあっても改行せず、収まらなければ縮める
                             .lineLimit(1)
                             .minimumScaleFactor(0.6)
                     }
@@ -794,7 +790,7 @@ struct SettingView: View {
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .contentShape(Rectangle())
             }
-            // 同じ行の削除アイコンとタップを分ける
+            // 同じ行のメニューとタップを分ける
             .buttonStyle(.borderless)
             .foregroundStyle(.primary)
         }

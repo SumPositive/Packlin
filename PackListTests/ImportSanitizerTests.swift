@@ -30,24 +30,6 @@ struct ImportSanitizerTests {
         #expect(PackImporter.replacementCandidates(for: saved, in: [b]).isEmpty)
     }
 
-    // 旧DBの準備失敗時は、旧ストアを開かずに移行を保留する
-    @Test("旧DBを移動できないときはサンプル投入も保留する")
-    func migrationWaitsForDocuments() throws {
-        let suite = UUID().uuidString
-        let defaults = try #require(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
-        let fixture = try makeFixture()
-        let migration = MigratingFromV2toV3(userDefaults: defaults)
-        let result = migration.migrateIfNeeded(modelContainer: fixture.container, documentsReady: false)
-        #expect(result == .failed)
-        #expect(!result.allowsSampleLoading)
-        // 保留中にパックが作られても移行済みと取り違えない
-        fixture.context.insert(M1Pack(name: "移行待ち", order: 0))
-        try fixture.context.save()
-        let retry = migration.migrateIfNeeded(modelContainer: fixture.container, documentsReady: false)
-        #expect(retry == .failed)
-    }
-
     // 復元元と端末のどちらに同名があっても、IDなしで上書きしない
     @Test("バックアップの上書き先を復元前に確定する")
     func backupTargets() throws {

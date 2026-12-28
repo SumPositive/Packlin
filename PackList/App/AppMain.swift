@@ -120,13 +120,9 @@ struct AppMain: App {
             }
         }
 
-        // ファイルアプリに公開する前の Documents の内容（旧版のデータベースなど）を見えない場所へ移す
-        // 移行処理より前に移し、移した先から旧データを読み込む
-        let documentsReady = BackupFolder.hideLegacyDocuments()
-
         if let container = sharedModelContainer {
             // Migrate： V2-CoreData --> V3-SwiftData
-            let migration = MigratingFromV2toV3().migrateIfNeeded(modelContainer: container, documentsReady: documentsReady)
+            let migration = MigratingFromV2toV3().migrateIfNeeded(modelContainer: container)
             // 編集画面のデザインの初期値を決める（サンプルを入れる前に、もともとデータがあったかで判断する）
             Self.decideEditLayoutIfNeeded(container: container,
                                           migrationFailed: !migration.allowsSampleLoading)

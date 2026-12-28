@@ -2945,6 +2945,60 @@
         }
       }
     },
+    "backup.actions" : {
+      "comment" : "Accessibility label of the menu for a backup.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup-Aktionen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup actions"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acciones de la copia"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actions de la sauvegarde"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Azioni del backup"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バックアップの操作"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "백업 작업"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "備份操作"
+          }
+        }
+      }
+    },
     "backup.choose.other" : {
       "comment" : "Button that opens the Files picker to choose a file outside the Backups folder.",
       "extractionState" : "manual",
@@ -3161,218 +3215,110 @@
         }
       }
     },
-    "backup.destination.message" : {
-      "comment" : "Message of the backup destination dialog. The argument is the folder location in the Files app.",
+    "backup.export" : {
+      "comment" : "Button that exports a backup to a folder the user picks.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sie können es unter „%@“ speichern."
+            "value" : "In einen Ordner exportieren"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You can save it to “%@”."
+            "value" : "Export to a Folder"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Puedes guardarla en «%@»."
+            "value" : "Exportar a una carpeta"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous pouvez l’enregistrer dans « %@ »."
+            "value" : "Exporter vers un dossier"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Puoi salvarlo in «%@»."
+            "value" : "Esporta in una cartella"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「%@」に保存できます"
+            "value" : "フォルダを指定して書き出す"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "‘%@’에 저장할 수 있습니다."
+            "value" : "폴더를 지정해 내보내기"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "可以儲存到「%@」。"
+            "value" : "匯出到指定資料夾"
           }
         }
       }
     },
-    "backup.destination.title" : {
-      "comment" : "Title of the dialog that asks where to save the backup.",
+    "backup.exported" : {
+      "comment" : "Shown after a backup was exported to a folder.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Backup speichern unter"
+            "value" : "Backup exportiert"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Save Backup To"
+            "value" : "Backup Exported"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Guardar copia en"
+            "value" : "Copia exportada"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enregistrer la sauvegarde dans"
+            "value" : "Sauvegarde exportée"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salva backup in"
+            "value" : "Backup esportato"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "バックアップの保存先"
+            "value" : "バックアップを書き出しました"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "백업 저장 위치"
+            "value" : "백업을 내보냈습니다"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "備份儲存位置"
-          }
-        }
-      }
-    },
-    "backup.folder.ipad" : {
-      "comment" : "Location of the Backups folder in the Files app on iPad. The argument is the app name.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Auf meinem iPad → %@ → Backups"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "On My iPad → %@ → Backups"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En mi iPad → %@ → Backups"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sur mon iPad → %@ → Backups"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Su iPad → %@ → Backups"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このiPad内 → %@ → Backups"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "나의 iPad → %@ → Backups"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "我的 iPad → %@ → Backups"
-          }
-        }
-      }
-    },
-    "backup.folder.iphone" : {
-      "comment" : "Location of the Backups folder in the Files app on iPhone. The argument is the app name.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Auf meinem iPhone → %@ → Backups"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "On My iPhone → %@ → Backups"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En mi iPhone → %@ → Backups"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sur mon iPhone → %@ → Backups"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Su iPhone → %@ → Backups"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このiPhone内 → %@ → Backups"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "나의 iPhone → %@ → Backups"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "我的 iPhone → %@ → Backups"
+            "value" : "已匯出備份"
           }
         }
       }
@@ -3701,6 +3647,60 @@
         }
       }
     },
+    "backup.list" : {
+      "comment" : "Header of the list of backups stored in the app.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backups in dieser App"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backups in This App"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copias en esta app"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sauvegardes dans l’app"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup in questa app"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリ内のバックアップ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱 안의 백업"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App 內的備份"
+          }
+        }
+      }
+    },
     "backup.none" : {
       "comment" : "Shown when the Backups folder has no files.",
       "extractionState" : "manual",
@@ -3755,60 +3755,6 @@
         }
       }
     },
-    "backup.save.to.folder" : {
-      "comment" : "Button that saves the backup to the Backups folder.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In „Backups“ speichern"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Save to Backups"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guardar en Backups"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistrer dans Backups"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Salva in Backups"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Backupsに保存"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Backups에 저장"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "儲存到 Backups"
-          }
-        }
-      }
-    },
     "backup.saved" : {
       "comment" : "Title of the alert shown after the backup is saved.",
       "extractionState" : "manual",
@@ -3859,6 +3805,60 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已儲存備份"
+          }
+        }
+      }
+    },
+    "backup.saved.note" : {
+      "comment" : "Explains that backups are deleted together with the app.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beim Löschen der App werden auch ihre Backups gelöscht. Exportiere sie zusätzlich in einen anderen Ordner, bevor du das Gerät wechselst"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleting the app also deletes its backups. Export a copy to another folder before changing devices"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al eliminar la app también se eliminan sus copias. Exporta una a otra carpeta antes de cambiar de dispositivo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer l’app supprime aussi ses sauvegardes. Exportez-en une vers un autre dossier avant de changer d’appareil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminando l’app si eliminano anche i suoi backup. Esportane una copia in un’altra cartella prima di cambiare dispositivo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリを削除するとバックアップも消えます。機種変更などに備えるときは、別のフォルダにも書き出してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱을 삭제하면 백업도 지워집니다. 기기 변경 등에 대비할 때는 다른 폴더에도 내보내세요"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除 App 時備份也會一併刪除。更換裝置前，請另外匯出到其他資料夾"
           }
         }
       }
@@ -13124,49 +13124,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tippe auf „Alle Packs exportieren (Backup)“ und wähle im Teilen-Menü „In Dateien sichern“"
+            "value" : "Tippe auf „Alle Packs exportieren (Backup)“, um in der App zu sichern. Mit „In einen Ordner exportieren“ kannst du das Backup auch anderswo ablegen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap “Export all packs (backup)”, then choose “Save to Files” in the share sheet"
+            "value" : "Tap “Export all packs (backup)” to save inside the app. Choose “Export to a Folder” to keep a copy elsewhere too"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toca «Exportar todos los packs (copia)» y elige «Guardar en Archivos» al compartir"
+            "value" : "Toca «Exportar todos los packs (copia)» para guardar dentro de la app. Con «Exportar a una carpeta» también puedes guardarla en otro lugar"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touchez « Exporter tous les packs (sauvegarde) », puis « Enregistrer dans Fichiers » dans le menu de partage"
+            "value" : "Touchez « Exporter tous les packs (sauvegarde) » pour enregistrer dans l’app. « Exporter vers un dossier » permet d’en garder une copie ailleurs"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tocca «Esporta tutti i pack (backup)» e scegli «Salva su File» nel menu di condivisione"
+            "value" : "Tocca «Esporta tutti i pack (backup)» per salvare nell’app. Con «Esporta in una cartella» puoi conservarne una copia altrove"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「全パックを書き出す（バックアップ）」→「ファイルに保存」を選びます"
+            "value" : "「全パックを書き出す（バックアップ）」でアプリ内に保存します。「フォルダを指定して書き出す」を選ぶと、別の場所にも保存できます"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "‘모든 팩 내보내기(백업)’를 누르고 공유 메뉴에서 ‘파일에 저장’을 선택하세요"
+            "value" : "‘모든 팩 내보내기(백업)’를 누르면 앱 안에 저장됩니다. ‘폴더를 지정해 내보내기’를 선택하면 다른 곳에도 저장할 수 있습니다"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "點一下「匯出所有行李包（備份）」，在分享選單中選擇「儲存到檔案」"
+            "value" : "點一下「匯出所有行李包（備份）」即可儲存在 App 內。選擇「匯出到指定資料夾」可另存到其他位置"
           }
         }
       }
