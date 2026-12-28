@@ -440,6 +440,7 @@ AI差分の適用も1回の履歴操作として囲み、利用者が通常のUn
 
 設定の「全パックを書き出す（バックアップ）」は、`Application Support/Backups`に`Backup_yyyyMMdd_HHmmss.packlin`で保存する（体調メモと同じ方式）。同じ秒のファイルがあれば別名にする。
 
+- JSON は単体パックの書き出しも含め、常に空白を省いて小さくする。以前の改行入りのファイルも同じように読み込める
 - ファイルアプリには公開しない（`UIFileSharingEnabled`は付けず、`LSSupportsOpeningDocumentsInPlace`は`false`）。Documents を公開しないので、旧版のDBなどを移す処理も要らない
 - 外へ出すときだけ、フォルダを指定した書き出し（`backupExporter`）か共有を使う。元のファイルはアプリ内に残す
 - アプリを削除すると中のバックアップも消えるため、保存後の知らせで別のフォルダへの書き出しを勧める

@@ -640,9 +640,7 @@ struct SettingView: View {
 
                     // JSON エンコードとファイル書き込みをバックグラウンドで実行
                     let fileURL = try await Task.detached(priority: .userInitiated) {
-                        let encoder = JSONEncoder()
-                        encoder.outputFormatting = [.prettyPrinted]
-                        let data = try encoder.encode(backup)
+                        let data = try JSONEncoder().encode(backup)
                         return try BackupFolder.save(data, date: backup.exportedAt)
                     }.value
 

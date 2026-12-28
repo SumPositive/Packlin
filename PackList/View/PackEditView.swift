@@ -901,9 +901,7 @@ struct PackEditView: View {
             cleanupShareResource()
 
             let dto = pack.exportRepresentation()
-            let encoder = JSONEncoder()
-            encoder.outputFormatting = [.prettyPrinted]
-            let data = try encoder.encode(dto)
+            let data = try JSONEncoder().encode(dto)
             // ファイル名を使用可能文字に制限する
             let fileName = sanitizedFileName(from: pack.name.isEmpty
                                              ? pack.id : pack.name )
