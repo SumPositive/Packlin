@@ -5,7 +5,7 @@ import UniformTypeIdentifiers
 
 /// 書き出すバックアップの写し。元のファイルはアプリ内に残す
 struct BackupDocument: FileDocument {
-    static let readableContentTypes: [UTType] = [PACK_FILE_UTTYPE]
+    static let readableContentTypes: [UTType] = [.json, PACK_FILE_UTTYPE]
     let data: Data
 
     init(data: Data) {
@@ -26,6 +26,7 @@ private struct BackupExporter: ViewModifier {
     @Binding var url: URL?
     @State private var document: BackupDocument?
     @State private var fileName = ""
+    @State private var contentType = UTType.json
     @State private var isExporting = false
     @State private var isCompleted = false
     @State private var errorMessage: String?
@@ -38,13 +39,15 @@ private struct BackupExporter: ViewModifier {
                 do {
                     document = BackupDocument(data: try Data(contentsOf: newURL))
                     fileName = newURL.deletingPathExtension().lastPathComponent
+                    // 以前の .packlin のバックアップは、元の拡張子のまま書き出す
+                    contentType = newURL.pathExtension.lowercased() == PACK_FILE_EXTENSION ? PACK_FILE_UTTYPE : .json
                     isExporting = true
                 } catch {
                     errorMessage = error.localizedDescription
                 }
             }
             .fileExporter(isPresented: $isExporting, document: document,
-                          contentType: PACK_FILE_UTTYPE, defaultFilename: fileName) { result in
+                          contentType: contentType, defaultFilename: fileName) { result in
                 document = nil
                 switch result {
                 case .success:

@@ -5,7 +5,7 @@
 //  Created by sumpo on 2025/09/23.
 //
 //  ──────────────────────────────────────────────────────────────────────────
-//  外部 JSON（単体パック .packlin / バックアップ .packlinbackup）を SwiftData の
+//  外部 JSON（単体パック .packlin / バックアップ .json）を SwiftData の
 //  M1Pack / M2Group / M3Item に取り込むサービス。
 //
 //  === Fix 5: ImportDTO バリデーション ===

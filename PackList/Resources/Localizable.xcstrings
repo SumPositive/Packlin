@@ -3222,49 +3222,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In einen Ordner exportieren"
+            "value" : "An anderen Ort exportieren"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Export to a Folder"
+            "value" : "Export to Another Location"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exportar a una carpeta"
+            "value" : "Exportar a otra ubicación"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exporter vers un dossier"
+            "value" : "Exporter vers un autre emplacement"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esporta in una cartella"
+            "value" : "Esporta in un’altra posizione"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "フォルダを指定して書き出す"
+            "value" : "別の場所に書き出す"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "폴더를 지정해 내보내기"
+            "value" : "다른 위치로 내보내기"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "匯出到指定資料夾"
+            "value" : "匯出到其他位置"
           }
         }
       }
@@ -13124,49 +13124,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tippe auf „Alle Packs sichern“, um in der App zu sichern. Mit „In einen Ordner exportieren“ kannst du das Backup auch anderswo ablegen"
+            "value" : "Tippe auf „Alle Packs sichern“, um in der App zu sichern. Mit „An anderen Ort exportieren“ kannst du das Backup auch außerhalb der App ablegen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap “Back Up All Packs” to save inside the app. Choose “Export to a Folder” to keep a copy elsewhere too"
+            "value" : "Tap “Back Up All Packs” to save inside the app. Choose “Export to Another Location” to keep a copy outside the app too"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toca «Hacer copia de todos los packs» para guardar dentro de la app. Con «Exportar a una carpeta» también puedes guardarla en otro lugar"
+            "value" : "Toca «Hacer copia de todos los packs» para guardar dentro de la app. Con «Exportar a otra ubicación» también puedes guardarla fuera de la app"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touchez « Sauvegarder tous les packs » pour enregistrer dans l’app. « Exporter vers un dossier » permet d’en garder une copie ailleurs"
+            "value" : "Touchez « Sauvegarder tous les packs » pour enregistrer dans l’app. « Exporter vers un autre emplacement » permet d’en garder une copie hors de l’app"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tocca «Esegui il backup di tutti i pack» per salvare nell’app. Con «Esporta in una cartella» puoi conservarne una copia altrove"
+            "value" : "Tocca «Esegui il backup di tutti i pack» per salvare nell’app. Con «Esporta in un’altra posizione» puoi conservarne una copia fuori dall’app"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「全パックをバックアップ」でアプリ内に保存します。「フォルダを指定して書き出す」を選ぶと、別の場所にも保存できます"
+            "value" : "「全パックをバックアップ」でアプリ内に保存します。「別の場所に書き出す」を選ぶと、アプリの外にも保存できます"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "‘모든 팩 백업’을 누르면 앱 안에 저장됩니다. ‘폴더를 지정해 내보내기’를 선택하면 다른 곳에도 저장할 수 있습니다"
+            "value" : "‘모든 팩 백업’을 누르면 앱 안에 저장됩니다. ‘다른 위치로 내보내기’를 선택하면 앱 밖에도 저장할 수 있습니다"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "點一下「備份所有行李包」即可儲存在 App 內。選擇「匯出到指定資料夾」可另存到其他位置"
+            "value" : "點一下「備份所有行李包」即可儲存在 App 內。選擇「匯出到其他位置」可另存到 App 外"
           }
         }
       }

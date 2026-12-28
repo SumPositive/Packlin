@@ -18,11 +18,16 @@ struct BackupFolderTests {
         let second = try BackupFolder.save(Data("2".utf8), date: date, in: folder)
         #expect(first != second)
         #expect(try Data(contentsOf: first) == Data("1".utf8))
+        #expect(first.pathExtension == "json")
         // パック以外のファイルは一覧に出さない
         try Data().write(to: folder.appending(path: "memo.txt"))
+        // 以前の拡張子で保存したバックアップは一覧に残す
+        let old = folder.appending(path: "Backup_20261226_090507.packlin")
+        try Data().write(to: old)
+        try FileManager.default.setAttributes([.modificationDate: date - 60], ofItemAtPath: old.path)
         try FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: first.path)
         try FileManager.default.setAttributes([.modificationDate: date + 60], ofItemAtPath: second.path)
-        #expect(try BackupFolder.files(in: folder).map(\.name) == [second, first].map(\.lastPathComponent))
+        #expect(try BackupFolder.files(in: folder).map(\.name) == [second, first, old].map(\.lastPathComponent))
         #expect(try BackupFolder.files(in: folder.appending(path: "none")).isEmpty)
     }
 
@@ -31,7 +36,7 @@ struct BackupFolderTests {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = .current
         let date = calendar.date(from: DateComponents(year: 2026, month: 12, day: 26, hour: 9, minute: 5, second: 7))!
-        #expect(BackupFolder.fileName(for: date) == "Backup_20261226_090507")
+        #expect(BackupFolder.fileName(for: date) == "Packlin_20261226_090507")
     }
 
     // 過去の退避版と今回の退避版を分け、本体とWALを一緒に残す

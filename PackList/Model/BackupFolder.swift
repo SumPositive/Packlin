@@ -4,6 +4,9 @@
 import Foundation
 
 enum BackupFolder {
+    /// 単体パックの共有（.packlin）と分け、中身が分かる標準の拡張子にする
+    static let fileExtension = "json"
+
     /// ファイルアプリや他のアプリからは見えない場所に置く
     /// 端末のバックアップ（iCloud・パソコン）には含まれる
     static var url: URL {
@@ -17,14 +20,14 @@ enum BackupFolder {
         var name: String { url.lastPathComponent }
     }
 
-    /// 新しい順に並べる
+    /// 新しい順に並べる。以前の .packlin で保存したバックアップも復元できるようにする
     static func files(in folder: URL = url) throws -> [File] {
         let fileManager = FileManager.default
         guard fileManager.fileExists(atPath: folder.path) else { return [] }
         let urls = try fileManager.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.contentModificationDateKey],
                                                        options: [.skipsHiddenFiles])
         return urls
-            .filter { $0.pathExtension.lowercased() == PACK_FILE_EXTENSION }
+            .filter { [fileExtension, PACK_FILE_EXTENSION].contains($0.pathExtension.lowercased()) }
             .map { File(url: $0, modified: try? $0.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) }
             .sorted { ($0.modified ?? .distantPast, $0.name) > ($1.modified ?? .distantPast, $1.name) }
     }
@@ -34,21 +37,22 @@ enum BackupFolder {
         let fileManager = FileManager.default
         try fileManager.createDirectory(at: folder, withIntermediateDirectories: true)
         let base = fileName(for: date)
-        var target = folder.appending(path: base).appendingPathExtension(PACK_FILE_EXTENSION)
+        var target = folder.appending(path: base).appendingPathExtension(fileExtension)
         if fileManager.fileExists(atPath: target.path) {
-            target = folder.appending(path: "\(base)_\(UUID().uuidString.prefix(6))").appendingPathExtension(PACK_FILE_EXTENSION)
+            target = folder.appending(path: "\(base)_\(UUID().uuidString.prefix(6))").appendingPathExtension(fileExtension)
         }
         try data.write(to: target, options: .atomic)
         return target
     }
 
-    /// ファイル名は端末の言語・暦設定に左右されず、西暦の数字で付ける
+    /// 外に書き出しても何のアプリのファイルか分かるよう、アプリ名で始める
+    /// 端末の言語・暦設定に左右されず、西暦の数字で付ける
     static func fileName(for date: Date) -> String {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.calendar = Calendar(identifier: .gregorian)
         formatter.dateFormat = "yyyyMMdd_HHmmss"
-        return "Backup_\(formatter.string(from: date))"
+        return "Packlin_\(formatter.string(from: date))"
     }
 
     // DB本体と付属ファイルを同じ名前で退避し、既存の退避版を残す

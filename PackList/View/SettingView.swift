@@ -807,7 +807,7 @@ struct SettingView: View {
         }
     }
 
-    /// *.packlin / *.packlinbackup 読み込み
+    /// バックアップ（*.json、以前の *.packlin）と単体パック（*.packlin）の読み込み
     struct ShareView: View {
         @Environment(\.modelContext) private var modelContext
 
@@ -860,7 +860,7 @@ struct SettingView: View {
             }
             .fileImporter(
                 isPresented: $isPresentingImporter,
-                allowedContentTypes: [PACK_FILE_UTTYPE],
+                allowedContentTypes: [.json, PACK_FILE_UTTYPE],
                 allowsMultipleSelection: false
             ) { result in
                 switch result {
@@ -1081,9 +1081,9 @@ struct SettingView: View {
             return .success(packName: pack.name, wasOverwritten: wasOverwritten)
         }
 
-        // MARK: - 全パックバックアップ (.packlinbackup)
+        // MARK: - 全パックバックアップ (.json)
 
-        /// 全パックバックアップ（.packlinbackup 相当）を取り込む
+        /// 全パックバックアップを取り込む
         ///
         /// 取り込み手順は importSinglePack と同じだが、複数パックをループで処理する。
         ///
