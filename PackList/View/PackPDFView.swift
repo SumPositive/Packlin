@@ -127,7 +127,7 @@ private struct ChecklistPreview: View {
                                 .foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
-                        HStack(spacing: 12) {
+                        HStack(spacing: 20) {
                             // 無料のときは共有先へ渡せるリンクを作らない
                             if store.plan == .plus {
                                 ShareLink(item: file, preview: SharePreview(file.name)) { shareLabel }
@@ -137,14 +137,16 @@ private struct ChecklistPreview: View {
                             if UIPrintInteractionController.isPrintingAvailable {
                                 Button { printFile(file) } label: {
                                     Label("pdf.print", systemImage: "printer")
-                                        .frame(maxWidth: .infinity)
                                 }
-                                .buttonStyle(.borderedProminent)
                             }
                         }
-                        .buttonStyle(.bordered)
+                        // 共有も印刷も同じ見た目にし、文字の幅に収めてプレビューを広く見せる
+                        .buttonStyle(.borderedProminent)
+                        .buttonBorderShape(.capsule)
+                        .controlSize(.regular)
                     }
-                    .padding()
+                    .padding(.horizontal)
+                    .padding(.vertical, 10)
                 }
             }
         }
@@ -166,7 +168,6 @@ private struct ChecklistPreview: View {
     // 購入前後で共有ボタンの表示位置をそろえる
     private var shareLabel: some View {
         Label("share", systemImage: "square.and.arrow.up")
-            .frame(maxWidth: .infinity)
     }
 
     // 設定を連続で切り替えたときは古い描画を中止し、完成した最新のPDFだけを渡す
