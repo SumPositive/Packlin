@@ -191,11 +191,12 @@ struct PackListView: View {
 
                     Spacer(minLength: 0)
 
-                    // 横断検索にはパック合成と同じプレミアムの目印を重ねる
+                    // 購入確認後に目印とVoiceOverの案内を同じ条件で切り替える
+                    let showsSearchPremiumIcon = !UsagePlanStore.shared.isChecking && UsagePlanStore.shared.plan != .plus
                     NavigationLink(value: AppDestination.packSearch) {
                         Image(systemName: "magnifyingglass")
                             .overlay(alignment: .bottomTrailing) {
-                                if UsagePlanStore.shared.plan != .plus && !UsagePlanStore.shared.isChecking {
+                                if showsSearchPremiumIcon {
                                     Image(systemName: PremiumBadge.symbolName)
                                         .font(.system(size: 9))
                                         .offset(x: 6, y: 2)
@@ -206,7 +207,7 @@ struct PackListView: View {
                     }
                     .buttonStyle(.borderless)
                     .disabled(isShowingEditSheet)
-                    .accessibilityLabel(Text("search.allPacks"))
+                    .accessibilityLabel(showsSearchPremiumIcon ? Text("search.allPacks.premium") : Text("search.allPacks"))
                     .accessibilityIdentifier("packSearch_button")
 
                     ScreenHeaderTitle(title: "app.title")

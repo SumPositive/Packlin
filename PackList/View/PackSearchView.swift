@@ -12,7 +12,8 @@ struct PackSearchView: View {
         } else if store.plan == .plus {
             PackSearchSource()
         } else {
-            UsagePlanSheet(isPushed: true)
+            // 購入前に横断検索の使い方を例で示す
+            UsagePlanSheet(isPushed: true, feature: .search)
         }
     }
 }

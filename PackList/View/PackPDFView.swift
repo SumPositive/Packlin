@@ -33,9 +33,22 @@ private struct ChecklistPreview: View {
     private let store = UsagePlanStore.shared
     @State private var showingPlans = false
     @State private var options: PackPDF.Options
-    @State private var file: ChecklistFile?
+    // 同じ印刷設定でも再試行のたびに描画タスクを更新する
+    private struct RenderRequest: Equatable {
+        let options: PackPDF.Options
+        let attempt: Int
+    }
+
+    // 生成失敗と印刷エラーを分け、失敗時は再試行できる状態を保つ
+    private enum RenderState {
+        case loading, failed
+        case ready(ChecklistFile)
+    }
+
+    @State private var attempt = 0
+    @State private var renderState: RenderState = .loading
     @State private var preview = PDFView()
-    @State private var errorMessage: String?
+    @State private var printError: String?
 
     init(pack: M1Pack) {
         self.pack = pack
@@ -85,9 +98,23 @@ private struct ChecklistPreview: View {
             .padding(.bottom, 10)
             PDFCanvas(view: preview)
                 .overlay {
-                    if file == nil && errorMessage == nil { ProgressView() }
+                    switch renderState {
+                    case .loading:
+                        ProgressView()
+                    case .failed:
+                        VStack(spacing: 12) {
+                            Text("pdf.preview.failed")
+                                .multilineTextAlignment(.center)
+                            Button("pdf.preview.retry") { attempt += 1 }
+                                .buttonStyle(.borderedProminent)
+                        }
+                        .padding()
+                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+                    case .ready:
+                        EmptyView()
+                    }
                 }
-            if let file {
+            if case let .ready(file) = renderState {
                 // 確認中もプレビューと印刷設定はそのまま残す
                 if store.isChecking {
                     ProgressView().padding()
@@ -130,10 +157,10 @@ private struct ChecklistPreview: View {
             if plan == .plus { showingPlans = false }
         }
         .navigationBarTitleDisplayMode(.inline)
-        .task(id: options) { await refresh(options) }
-        .alert("pdf.error", isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
-            Button("OK") { errorMessage = nil }
-        } message: { Text(errorMessage ?? "") }
+        .task(id: RenderRequest(options: options, attempt: attempt)) { await refresh(options) }
+        .alert("pdf.error", isPresented: Binding(get: { printError != nil }, set: { if !$0 { printError = nil } })) {
+            Button("OK") { printError = nil }
+        } message: { Text(printError ?? "") }
     }
 
     // 購入前後で共有ボタンの表示位置をそろえる
@@ -144,7 +171,7 @@ private struct ChecklistPreview: View {
 
     // 設定を連続で切り替えたときは古い描画を中止し、完成した最新のPDFだけを渡す
     private func refresh(_ settings: PackPDF.Options) async {
-        file = nil
+        renderState = .loading
         // メモを非表示にした直後に古いプレビューを残さない
         preview.document = nil
         let snapshot = PackPDF(pack: pack, byTag: settings.byTag)
@@ -156,7 +183,7 @@ private struct ChecklistPreview: View {
         }
         guard !Task.isCancelled else { return }
         guard let document = PDFDocument(data: data), 0 < document.pageCount else {
-            errorMessage = String(localized: "export.failed")
+            renderState = .failed
             return
         }
         preview.document = document
@@ -164,7 +191,7 @@ private struct ChecklistPreview: View {
         // ファイル名に使えない区切り文字や改行を取り除く
         let invalid = CharacterSet(charactersIn: "/:\\").union(.controlCharacters)
         let name = snapshot.title.components(separatedBy: invalid).joined(separator: "-")
-        file = ChecklistFile(data: data, name: "Packlin-" + String(name.prefix(40)) + ".pdf")
+        renderState = .ready(ChecklistFile(data: data, name: "Packlin-" + String(name.prefix(40)) + ".pdf"))
     }
 
     // iPadではプレビュー右下を印刷ポップオーバーの起点にする
@@ -183,7 +210,7 @@ private struct ChecklistPreview: View {
         controller.printingItem = file.data
         // キャンセル時は警告せず、印刷エラーだけを表示する
         let completion: (UIPrintInteractionController, Bool, Error?) -> Void = { _, _, error in
-            if let error { errorMessage = error.localizedDescription }
+            if let error { printError = error.localizedDescription }
         }
         if UIDevice.current.userInterfaceIdiom == .pad {
             let anchor = CGRect(x: preview.bounds.width * 0.75, y: preview.bounds.maxY - 1, width: 1, height: 1)

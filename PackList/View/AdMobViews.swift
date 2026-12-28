@@ -10,8 +10,8 @@ import FirebaseCrashlytics
 
 // アプリID は、Info.plistにセット：key:GADApplicationIdentifier
 
-// 利用可能な広告がない場合に共通で表示する文言をまとめておく
-private let adUnavailableMessage = String(localized: "no.bonus.ads.now.try.again")
+// 特典付き広告の取得・表示に失敗したときだけ案内する
+private let rewardedAdUnavailableMessage = String(localized: "no.bonus.ads.now.try.again")
 
 /// ATT不使用のため、常に非パーソナライズ広告リクエストを返す (npa=1)
 private func npaRequest() -> Request {
@@ -74,7 +74,7 @@ final class RewardedInterstitialAdLoader: NSObject, ObservableObject, FullScreen
             Task { @MainActor [self] in
                 self.isLoading = false
                 if let error {
-                    self.errorMessage = adUnavailableMessage
+                    self.errorMessage = rewardedAdUnavailableMessage
                     logError(error, domain: "rewarded_interstitial_load", message: "リワードインタースティシャル広告ロード失敗")
                     Crashlytics.crashlytics().record(error: error)
                     self.onAdFailedToLoad?(error)
@@ -124,7 +124,7 @@ final class RewardedInterstitialAdLoader: NSObject, ObservableObject, FullScreen
     func ad(_ ad: FullScreenPresentingAd, didFailToPresentFullScreenContentWithError error: Error) {
         Task { @MainActor [weak self] in
             guard let self else { return }
-            self.errorMessage = adUnavailableMessage
+            self.errorMessage = rewardedAdUnavailableMessage
             self.isReady = false
             self.rewardedAd = nil
             logError(error, domain: "rewarded_interstitial_present", message: "リワードインタースティシャル広告表示失敗")
@@ -148,7 +148,7 @@ struct HeaderBannerView: View {
     /// 1バナーにつき1リクエストに保ち、無効トラフィックを避ける
     @State private var reloadToken = UUID()
 
-    /// 広告取得失敗後の表示と自動再試行を管理する状態
+    /// アプリ復帰時に再取得が必要かを記録する
     @State private var didFailToLoad = false
 
     var body: some View {
@@ -194,36 +194,24 @@ struct HeaderBannerView: View {
     }
 
     private var bannerBody: some View {
-        ZStack {
-            AdMobBannerRepresentable(
-                adUnitID: ADMOB_BANNER_UnitID,
-                size: CGSize(width: 320, height: 50),
-                onReceiveAd: {
-                    // 広告を取得できたら再試行表示を消す
-                    didFailToLoad = false
-                },
-                onFailToReceiveAd: { error in
-                    // 帯は残したまま再試行できる状態へ切り替える
-                    didFailToLoad = true
-                    logError(error, domain: "banner_ad_load", message: "ヘッダーバナー広告ロード失敗")
-                    Crashlytics.crashlytics().record(error: error)
-                },
-                reloadToken: reloadToken
-            )
-            // トークン更新時にバナー本体を作り直して再取得する
-            .id(reloadToken)
-
-            if didFailToLoad {
-                // 操作を要求せず、次のフォアグラウンド復帰時に自動再試行する
-                Text(adUnavailableMessage)
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
-        }
-        // 広告と再試行表示の領域を一致させる
+        AdMobBannerRepresentable(
+            adUnitID: ADMOB_BANNER_UnitID,
+            size: CGSize(width: 320, height: 50),
+            onReceiveAd: {
+                // 取得できたら復帰時の再試行を止める
+                didFailToLoad = false
+            },
+            onFailToReceiveAd: { error in
+                // 帯は残したまま再試行できる状態へ切り替える
+                didFailToLoad = true
+                logError(error, domain: "banner_ad_load", message: "ヘッダーバナー広告ロード失敗")
+                Crashlytics.crashlytics().record(error: error)
+            },
+            reloadToken: reloadToken
+        )
+        // トークン更新時にバナー本体を作り直して再取得する
+        .id(reloadToken)
+        // 取得失敗時も案内文を出さず、広告枠の高さを固定して一覧の位置を保つ
         .frame(width: 320, height: 50)
         .frame(maxWidth: .infinity)
         // 下の操作ボタンとの間に誤タップ防止の余白を確保する

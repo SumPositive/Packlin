@@ -21178,6 +21178,59 @@
         }
       }
     },
+    "pdf.preview.failed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die PDF-Vorschau konnte nicht erstellt werden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t create the PDF preview."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo crear la vista previa del PDF."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de créer l’aperçu du PDF."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile creare l’anteprima del PDF."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDFプレビューを作成できませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF 미리보기를 만들 수 없습니다"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法建立 PDF 預覽"
+          }
+        }
+      }
+    },
     "pdf.preview.notice" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -21227,6 +21280,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "可免費預覽，分享和列印需使用進階版"
+          }
+        }
+      }
+    },
+    "pdf.preview.retry" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erneut versuchen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try Again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reintentar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réessayer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riprova"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再試行"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 시도"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再試一次"
           }
         }
       }
@@ -21714,53 +21820,54 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Finde anhand von Namen, Notizen oder Tags heraus, in welchen Packs ein Gegenstand ist."
+            "value" : "Suche nach „Ladegerät“, um zu sehen, in welchen Packs es steht. Durchsucht werden Namen, Notizen und Tags der Gegenstände."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Search by item name, note or tag to find which packs contain an item."
+            "value" : "Search for “charger” to see which trips you packed it for. Search covers item names, notes and tags."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Busca por nombre, nota o etiqueta para ver en qué packs está un artículo."
+            "value" : "Busca «cargador» para ver en qué packs está. La búsqueda incluye nombres, notas y etiquetas de los artículos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recherchez un article par nom, note ou étiquette pour voir dans quels packs il se trouve."
+            "value" : "Recherchez « chargeur » pour savoir dans quels packs il figure. La recherche porte sur les noms, les notes et les tags des éléments."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cerca per nome, nota o tag per scoprire in quali pack si trova un articolo."
+            "value" : "Cerca «caricatore» per scoprire in quali pack si trova. La ricerca include nomi, note e tag degli elementi."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アイテム名・メモ・タグで検索し、どのパックに入っているか確認できます"
+            "value" : "「充電器」で検索すると、旅行や出張など、どのパックに入っているか分かります。アイテム名・メモ・タグが検索対象です"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "아이템 이름, 메모, 태그로 검색해 어떤 팩에 들어 있는지 확인할 수 있습니다."
+            "value" : "‘충전기’를 검색하면 어떤 팩에 들어 있는지 확인할 수 있습니다. 항목 이름, 메모, 태그를 검색합니다."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "依物品名稱、備註或標籤搜尋，查看物品在哪些行李包中。"
+            "value" : "搜尋「充電器」，就能知道哪些清單裡有充電器。搜尋範圍包括物品名稱、備註和標籤。"
           }
         }
       }
     },
+
     "plan.features.title" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -27223,6 +27330,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "物品名稱、備註或標籤"
+          }
+        }
+      }
+    },
+    "search.allPacks.premium" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Packs durchsuchen, Premium-Funktion"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search all packs, Premium feature"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar en todos los packs, función premium"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher dans tous les packs, fonctionnalité Premium"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerca in tutti i pack, funzione Premium"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全パック横断検索、プレミアム機能"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 팩 검색, 프리미엄 기능"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜尋所有清單，進階功能"
           }
         }
       }
