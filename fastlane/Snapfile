@@ -48,9 +48,7 @@ stop_after_first_error(true)
 concurrent_simulators(false)
 
 # --- テスト用クローンを作らせない ---
-# スキームのテストは並列実行が有効なので、そのままだと撮影のたびにシミュレータが複製される。
-# デバイス本体は USB、複製先（~/Library/Developer/XCTestDevices）は内蔵ディスクのため、
-# 毎回数GBの実コピーになり、容量不足で "Failed to clone device" になる。
+# 共有スキームと同様に、撮影時も端末の複製を避けて順に実行する
 xcargs("-parallel-testing-enabled NO")
 
 # --- シミュレータ起動失敗（Clone の launch-failed / RequestDenied）対策 ---
