@@ -92,7 +92,7 @@ struct SettingView: View {
                         }
 
                         SettingSection {
-                            // 全パックを書き出す（バックアップ）
+                            // 全パックをバックアップ
                             BackupExportView()
                             Divider()
                             // 保存パックを読み込む

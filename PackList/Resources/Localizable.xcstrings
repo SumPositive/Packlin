@@ -3060,49 +3060,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Datei auswählen"
+            "value" : "Backup auswählen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose a File"
+            "value" : "Choose a Backup"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elegir archivo"
+            "value" : "Elegir una copia"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choisir un fichier"
+            "value" : "Choisir une sauvegarde"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scegli un file"
+            "value" : "Scegli un backup"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "読み込むファイルを選ぶ"
+            "value" : "復元するファイルを選ぶ"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "파일 선택"
+            "value" : "복원할 파일 선택"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "選擇檔案"
+            "value" : "選擇要還原的檔案"
           }
         }
       }
@@ -3330,49 +3330,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Importieren"
+            "value" : "Wiederherstellen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Import"
+            "value" : "Restore"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Importar"
+            "value" : "Restaurar"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Importer"
+            "value" : "Restaurer"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Importa"
+            "value" : "Ripristina"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "読み込む"
+            "value" : "復元する"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "가져오기"
+            "value" : "복원"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "匯入"
+            "value" : "還原"
           }
         }
       }
@@ -3384,49 +3384,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Datei importieren?"
+            "value" : "Aus dieser Datei wiederherstellen?"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Import this file?"
+            "value" : "Restore from this file?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Importar este archivo?"
+            "value" : "¿Restaurar desde este archivo?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Importer ce fichier ?"
+            "value" : "Restaurer depuis ce fichier ?"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Importare questo file?"
+            "value" : "Ripristinare da questo file?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このファイルを読み込みますか？"
+            "value" : "このファイルから復元しますか？"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 파일을 가져올까요?"
+            "value" : "이 파일에서 복원할까요?"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "要匯入這個檔案嗎？"
+            "value" : "要從這個檔案還原嗎？"
           }
         }
       }
@@ -3546,49 +3546,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Backup importieren"
+            "value" : "Aus Backup wiederherstellen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Import Backup"
+            "value" : "Restore from Backup"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Importar copia"
+            "value" : "Restaurar desde una copia"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Importer une sauvegarde"
+            "value" : "Restaurer depuis une sauvegarde"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Importa backup"
+            "value" : "Ripristina da backup"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "バックアップを読み込む"
+            "value" : "バックアップから復元"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "백업 가져오기"
+            "value" : "백업에서 복원"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "匯入備份"
+            "value" : "從備份還原"
           }
         }
       }
@@ -9055,49 +9055,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle Packs exportieren (Backup)"
+            "value" : "Alle Packs sichern"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Export all packs (backup)"
+            "value" : "Back Up All Packs"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exportar todos los packs (copia)"
+            "value" : "Hacer copia de todos los packs"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exporter tous les packs (sauvegarde)"
+            "value" : "Sauvegarder tous les packs"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esporta tutti i pack (backup)"
+            "value" : "Esegui il backup di tutti i pack"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "全パックを書き出す（バックアップ）"
+            "value" : "全パックをバックアップ"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "모든 팩 내보내기(백업)"
+            "value" : "모든 팩 백업"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "匯出所有行李包（備份）"
+            "value" : "備份所有行李包"
           }
         }
       }
@@ -9164,49 +9164,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Export läuft..."
+            "value" : "Backup läuft..."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exporting..."
+            "value" : "Backing up..."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exportando..."
+            "value" : "Haciendo copia..."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exportation..."
+            "value" : "Sauvegarde..."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esportazione..."
+            "value" : "Backup in corso..."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "書き出し中..."
+            "value" : "バックアップ中..."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "내보내는 중..."
+            "value" : "백업 중..."
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "匯出中..."
+            "value" : "備份中..."
           }
         }
       }
@@ -9247,7 +9247,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "バックアップは設定から読み込んでください"
+            "value" : "バックアップは設定から復元してください"
           }
         },
         "ko" : {
@@ -9259,7 +9259,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請在設定中回復備份。"
+            "value" : "請在設定中還原備份。"
           }
         }
       }
@@ -13124,49 +13124,49 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tippe auf „Alle Packs exportieren (Backup)“, um in der App zu sichern. Mit „In einen Ordner exportieren“ kannst du das Backup auch anderswo ablegen"
+            "value" : "Tippe auf „Alle Packs sichern“, um in der App zu sichern. Mit „In einen Ordner exportieren“ kannst du das Backup auch anderswo ablegen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap “Export all packs (backup)” to save inside the app. Choose “Export to a Folder” to keep a copy elsewhere too"
+            "value" : "Tap “Back Up All Packs” to save inside the app. Choose “Export to a Folder” to keep a copy elsewhere too"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toca «Exportar todos los packs (copia)» para guardar dentro de la app. Con «Exportar a una carpeta» también puedes guardarla en otro lugar"
+            "value" : "Toca «Hacer copia de todos los packs» para guardar dentro de la app. Con «Exportar a una carpeta» también puedes guardarla en otro lugar"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touchez « Exporter tous les packs (sauvegarde) » pour enregistrer dans l’app. « Exporter vers un dossier » permet d’en garder une copie ailleurs"
+            "value" : "Touchez « Sauvegarder tous les packs » pour enregistrer dans l’app. « Exporter vers un dossier » permet d’en garder une copie ailleurs"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tocca «Esporta tutti i pack (backup)» per salvare nell’app. Con «Esporta in una cartella» puoi conservarne una copia altrove"
+            "value" : "Tocca «Esegui il backup di tutti i pack» per salvare nell’app. Con «Esporta in una cartella» puoi conservarne una copia altrove"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「全パックを書き出す（バックアップ）」でアプリ内に保存します。「フォルダを指定して書き出す」を選ぶと、別の場所にも保存できます"
+            "value" : "「全パックをバックアップ」でアプリ内に保存します。「フォルダを指定して書き出す」を選ぶと、別の場所にも保存できます"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "‘모든 팩 내보내기(백업)’를 누르면 앱 안에 저장됩니다. ‘폴더를 지정해 내보내기’를 선택하면 다른 곳에도 저장할 수 있습니다"
+            "value" : "‘모든 팩 백업’을 누르면 앱 안에 저장됩니다. ‘폴더를 지정해 내보내기’를 선택하면 다른 곳에도 저장할 수 있습니다"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "點一下「匯出所有行李包（備份）」即可儲存在 App 內。選擇「匯出到指定資料夾」可另存到其他位置"
+            "value" : "點一下「備份所有行李包」即可儲存在 App 內。選擇「匯出到指定資料夾」可另存到其他位置"
           }
         }
       }

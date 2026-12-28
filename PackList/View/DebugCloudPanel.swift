@@ -172,7 +172,7 @@ struct DebugCloudPanel: View {
             ], systemImage: "exclamationmark.triangle"),
             HelpTextSection(title: "バックアップのすすめ", paragraphs: [
                 "iCloud同期では、うっかり消したパックは他の端末からも消えます",
-                "大きく変更する前や定期的に、「設定」→「全パックを書き出す（バックアップ）」でファイルに保存しておくと安心です"
+                "大きく変更する前や定期的に、「設定」→「全パックをバックアップ」で保存しておくと安心です"
             ], systemImage: "externaldrive")
         ]), isPushed: true)
     }
