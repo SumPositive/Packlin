@@ -291,6 +291,8 @@ enum AppStorageKey {
     static let dialStyle = "packlin.dialStyle"
     // ダイアル感度の詳細設定
     static let dialTuning = "packlin.dialTuning"
+    // バックアップの別の保存先 ExternalBackupFolder.Selection（この端末でだけ使える）
+    static let externalBackupFolder = "backup.externalFolder"
     // 作者ニックネーム（公開されます）。空文字は「匿名」を意味する
     static let authorNickname = "publish.authorNickname"
     // 作者ニックネームを一度でも明示確定したか（空のまま公開を選んだ場合も true）

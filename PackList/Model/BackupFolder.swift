@@ -6,6 +6,8 @@ import Foundation
 enum BackupFolder {
     /// 単体パックの共有（.packlin）と分け、中身が分かる標準の拡張子にする
     static let fileExtension = "json"
+    /// 外に書き出しても何のアプリのファイルか分かるよう、アプリ名で始める
+    static let namePrefix = "Packlin_"
 
     /// ファイルアプリや他のアプリからは見えない場所に置く
     /// 端末のバックアップ（iCloud・パソコン）には含まれる
@@ -16,6 +18,8 @@ enum BackupFolder {
     struct File: Identifiable, Equatable {
         let url: URL
         let modified: Date?
+        /// 別の保存先で、中身がまだ端末に届いていないか
+        var needsDownload = false
         var id: URL { url }
         var name: String { url.lastPathComponent }
     }
@@ -45,14 +49,13 @@ enum BackupFolder {
         return target
     }
 
-    /// 外に書き出しても何のアプリのファイルか分かるよう、アプリ名で始める
     /// 端末の言語・暦設定に左右されず、西暦の数字で付ける
     static func fileName(for date: Date) -> String {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.calendar = Calendar(identifier: .gregorian)
         formatter.dateFormat = "yyyyMMdd_HHmmss"
-        return "Packlin_\(formatter.string(from: date))"
+        return "\(namePrefix)\(formatter.string(from: date))"
     }
 
     // DB本体と付属ファイルを同じ名前で退避し、既存の退避版を残す
