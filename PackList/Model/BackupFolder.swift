@@ -49,6 +49,18 @@ enum BackupFolder {
         return target
     }
 
+    /// アプリ内に残す個数
+    static let maxCount = 5
+
+    /// 新しい順に maxCount 個だけ残し、古いものを削除する
+    /// 端末の時計が戻っていても、保存したばかりの latest は必ず残す
+    static func removeOldFiles(keeping latest: URL, in folder: URL = url) throws {
+        let others = try files(in: folder).filter { $0.name != latest.lastPathComponent }
+        for file in others.dropFirst(maxCount - 1) {
+            try FileManager.default.removeItem(at: file.url)
+        }
+    }
+
     /// 端末の言語・暦設定に左右されず、西暦の数字で付ける
     static func fileName(for date: Date) -> String {
         let formatter = DateFormatter()

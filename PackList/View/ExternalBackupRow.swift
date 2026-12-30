@@ -5,9 +5,7 @@ import UniformTypeIdentifiers
 
 struct ExternalBackupRow: View {
     @AppStorage(AppStorageKey.externalBackupFolder) private var stored: Data?
-    @AppStorage(AppStorageKey.fontScale) private var fontScale: FontScale = .default
     @State private var showsPicker = false
-    @State private var showsHelp = false
     @State private var errorMessage: String?
 
     private var selection: ExternalBackupFolder.Selection? { .init(stored: stored) }
@@ -19,12 +17,11 @@ struct ExternalBackupRow: View {
             Text("backup.external")
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-            HelpQuestionButton(accessibilityLabel: "backup.external") { showsHelp = true }
+            ScreenHelpButton(page: .externalBackup, isInline: true)
             control
                 .buttonStyle(.borderless)
         }
         .font(.subheadline)
-        .helpTextSheet(isPresented: $showsHelp, text: "backup.external.help", fontScale: fontScale)
         .fileImporter(isPresented: $showsPicker, allowedContentTypes: [.folder]) { result in
             do {
                 stored = try ExternalBackupFolder.select(try result.get()).stored

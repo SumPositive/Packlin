@@ -3587,55 +3587,320 @@
         }
       }
     },
-    "backup.external.help" : {
+    "backup.external.help.delete" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bei jedem „Alle Packs sichern“ wird dieselbe Datei auch im gewählten Ordner gespeichert\n\nDu kannst jeden Ort wählen, der in der App „Dateien“ angezeigt wird, zum Beispiel iCloud Drive oder ein USB-Laufwerk\n\nSo kannst du deine Packs auch nach einem Gerätewechsel oder dem Löschen der App wiederherstellen\n\nWenn das Speichern dort fehlschlägt, bleibt das Backup in der App erhalten\n\nDort gespeicherte Dateien werden nicht automatisch gelöscht. Entferne nicht mehr benötigte in der App „Dateien“"
+            "value" : "Dort gespeicherte Dateien werden nicht automatisch gelöscht. Entferne nicht mehr benötigte in der App „Dateien“"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Each time you use “Back Up All Packs”, the same file is also saved to the folder you choose\n\nYou can choose any location shown in the Files app, such as iCloud Drive or a USB drive\n\nThis lets you restore your packs even after changing devices or deleting the app\n\nIf saving there fails, the backup in the app is still kept\n\nFiles saved there are not deleted automatically. Remove the ones you don’t need in the Files app"
+            "value" : "Files saved there are not deleted automatically. Remove the ones you don’t need in the Files app"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cada vez que usas «Hacer copia de todos los packs», el mismo archivo también se guarda en la carpeta que elijas\n\nPuedes elegir cualquier ubicación que aparezca en la app Archivos, como iCloud Drive o una unidad USB\n\nAsí podrás restaurar tus packs aunque cambies de dispositivo o elimines la app\n\nSi no se puede guardar allí, la copia de la app se conserva\n\nLos archivos guardados allí no se eliminan automáticamente. Borra los que no necesites en la app Archivos"
+            "value" : "Los archivos guardados allí no se eliminan automáticamente. Borra los que no necesites en la app Archivos"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "À chaque « Sauvegarder tous les packs », le même fichier est aussi enregistré dans le dossier choisi\n\nVous pouvez choisir tout emplacement affiché dans l’app Fichiers, comme iCloud Drive ou une clé USB\n\nVous pourrez ainsi restaurer vos packs même après avoir changé d’appareil ou supprimé l’app\n\nSi l’enregistrement échoue, la sauvegarde dans l’app est conservée\n\nLes fichiers enregistrés à cet endroit ne sont pas supprimés automatiquement. Supprimez ceux qui sont inutiles dans l’app Fichiers"
+            "value" : "Les fichiers enregistrés à cet endroit ne sont pas supprimés automatiquement. Supprimez ceux qui sont inutiles dans l’app Fichiers"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ogni volta che usi «Esegui il backup di tutti i pack», lo stesso file viene salvato anche nella cartella scelta\n\nPuoi scegliere qualsiasi posizione visibile nell’app File, come iCloud Drive o un’unità USB\n\nCosì puoi ripristinare i pack anche dopo aver cambiato dispositivo o eliminato l’app\n\nSe il salvataggio non riesce, il backup nell’app resta disponibile\n\nI file salvati lì non vengono eliminati automaticamente. Elimina quelli che non servono nell’app File"
+            "value" : "I file salvati lì non vengono eliminati automaticamente. Elimina quelli che non servono nell’app File"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「全パックをバックアップ」のたびに、選んだフォルダにも同じファイルを保存します\n\niCloud Drive や USB ドライブなど、ファイルアプリに表示される場所から選べます\n\n機種変更やアプリの削除のあとも、そのファイルから復元できます\n\n別の保存先に保存できなかったときも、アプリ内のバックアップは残ります\n\n別の保存先に保存したファイルは自動では消えません。不要なものはファイルアプリで削除してください"
+            "value" : "別の保存先に保存したファイルは自動では消えません。不要なものはファイルアプリで削除してください"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "‘모든 팩 백업’을 할 때마다 선택한 폴더에도 같은 파일을 저장합니다\n\niCloud Drive나 USB 드라이브 등 파일 앱에 표시되는 위치에서 고를 수 있습니다\n\n기기를 바꾸거나 앱을 삭제한 뒤에도 그 파일에서 복원할 수 있습니다\n\n다른 저장 위치에 저장하지 못해도 앱 안의 백업은 남습니다\n\n다른 저장 위치에 저장한 파일은 자동으로 지워지지 않습니다. 필요 없는 파일은 파일 앱에서 삭제하세요"
+            "value" : "다른 저장 위치에 저장한 파일은 자동으로 지워지지 않습니다. 필요 없는 파일은 파일 앱에서 삭제하세요"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每次「備份所有行李包」時，也會將相同的檔案儲存到所選的資料夾\n\n可選擇「檔案」App 中顯示的位置，例如 iCloud Drive 或 USB 隨身碟\n\n更換裝置或刪除 App 後，仍可從該檔案還原\n\n即使無法儲存到其他儲存位置，App 內的備份仍會保留\n\n儲存到其他儲存位置的檔案不會自動刪除。不需要的檔案請在「檔案」App 中刪除"
+            "value" : "儲存到其他儲存位置的檔案不會自動刪除。不需要的檔案請在「檔案」App 中刪除"
+          }
+        }
+      }
+    },
+    "backup.external.help.failed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn das Speichern fehlschlägt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If Saving Fails"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si no se puede guardar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En cas d’échec de l’enregistrement"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se il salvataggio non riesce"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存できなかったとき"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장하지 못했을 때"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法儲存時"
+          }
+        }
+      }
+    },
+    "backup.external.help.kept" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn das Speichern dort fehlschlägt, bleibt das Backup in der App erhalten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If saving there fails, the backup in the app is still kept"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si no se puede guardar allí, la copia de la app se conserva"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si l’enregistrement échoue, la sauvegarde dans l’app est conservée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se il salvataggio non riesce, il backup nell’app resta disponibile"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "別の保存先に保存できなかったときも、アプリ内のバックアップは残ります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 저장 위치에 저장하지 못해도 앱 안의 백업은 남습니다"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "即使無法儲存到其他儲存位置，App 內的備份仍會保留"
+          }
+        }
+      }
+    },
+    "backup.external.help.places" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kannst jeden Ort wählen, der in der App „Dateien“ angezeigt wird, zum Beispiel iCloud Drive oder ein USB-Laufwerk"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can choose any location shown in the Files app, such as iCloud Drive or a USB drive"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes elegir cualquier ubicación que aparezca en la app Archivos, como iCloud Drive o una unidad USB"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous pouvez choisir tout emplacement affiché dans l’app Fichiers, comme iCloud Drive ou une clé USB"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puoi scegliere qualsiasi posizione visibile nell’app File, come iCloud Drive o un’unità USB"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud Drive や USB ドライブなど、ファイルアプリに表示される場所から選べます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud Drive나 USB 드라이브 등 파일 앱에 표시되는 위치에서 고를 수 있습니다"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可選擇「檔案」App 中顯示的位置，例如 iCloud Drive 或 USB 隨身碟"
+          }
+        }
+      }
+    },
+    "backup.external.help.restore" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So kannst du deine Packs auch nach einem Gerätewechsel oder dem Löschen der App wiederherstellen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This lets you restore your packs even after changing devices or deleting the app"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Así podrás restaurar tus packs aunque cambies de dispositivo o elimines la app"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous pourrez ainsi restaurer vos packs même après avoir changé d’appareil ou supprimé l’app"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Così puoi ripristinare i pack anche dopo aver cambiato dispositivo o eliminato l’app"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "機種変更やアプリの削除のあとも、そのファイルから復元できます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기기를 바꾸거나 앱을 삭제한 뒤에도 그 파일에서 복원할 수 있습니다"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更換裝置或刪除 App 後，仍可從該檔案還原"
+          }
+        }
+      }
+    },
+    "backup.external.help.save" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei jedem „Alle Packs sichern“ wird dieselbe Datei auch im gewählten Ordner gespeichert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each time you use “Back Up All Packs”, the same file is also saved to the folder you choose"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada vez que usas «Hacer copia de todos los packs», el mismo archivo también se guarda en la carpeta que elijas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À chaque « Sauvegarder tous les packs », le même fichier est aussi enregistré dans le dossier choisi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni volta che usi «Esegui il backup di tutti i pack», lo stesso file viene salvato anche nella cartella scelta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「全パックをバックアップ」のたびに、選んだフォルダにも同じファイルを保存します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘모든 팩 백업’을 할 때마다 선택한 폴더에도 같은 파일을 저장합니다"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每次「備份所有行李包」時，也會將相同的檔案儲存到所選的資料夾"
           }
         }
       }
@@ -3905,108 +4170,797 @@
         }
       }
     },
-    "backup.help.export" : {
+    "backup.help.export.delete" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Speichert alle Packs als JSON-Datei in der App\n\nAndere Apps sehen die Datei nicht. Beim Wiederherstellen kannst du sie aus einer Liste wählen\n\nBeim Löschen der App werden auch ihre Backups gelöscht. Kopiere sie vor einem Gerätewechsel mit „An anderen Ort kopieren“ auch außerhalb der App\n\nWähle einmal unter „Zusätzlich speichern in“ einen Ordner, und jedes Backup wird auch dort gespeichert\n\nEinstellungen wie Darstellung und Schriftgröße sind nicht enthalten"
+            "value" : "Beim Löschen der App werden auch die Backups gelöscht. Sichere sie für einen Gerätewechsel oder Defekt mit „An anderen Ort kopieren“ auch außerhalb der App"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saves all packs as a JSON file inside the app\n\nOther apps can’t see the file, and you can pick it from a list when restoring\n\nDeleting the app also deletes its backups. Before changing devices or deleting the app, use “Copy to Another Location” to keep a copy outside the app\n\nChoose a folder once in “Also Save To” and every backup is saved there too\n\nSettings such as appearance and text size are not included"
+            "value" : "Deleting the app also deletes its backups. In case you change devices or your device fails, use “Copy to Another Location” to keep a copy outside the app too"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Guarda todos los packs en un archivo JSON dentro de la app\n\nOtras apps no pueden ver el archivo y, al restaurar, puedes elegirlo de una lista\n\nAl eliminar la app también se eliminan sus copias. Antes de cambiar de dispositivo o eliminar la app, usa «Copiar a otra ubicación» para guardar una fuera de la app\n\nElige una vez una carpeta en «Guardar también en» y cada copia se guardará también allí\n\nNo se incluyen ajustes como la apariencia o el tamaño del texto"
+            "value" : "Al eliminar la app también se eliminan sus copias. Por si cambias de dispositivo o se avería, usa «Copiar a otra ubicación» para guardar una también fuera de la app"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enregistre tous les packs dans un fichier JSON à l’intérieur de l’app\n\nLes autres apps ne voient pas ce fichier, et vous pouvez le choisir dans une liste lors de la restauration\n\nSupprimer l’app supprime aussi ses sauvegardes. Avant de changer d’appareil ou de supprimer l’app, utilisez « Copier vers un autre emplacement » pour en garder une hors de l’app\n\nChoisissez une fois un dossier dans « Enregistrer aussi dans » : chaque sauvegarde y sera aussi enregistrée\n\nLes réglages comme l’apparence ou la taille du texte ne sont pas inclus"
+            "value" : "Supprimer l’app supprime aussi ses sauvegardes. En prévision d’un changement d’appareil ou d’une panne, utilisez « Copier vers un autre emplacement » pour en garder une aussi hors de l’app"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salva tutti i pack in un file JSON all’interno dell’app\n\nLe altre app non vedono il file e, al ripristino, puoi sceglierlo da un elenco\n\nEliminando l’app si eliminano anche i suoi backup. Prima di cambiare dispositivo o eliminare l’app, usa «Copia in un’altra posizione» per conservarne uno fuori dall’app\n\nScegli una volta una cartella in «Salva anche in» e ogni backup verrà salvato anche lì\n\nImpostazioni come aspetto e dimensione del testo non sono incluse"
+            "value" : "Eliminando l’app si eliminano anche i backup. In caso di cambio o guasto del dispositivo, usa «Copia in un’altra posizione» per conservarne uno anche fuori dall’app"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "すべてのパックを JSON ファイルにして、アプリ内に保存します\n\n保存したファイルは他のアプリからは見えず、復元するときに一覧から選べます\n\nアプリを削除するとバックアップも消えます。機種変更やアプリの削除に備えるときは、「別の場所にコピーする」でアプリの外にも保存してください\n\n別の保存先を一度選んでおくと、バックアップのたびにそこにも保存します\n\n外観や文字サイズなどの設定は含みません"
+            "value" : "アプリを削除するとバックアップも消えます。機種変更や故障にも備えて「別の場所にコピーする」でアプリの外にも保存してください"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "모든 팩을 JSON 파일로 만들어 앱 안에 저장합니다\n\n저장한 파일은 다른 앱에서 보이지 않으며, 복원할 때 목록에서 고를 수 있습니다\n\n앱을 삭제하면 백업도 지워집니다. 기기 변경이나 앱 삭제에 대비할 때는 ‘다른 위치에 복사’로 앱 밖에도 저장하세요\n\n다른 저장 위치를 한 번 선택해 두면 백업할 때마다 그곳에도 저장합니다\n\n화면 모드나 글자 크기 등의 설정은 포함하지 않습니다"
+            "value" : "앱을 삭제하면 백업도 지워집니다. 기기 변경이나 고장에도 대비해 ‘다른 위치에 복사’로 앱 밖에도 저장하세요"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "將所有行李包製成 JSON 檔案，儲存在 App 內\n\n其他 App 看不到儲存的檔案，還原時可從列表選擇\n\n刪除 App 時備份也會一併刪除。更換裝置或刪除 App 前，請用「複製到其他位置」另存到 App 外\n\n只要選擇一次其他儲存位置，每次備份都會同時儲存到該處\n\n不包含外觀、文字大小等設定"
+            "value" : "刪除 App 時備份也會一併刪除。為防更換裝置或故障，請用「複製到其他位置」另存到 App 外"
           }
         }
       }
     },
-    "backup.help.import" : {
+    "backup.help.export.excluded" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wähle ein in der App gespeichertes Backup aus der Liste, um es wiederherzustellen\n\nDie gesicherten Packs werden auf den Stand des Backups zurückgesetzt\n\nDanach hinzugefügte Packs bleiben unverändert\n\nHast du einen zusätzlichen Ordner gewählt, werden auch Dateien angezeigt, die nur dort liegen\n\nDateien außerhalb der App und geteilte Packs wählst du über „Aus anderem Ort wählen“\n\nÜber die Taste rechts kannst du ältere Backups löschen"
+            "value" : "Nicht enthalten"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose a backup saved in the app from the list to restore it\n\nPacks in the backup are restored to how they were when it was made\n\nPacks you added later are not changed\n\nIf you’ve chosen an extra folder, files that are only there are listed too\n\nUse “Choose from Another Location” for files outside the app or packs shared with you\n\nUse the button at the right to delete older backups"
+            "value" : "Not Included"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elige de la lista una copia guardada en la app para restaurarla\n\nLos packs de la copia vuelven a estar como cuando se hizo\n\nLos packs añadidos después no cambian\n\nSi has elegido otra carpeta, también aparecen los archivos que solo están allí\n\nUsa «Elegir de otra ubicación» para archivos fuera de la app o packs compartidos contigo\n\nCon el botón de la derecha puedes eliminar copias antiguas"
+            "value" : "No incluido"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choisissez dans la liste une sauvegarde enregistrée dans l’app pour la restaurer\n\nLes packs de la sauvegarde retrouvent leur contenu du moment où elle a été faite\n\nLes packs ajoutés ensuite ne changent pas\n\nSi vous avez choisi un autre dossier, les fichiers présents uniquement dans ce dossier apparaissent aussi\n\nUtilisez « Choisir depuis un autre emplacement » pour les fichiers hors de l’app ou les packs partagés avec vous\n\nLe bouton à droite permet de supprimer les anciennes sauvegardes"
+            "value" : "Non inclus"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scegli dall’elenco un backup salvato nell’app per ripristinarlo\n\nI pack del backup tornano com’erano quando è stato creato\n\nI pack aggiunti in seguito non cambiano\n\nSe hai scelto un’altra cartella, compaiono anche i file presenti solo lì\n\nUsa «Scegli da un’altra posizione» per i file fuori dall’app o i pack condivisi con te\n\nCon il pulsante a destra puoi eliminare i backup più vecchi"
+            "value" : "Non incluso"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アプリ内に保存したバックアップを一覧から選んで復元します\n\nバックアップしたパックを、そのときの内容に戻します\n\nバックアップの後に追加したパックは変わりません\n\n別の保存先を選んでいるときは、そこにだけあるファイルも一覧に出ます\n\nアプリの外にコピーしたファイルや、共有で受け取ったパックは「ほかの場所から選ぶ」で選べます\n\n一覧の右のボタンから、古いバックアップを削除できます"
+            "value" : "含まれないもの"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "앱 안에 저장한 백업을 목록에서 골라 복원합니다\n\n백업한 팩을 백업 당시의 내용으로 되돌립니다\n\n백업한 뒤에 추가한 팩은 바뀌지 않습니다\n\n다른 저장 위치를 선택했다면 그곳에만 있는 파일도 목록에 표시됩니다\n\n앱 밖에 복사한 파일이나 공유받은 팩은 ‘다른 위치에서 선택’으로 고를 수 있습니다\n\n목록 오른쪽 버튼으로 오래된 백업을 삭제할 수 있습니다"
+            "value" : "포함되지 않는 항목"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "從列表選擇儲存在 App 內的備份進行還原\n\n將已備份的行李包還原成備份當時的內容\n\n備份之後新增的行李包不會變更\n\n已選擇其他儲存位置時，也會列出僅存在該處的檔案\n\n複製到 App 外的檔案，或他人分享的行李包，可用「從其他位置選擇」選擇\n\n可用列表右側的按鈕刪除較舊的備份"
+            "value" : "不包含的項目"
+          }
+        }
+      }
+    },
+    "backup.help.export.external" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn du unter „Zusätzlich speichern in“ einen Ordner festlegst, wird jedes Backup auch dort gespeichert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set a folder in “Also Save To” and every backup is saved there too"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si indicas una carpeta en «Guardar también en», cada copia se guardará también allí"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si vous indiquez un dossier dans « Enregistrer aussi dans », chaque sauvegarde y sera aussi enregistrée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se imposti una cartella in «Salva anche in», ogni backup verrà salvato anche lì"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「別の保存先」を指定すればバックアップのたびにそこにも保存します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘다른 저장 위치’를 지정하면 백업할 때마다 그곳에도 저장합니다"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "指定「其他儲存位置」後，每次備份都會同時儲存到該處"
+          }
+        }
+      }
+    },
+    "backup.help.export.limit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In der App bleiben die 5 neuesten Backups erhalten. Ältere werden automatisch gelöscht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app keeps the 5 most recent backups. Older ones are deleted automatically"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La app conserva las 5 copias más recientes. Las más antiguas se eliminan automáticamente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app conserve les 5 sauvegardes les plus récentes. Les plus anciennes sont supprimées automatiquement"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app conserva i 5 backup più recenti. Quelli più vecchi vengono eliminati automaticamente"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリ内には新しい5個まで残し、古いものは自動で削除します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱 안에는 최근 5개까지만 남기고, 오래된 백업은 자동으로 삭제합니다"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App 內最多保留最新的 5 個備份，較舊的會自動刪除"
+          }
+        }
+      }
+    },
+    "backup.help.export.list" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In der App gespeicherte Dateien werden unter „Aus Backup wiederherstellen“ aufgelistet. Von außen sind sie nicht sichtbar"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Files saved in the app are listed in “Restore from Backup”. They can’t be seen from outside the app"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los archivos guardados en la app aparecen en «Restaurar desde una copia». No se ven desde fuera de la app"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les fichiers enregistrés dans l’app apparaissent dans « Restaurer depuis une sauvegarde ». Ils ne sont pas visibles hors de l’app"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I file salvati nell’app sono elencati in «Ripristina da backup». Non sono visibili dall’esterno"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリ内に保存したファイルは「バックアップから復元」で一覧表示します。外部からは見えません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱 안에 저장한 파일은 ‘백업에서 복원’에 목록으로 표시됩니다. 외부에서는 보이지 않습니다"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "儲存在 App 內的檔案會列在「從備份還原」中，從外部無法看到"
+          }
+        }
+      }
+    },
+    "backup.help.export.save" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schreibt alle Packs in eine Datei und speichert sie"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Writes all packs to a file and saves it"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guarda todos los packs en un archivo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistre tous les packs dans un fichier"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salva tutti i pack in un file"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべてのパックをファイルに書き出して保存します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 팩을 파일로 내보내 저장합니다"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將所有行李包匯出成檔案並儲存"
+          }
+        }
+      }
+    },
+    "backup.help.export.settings" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellungen sind im Backup nicht enthalten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings are not included in the backup"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La copia no incluye los ajustes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sauvegarde n’inclut pas les réglages"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il backup non include le impostazioni"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バックアップには設定情報は含まれません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "백업에는 설정 정보가 포함되지 않습니다"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "備份不包含設定資訊"
+          }
+        }
+      }
+    },
+    "backup.help.import.choose" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle ein in der App gespeichertes Backup aus der Liste, um es wiederherzustellen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a backup saved in the app from the list to restore it"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige de la lista una copia guardada en la app para restaurarla"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez dans la liste une sauvegarde enregistrée dans l’app pour la restaurer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli dall’elenco un backup salvato nell’app per ripristinarlo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリ内に保存したバックアップを一覧から選んで復元します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱 안에 저장한 백업을 목록에서 골라 복원합니다"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從列表選擇儲存在 App 內的備份進行還原"
+          }
+        }
+      }
+    },
+    "backup.help.import.cleanup" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alte Backups löschen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Old Backups"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar copias antiguas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer les anciennes sauvegardes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminare i vecchi backup"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "古いバックアップを削除する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오래된 백업 삭제하기"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除舊備份"
+          }
+        }
+      }
+    },
+    "backup.help.import.delete" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Über die Taste rechts kannst du ältere Backups löschen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use the button at the right to delete older backups"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con el botón de la derecha puedes eliminar copias antiguas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le bouton à droite permet de supprimer les anciennes sauvegardes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con il pulsante a destra puoi eliminare i backup più vecchi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一覧の右のボタンから、古いバックアップを削除できます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "목록 오른쪽 버튼으로 오래된 백업을 삭제할 수 있습니다"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可用列表右側的按鈕刪除較舊的備份"
+          }
+        }
+      }
+    },
+    "backup.help.import.external" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hast du einen zusätzlichen Ordner gewählt, werden auch Dateien angezeigt, die nur dort liegen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you’ve chosen an extra folder, files that are only there are listed too"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si has elegido otra carpeta, también aparecen los archivos que solo están allí"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si vous avez choisi un autre dossier, les fichiers présents uniquement dans ce dossier apparaissent aussi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se hai scelto un’altra cartella, compaiono anche i file presenti solo lì"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "別の保存先を選んでいるときは、そこにだけあるファイルも一覧に出ます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 저장 위치를 선택했다면 그곳에만 있는 파일도 목록에 표시됩니다"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已選擇其他儲存位置時，也會列出僅存在該處的檔案"
+          }
+        }
+      }
+    },
+    "backup.help.import.later" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Danach hinzugefügte Packs bleiben unverändert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Packs you added later are not changed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los packs añadidos después no cambian"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les packs ajoutés ensuite ne changent pas"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I pack aggiunti in seguito non cambiano"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バックアップの後に追加したパックは変わりません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "백업한 뒤에 추가한 팩은 바뀌지 않습니다"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "備份之後新增的行李包不會變更"
+          }
+        }
+      }
+    },
+    "backup.help.import.other" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dateien außerhalb der App und geteilte Packs wählst du über „Aus anderem Ort wählen“"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use “Choose from Another Location” for files outside the app or packs shared with you"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa «Elegir de otra ubicación» para archivos fuera de la app o packs compartidos contigo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilisez « Choisir depuis un autre emplacement » pour les fichiers hors de l’app ou les packs partagés avec vous"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa «Scegli da un’altra posizione» per i file fuori dall’app o i pack condivisi con te"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリの外にコピーしたファイルや、共有で受け取ったパックは「ほかの場所から選ぶ」で選べます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱 밖에 복사한 파일이나 공유받은 팩은 ‘다른 위치에서 선택’으로 고를 수 있습니다"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "複製到 App 外的檔案，或他人分享的行李包，可用「從其他位置選擇」選擇"
+          }
+        }
+      }
+    },
+    "backup.help.import.restored" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die gesicherten Packs werden auf den Stand des Backups zurückgesetzt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Packs in the backup are restored to how they were when it was made"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los packs de la copia vuelven a estar como cuando se hizo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les packs de la sauvegarde retrouvent leur contenu du moment où elle a été faite"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I pack del backup tornano com’erano quando è stato creato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バックアップしたパックを、そのときの内容に戻します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "백업한 팩을 백업 당시의 내용으로 되돌립니다"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將已備份的行李包還原成備份當時的內容"
+          }
+        }
+      }
+    },
+    "backup.help.import.result" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Packs nach dem Wiederherstellen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Packs After Restoring"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Packs tras restaurar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Packs après la restauration"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pack dopo il ripristino"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "復元後のパック"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "복원 후의 팩"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "還原後的行李包"
           }
         }
       }
@@ -4331,6 +5285,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "App 內的備份"
+          }
+        }
+      }
+    },
+    "backup.list.note" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5 Dateien bleiben erhalten, die ältesten werden zuerst gelöscht. Dateien am zusätzlichen Speicherort werden nicht gelöscht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keeps 5 files and deletes the oldest first. Files in the other save location are not deleted"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se conservan 5 archivos y se eliminan primero los más antiguos. Los archivos de la otra ubicación no se eliminan"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5 fichiers sont conservés, les plus anciens sont supprimés en premier. Les fichiers de l’autre emplacement ne sont pas supprimés"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vengono conservati 5 file ed eliminati prima i più vecchi. I file nell’altra posizione non vengono eliminati"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5ファイルを残し古いものから消します。別の保存先にあるファイルは消しません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "파일 5개를 남기고 오래된 것부터 삭제합니다. 다른 저장 위치에 있는 파일은 삭제하지 않습니다"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保留 5 個檔案，從最舊的開始刪除。其他儲存位置的檔案不會刪除"
           }
         }
       }

@@ -11,6 +11,9 @@ enum ScreenHelpPage {
     case groupEdit(usesNewLayout: Bool)
     case tags
     case fontSize
+    case backup
+    case restore
+    case externalBackup
     case externalAI(editing: Bool, shortcut: PacklinAI?)
     case groups
     case items
@@ -31,6 +34,9 @@ enum ScreenHelpPage {
         case .groupEdit: "edit.group"
         case .tags: "tags"
         case .fontSize: "font.size"
+        case .backup: "export.all.packs.backup"
+        case .restore: "backup.import.open"
+        case .externalBackup: "backup.external"
         case .externalAI(let editing, _): editing ? "external.edit" : "external.create"
         }
     }
@@ -254,6 +260,12 @@ struct ScreenHelpSheet: View {
             tagTopics
         case .fontSize:
             fontSizeTopics
+        case .backup:
+            backupTopics
+        case .restore:
+            restoreTopics
+        case .externalBackup:
+            externalBackupTopics
         case .externalAI(_, let shortcut):
             externalTopics(shortcut: shortcut)
         case .items:
@@ -307,7 +319,7 @@ struct ScreenHelpSheet: View {
     // タグ式はグループ一覧を経由しない
     private var backLabel: LocalizedStringKey? {
         switch page {
-        case .sections, .packs, .combination, .comparison, .packEdit, .groupEdit, .tags, .fontSize, .externalAI: nil
+        case .sections, .packs, .combination, .comparison, .packEdit, .groupEdit, .tags, .fontSize, .backup, .restore, .externalBackup, .externalAI: nil
         case .groups, .browse(true, _): "back.packs"
         case .items, .browse(false, _): "back.groups"
         case .edit: "back.items"
@@ -419,6 +431,57 @@ struct ScreenHelpSheet: View {
         }
         topic("help.font.size.follow") {
             row("iphone", "help.font.size.auto")
+        }
+    }
+
+    // 保存される場所ごとにカードを分け、注意が必要な説明は三角のマークで示す
+    @ViewBuilder private var backupTopics: some View {
+        topic("guide.backup") {
+            row("square.and.arrow.down", "backup.help.export.save")
+            row("list.bullet", "backup.help.export.list")
+            row("5.circle", "backup.help.export.limit")
+        }
+        topic("backup.export") {
+            cautionRow("backup.help.export.delete")
+        }
+        topic("backup.external") {
+            row("folder", "backup.help.export.external")
+        }
+        topic("backup.help.export.excluded") {
+            cautionRow("backup.help.export.settings")
+        }
+    }
+
+    // ファイルの選び方、復元後の状態、不要なファイルの削除の順に説明する
+    @ViewBuilder private var restoreTopics: some View {
+        topic("backup.choose.title") {
+            row("list.bullet", "backup.help.import.choose")
+            row("externaldrive", "backup.help.import.external")
+            row("folder", "backup.help.import.other")
+        }
+        topic("backup.help.import.result") {
+            row("arrow.counterclockwise", "backup.help.import.restored")
+            row("case", "backup.help.import.later")
+        }
+        topic("backup.help.import.cleanup") {
+            row("trash", "backup.help.import.delete")
+        }
+    }
+
+    // フォルダを選ぶと何が起きるかを先に示し、復元と失敗時の扱いを続ける
+    @ViewBuilder private var externalBackupTopics: some View {
+        topic("backup.external.choose") {
+            row("square.and.arrow.down", "backup.external.help.save")
+            row("externaldrive", "backup.external.help.places")
+        }
+        topic("backup.import.open") {
+            row("arrow.counterclockwise", "backup.external.help.restore")
+        }
+        topic("backup.external.help.failed") {
+            row("iphone", "backup.external.help.kept")
+        }
+        topic("backup.help.import.cleanup") {
+            cautionRow("backup.external.help.delete")
         }
     }
 
@@ -545,7 +608,7 @@ struct ScreenHelpSheet: View {
     // 一覧で使うマークと説明を一対一で対応させる
     @ViewBuilder private var status: some View {
         switch page {
-        case .sections, .combination, .comparison, .packEdit, .groupEdit, .tags, .fontSize, .externalAI:
+        case .sections, .combination, .comparison, .packEdit, .groupEdit, .tags, .fontSize, .backup, .restore, .externalBackup, .externalAI:
             EmptyView()
         case .packs:
             topic("guide.pack.status") {
@@ -578,6 +641,15 @@ struct ScreenHelpSheet: View {
 
     private func row(_ symbol: String, _ text: LocalizedStringKey) -> some View {
         row(text) { Image(systemName: symbol).imageScale(.large) }
+    }
+
+    // 見落とすと困る説明は、オレンジの三角で操作の説明と区別する
+    private func cautionRow(_ text: LocalizedStringKey) -> some View {
+        row(text) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .imageScale(.large)
+                .foregroundStyle(.orange)
+        }
     }
 
     // 合成アイコンも同じ幅に揃え、長い説明は省略せず折り返す

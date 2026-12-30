@@ -93,11 +93,19 @@ struct SettingView: View {
 
                         SettingSection {
                             // 全パックをバックアップ
-                            HelpRow(title: "export.all.packs.backup", help: "backup.help.export") { BackupExportView() }
+                            HStack(spacing: 8) {
+                                BackupExportView()
+                                ScreenHelpButton(page: .backup, isInline: true)
+                                Spacer(minLength: 0)
+                            }
                             ExternalBackupRow()
                             Divider()
                             // 保存パックを読み込む
-                            HelpRow(title: "backup.import.open", help: "backup.help.import") { ShareView() }
+                            HStack(spacing: 8) {
+                                ShareView()
+                                ScreenHelpButton(page: .restore, isInline: true)
+                                Spacer(minLength: 0)
+                            }
                         }
 
                         SettingSection {
@@ -560,24 +568,6 @@ struct SettingView: View {
         }
     }
 
-    /// 操作のボタンのすぐ右に (?) を置き、説明をヘルプシートで開く
-    private struct HelpRow<Content: View>: View {
-        let title: LocalizedStringKey
-        let help: LocalizedStringKey
-        @ViewBuilder let content: Content
-        @State private var showsHelp = false
-        @AppStorage(AppStorageKey.fontScale) private var fontScale: FontScale = .default
-
-        var body: some View {
-            HStack(spacing: 8) {
-                content
-                HelpQuestionButton(accessibilityLabel: title) { showsHelp = true }
-                Spacer(minLength: 0)
-            }
-            .helpTextSheet(isPresented: $showsHelp, text: help, fontScale: fontScale)
-        }
-    }
-
     /// 全パックを1つのバックアップファイルに書き出す
     /// アプリ内に保存し、別の保存先を選んであればそこにも保存する。選んでいなければ別の場所へのコピーを勧める
     struct BackupExportView: View {
@@ -673,6 +663,12 @@ struct SettingView: View {
 
                     // アプリを削除すると中のバックアップも消えるため、別の保存先が無ければ別の場所へのコピーを勧める
                     let outsideResult = await saveToExternalFolder(fileURL)
+                    do {
+                        try BackupFolder.removeOldFiles(keeping: fileURL)
+                    } catch {
+                        // 保存は済んでいるので知らせず、次のバックアップで改めて削除する
+                        logError(error, domain: "old_backups_remove", message: "古いバックアップの削除失敗")
+                    }
                     let note = outsideResult ?? String(localized: "backup.saved.note")
                     saved = SavedBackup(url: fileURL, message: "\(fileURL.lastPathComponent)\n\n\(note)",
                                         offersCopy: outsideResult == nil)
@@ -757,6 +753,11 @@ struct SettingView: View {
                         }
                     } header: {
                         Text("backup.list")
+                    } footer: {
+                        // 自動で消えることを、一覧を見ている場で伝える
+                        if case .success(let list) = files, !list.isEmpty {
+                            Text("backup.list.note")
+                        }
                     }
                     if let externalFolder { externalSection(externalFolder) }
                     Section {
