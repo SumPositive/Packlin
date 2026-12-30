@@ -256,9 +256,10 @@ struct UsagePlanSheet: View {
         HStack {
             VStack(alignment: .leading, spacing: 5) {
                 // 価格はプラン名の右に並べ、横幅が足りないときだけ次の行に送る
-                let title = Text(option.title).font(.headline)
+                // 購入画面だけ商品名に買い切り表記を付ける
+                let title = Text(option == .plus ? "plan.premium.displayName" : option.title).font(.headline)
                 if let price {
-                    let priceLabel = Text(String(format: String(localized: "plan.once"), price)).bold()
+                    let priceLabel = Text(verbatim: price).bold()
                     ViewThatFits(in: .horizontal) {
                         HStack(spacing: 8) {
                             title
