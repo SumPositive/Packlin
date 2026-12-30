@@ -16,7 +16,7 @@ Chappy, l'IA integrata nell'app, è stata ritirata. Ora puoi chiedere alla tua I
 ■ Funzioni Premium
 - Combina pack: crea un nuovo pack da più pack
 - Confronta pack: confronta le quantità necessarie di due pack e copia gli elementi mancanti
-- Esporta PDF e stampa: crea una checklist in A4
+- Esporta PDF e stampa: crea una checklist in A4 (anteprima gratuita)
 - Cerca in tutti i pack: cerca per nome dell'elemento, memo o tag
 
 ■ Inserimento più rapido
@@ -31,9 +31,14 @@ Ora mostrano prima il contenuto, con pulsanti come «Completa» e «Spunta tutto
 - I nomi lunghi degli elementi vanno a capo e si leggono per intero
 - «Solo non spuntati» o «Solo mancanti» in «Sfoglia elementi»
 
+■ Backup più semplici
+I backup di tutti i pack ora vengono salvati nell'app e si ripristinano da un elenco. Restano i 5 più recenti. Se scegli un'altra cartella, ogni backup viene salvato anche lì.
+Eliminando l'app si eliminano anche i backup al suo interno. Conservane uno fuori dall'app prima di cambiare dispositivo.
+
 ■ Altri miglioramenti
 - Nuovi temi di colore in «Aspetto»
 - Scegli come chiamare le scorte: Pronti, Preparati, Disponibili o Scorte (predefinito: Pronti)
 - Prima di eliminare un pack viene chiesta conferma
 - I nomi che scrivi possono avere al massimo 50 caratteri. Gli a capo nei nomi degli elementi diventano spazi
+- Aiuto dal pulsante «?» di ogni schermata (le modalità Principiante ed Esperto non ci sono più)
 - Lettura VoiceOver migliorata e piccoli ritocchi alla visualizzazione

@@ -16,7 +16,7 @@ Chappy, la IA integrada en la app, ya no está disponible. Ahora puedes pedir a 
 ■ Funciones Premium
 - Combinar packs: crea un pack nuevo a partir de varios
 - Comparar packs: compara las cantidades necesarias de dos packs y copia los ítems que falten
-- Exportar PDF e imprimir: crea una lista en A4
+- Exportar PDF e imprimir: crea una lista en A4 (vista previa gratis)
 - Buscar en todos los packs: busca por nombre de ítem, memo o etiqueta
 
 ■ Escribe más rápido
@@ -31,9 +31,14 @@ Ahora muestran primero el contenido, con botones como «Completar» y «Marcar t
 - Los nombres largos de ítems se muestran completos en varias líneas
 - «Solo sin marcar» o «Solo lo que falta» en «Explorar ítems»
 
+■ Copias de seguridad más fáciles
+Las copias de todos tus packs se guardan ahora en la app y puedes restaurarlas desde una lista. Se conservan las 5 más recientes. Si eliges otra carpeta, cada copia se guarda también allí.
+Al eliminar la app también se eliminan las copias que contiene. Guarda una fuera de la app antes de cambiar de dispositivo.
+
 ■ Otras mejoras
 - Nuevos temas de color en «Aspecto»
 - Elige cómo llamar al stock: Listos, Preparados, Disponibles o Stock (por defecto, Listos)
 - Se pide confirmación antes de eliminar un pack
 - Los nombres que escribas admiten hasta 50 caracteres. Los saltos de línea en los nombres de ítems pasan a ser espacios
+- Ayuda en el botón «?» de cada pantalla (se eliminan los modos Principiante y Experto)
 - Mejor lectura con VoiceOver y pequeños ajustes de visualización

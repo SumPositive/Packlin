@@ -16,7 +16,7 @@ Chappy, die KI in der App, ist nicht mehr verfügbar. Stattdessen kannst du jetz
 ■ Premium-Funktionen
 - Packs kombinieren: aus mehreren Packs ein neues erstellen
 - Packs vergleichen: benötigte Anzahl in zwei Packs vergleichen und fehlende Objekte kopieren
-- PDF-Export und Druck: eine Checkliste in A4 erstellen
+- PDF-Export und Druck: eine Checkliste in A4 erstellen (Vorschau kostenlos)
 - Alle Packs durchsuchen: nach Objektname, Memo oder Tag suchen
 
 ■ Schneller eingeben
@@ -31,9 +31,14 @@ Der Inhalt steht jetzt an erster Stelle, und Tasten wie „Auffüllen“ oder �
 - Lange Objektnamen werden vollständig umbrochen
 - „Nur nicht abgehakte“ oder „Nur fehlende“ unter „Objekte durchsuchen“ anzeigen
 
+■ Einfachere Backups
+Backups aller Packs werden jetzt in der App gespeichert und lassen sich aus einer Liste wiederherstellen. Die 5 neuesten bleiben erhalten. Legst du einen weiteren Ordner fest, wird jedes Backup auch dort gespeichert.
+Beim Löschen der App gehen auch die Backups darin verloren. Sichere sie vor einem Gerätewechsel auch außerhalb der App.
+
 ■ Weitere Verbesserungen
 - Neue Farbdesigns unter „Darstellung“
 - Name für den Bestand wählbar: Bereitgelegt, Vorbereitet, Vorhanden oder Bestand (Standard: Bereitgelegt)
 - Vor dem Löschen eines Packs erscheint eine Bestätigung
 - Eingegebene Namen haben höchstens 50 Zeichen. Zeilenumbrüche in Objektnamen werden zu Leerzeichen
+- Hilfe über das „?“ auf jedem Bildschirm (die Modi Anfänger und Experte entfallen)
 - Verbesserte VoiceOver-Ausgabe und kleine Anpassungen an der Darstellung

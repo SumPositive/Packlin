@@ -34,13 +34,14 @@ Le modifiche restano senza premere alcun pulsante Salva. Hai sbagliato? Annulla 
 - Premium (acquisto in-app una tantum): senza pubblicità, pack ed elementi illimitati
 
 ■ Funzioni Premium
-Combina e confronta i pack, esporta o stampa una checklist A4 in PDF e cerca in tutti i pack.
+Combina e confronta i pack, esporta o stampa una checklist A4 in PDF e cerca in tutti i pack. L'anteprima del PDF è disponibile con tutti i piani.
 
 ■ Pack pubblici
 Pubblica i tuoi pack e importa quelli pubblicati da altri. Puoi cercare anche per nome del tag.
 
 ■ Condivisione e backup
-Esporta un singolo pack come file .packlin e condividilo via AirDrop o e-mail. Fai il backup e ripristina tutti i pack in una volta, per cambiare dispositivo senza pensieri.
+Esporta un singolo pack come file .packlin e condividilo via AirDrop o e-mail.
+I backup di tutti i pack restano nell'app: per ripristinare basta sceglierne uno dall'elenco. Se scegli un'altra cartella, ad esempio in iCloud Drive, ogni backup viene salvato anche lì, pronto per quando cambi dispositivo.
 
 ■ 8 lingue
 Disponibile in italiano, inglese, giapponese, tedesco, spagnolo, francese, coreano e cinese tradizionale.

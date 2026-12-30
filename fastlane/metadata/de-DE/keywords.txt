@@ -1,1 +1,1 @@
-Packliste,Checkliste,Reise,Koffer,packen,Camping,Urlaub,Gepäck,Tags,Geschäftsreise,Packlin
+Checkliste,Koffer,packen,Urlaub,Gepäck,Reisegepäck,Wandern,Geschäftsreise,Gewicht,Tags,Liste

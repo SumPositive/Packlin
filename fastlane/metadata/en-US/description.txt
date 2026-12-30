@@ -34,13 +34,14 @@ Your changes are kept without pressing a Save button. Made a mistake? Undo up to
 - Premium (one-time in-app purchase): no ads, unlimited packs and items
 
 ■ Premium features
-Combine and compare packs, export or print an A4 checklist as a PDF, and search across all packs.
+Combine and compare packs, export or print an A4 checklist as a PDF, and search across all packs. You can preview the PDF on any plan.
 
 ■ Public packs
 Publish your packs, and import packs published by other users. You can search by tag name too.
 
 ■ Sharing and backup
-Export a single pack as a .packlin file and share it via AirDrop or email. Back up and restore all packs at once, so switching devices is worry-free.
+Export a single pack as a .packlin file and share it via AirDrop or email.
+Backups of all your packs are saved in the app, so you can restore one just by picking it from a list. Choose another folder, such as iCloud Drive, and every backup is saved there too, ready for when you switch devices.
 
 ■ 8 languages
 Available in English, Japanese, German, Spanish, French, Italian, Korean, and Traditional Chinese.

@@ -16,7 +16,7 @@ Chappy, the AI built into the app, is no longer available. You can now ask your 
 ■ Premium features
 - Combine packs: make a new pack from several packs
 - Compare packs: compare required counts in two packs and copy missing items
-- Export PDF and print: make an A4 checklist
+- Export PDF and print: make an A4 checklist (preview is free)
 - Search all packs: search by item name, memo, or tag
 
 ■ Faster entry
@@ -31,9 +31,14 @@ Edit screens now show the contents first, with one-tap buttons such as "Fill" an
 - Long item names wrap to show in full
 - Show "Unchecked only" or "Short only" in Item browse
 
+■ Easier backups
+Backups of all your packs are now saved in the app, and you can pick one from a list to restore. The app keeps the 5 most recent. Choose another folder and every backup is saved there too.
+Deleting the app also deletes the backups inside it, so keep a copy outside the app before you switch devices.
+
 ■ Other improvements
 - New color themes under Appearance
 - Choose what to call "Stock count": Ready, Prepared, On-hand, or Stock count (Ready is the default)
 - A confirmation appears before a pack is deleted
 - Names you type can be up to 50 characters. Line breaks in item names become spaces
+- Tap ? on each screen for help (the Beginner and Expert modes have been removed)
 - Improved VoiceOver reading and small display adjustments

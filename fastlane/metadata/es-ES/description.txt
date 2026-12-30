@@ -34,13 +34,14 @@ Los cambios se conservan sin pulsar ningún botón Guardar. ¿Te equivocaste? De
 - Premium (compra única dentro de la app): sin anuncios, packs e ítems ilimitados
 
 ■ Funciones Premium
-Combina y compara packs, exporta o imprime una lista A4 en PDF y busca en todos los packs.
+Combina y compara packs, exporta o imprime una lista A4 en PDF y busca en todos los packs. La vista previa del PDF está disponible en todos los planes.
 
 ■ Packs públicos
 Publica tus packs e importa los que han publicado otras personas. También puedes buscar por nombre de etiqueta.
 
 ■ Compartir y copia de seguridad
-Exporta un pack como archivo .packlin y compártelo por AirDrop o correo. Haz copia de seguridad y restaura todos los packs a la vez para cambiar de dispositivo sin preocupaciones.
+Exporta un pack como archivo .packlin y compártelo por AirDrop o correo.
+Las copias de todos tus packs se guardan en la app: para restaurar, solo tienes que elegir una de la lista. Si eliges otra carpeta, por ejemplo en iCloud Drive, cada copia se guarda también allí, lista para cuando cambies de dispositivo.
 
 ■ 8 idiomas
 Disponible en español, inglés, japonés, alemán, francés, italiano, coreano y chino tradicional.

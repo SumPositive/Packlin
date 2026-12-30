@@ -34,13 +34,14 @@ Beim Tippen erscheinen Objektnamen aus deinen anderen Packs als Vorschläge. Wä
 - Premium (einmaliger In-App-Kauf): werbefrei, unbegrenzte Packs und Objekte
 
 ■ Premium-Funktionen
-Packs kombinieren und vergleichen, eine A4-Checkliste als PDF exportieren oder drucken und alle Packs durchsuchen.
+Packs kombinieren und vergleichen, eine A4-Checkliste als PDF exportieren oder drucken und alle Packs durchsuchen. Die PDF-Vorschau gibt es in jedem Plan.
 
 ■ Öffentliche Packs
 Veröffentliche deine Packs und übernimm Packs, die andere veröffentlicht haben. Du kannst auch nach Tag-Namen suchen.
 
 ■ Teilen und Sichern
-Exportiere ein einzelnes Pack als .packlin-Datei und teile es per AirDrop oder E-Mail. Sichere und stelle alle Packs auf einmal wieder her, damit der Gerätewechsel sorgenfrei ist.
+Exportiere ein einzelnes Pack als .packlin-Datei und teile es per AirDrop oder E-Mail.
+Backups aller Packs liegen in der App: Zum Wiederherstellen wählst du einfach eines aus der Liste. Legst du einen weiteren Ordner fest, etwa in iCloud Drive, wird jedes Backup auch dort gespeichert – praktisch beim Gerätewechsel.
 
 ■ 8 Sprachen
 Verfügbar auf Deutsch, Englisch, Japanisch, Spanisch, Französisch, Italienisch, Koreanisch und traditionellem Chinesisch.
